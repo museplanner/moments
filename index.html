@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moments</title>
+<meta name="claude:search" content="Moments is a daily sport memory game with five prompts a day: open calls where rarer answers score more, Who am I clue ladders, exact facts, zoomed-in venue photos, athlete mashups, timelines and a 60-second blitz. Four prompts are shared worldwide and one Home Round comes from the player's chosen country. A trivia quiz in the style of a daily puzzle.">
+<style>
+:root{
+  --bg:#f6f3ea; --card:#fffdf7; --ink:#1d2a22; --muted:#5f6b62; --line:#e3ddcc;
+  --green:#0f6b45; --green-2:#e3f1e9; --gold:#d9a400; --gold-2:#fbf1cf;
+  --red:#b23a2e; --red-2:#f8e3df; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(30,40,30,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101612; --card:#18201b; --ink:#eef2ec; --muted:#a3ada5; --line:#2a352e;
+    --green:#3fbf83; --green-2:#17301f; --gold:#f2c53d; --gold-2:#352c10;
+    --red:#ef7b6e; --red-2:#3a1c18; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101612; --card:#18201b; --ink:#eef2ec; --muted:#a3ada5; --line:#2a352e;
+  --green:#3fbf83; --green-2:#17301f; --gold:#f2c53d; --gold-2:#352c10;
+  --red:#ef7b6e; --red-2:#3a1c18; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+h1 span{color:var(--green)}
+.sub{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:10px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 13px/1 inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 6px}
+.pip{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
+.pip b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pip.cur{border-color:var(--green);box-shadow:0 0 0 2px var(--green-2)}
+.pip.ok{background:var(--green-2);border-color:transparent}
+.pip.miss{background:var(--red-2);border-color:transparent}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 14px;color:var(--muted);font-size:14px}
+.total b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.kind{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--green-2);padding:6px 9px;border-radius:999px}
+.sport{color:var(--muted);font-size:12px;margin-left:8px}
+.q{font-size:21px;line-height:1.35;font-weight:650;margin:14px 0 6px;letter-spacing:-.01em}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.clues{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.clues li{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.clues li small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.clues li.locked{color:var(--muted);border-style:dashed;background:transparent}
+form{display:flex;gap:8px;margin-top:14px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--green)}
+.btn{font:650 15px/1 inherit;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1d1a0c}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chances{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:13px;margin-left:auto}
+.chances i{width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block}
+.chances i.used{background:var(--line)}
+.fb{min-height:22px;margin-top:10px;font-size:14px;color:var(--muted)}
+.fb.bad{color:var(--red)} .fb.good{color:var(--green)}
+.guesses{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.guesses span{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--red-2);color:var(--red)}
+.result{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.result h3{margin:0 0 4px;font-size:18px}
+.result .pts{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.result.ok .pts{color:var(--green)} .result.miss .pts{color:var(--red)}
+.result p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.ans{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ans span{font-size:13px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.ans span.t3{border-color:var(--gold);background:var(--gold-2)}
+.ans span.you{outline:2px solid var(--green);outline-offset:1px;font-weight:700}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.end h2{margin:0;font-size:22px}
+.big{font-size:56px;font-weight:850;letter-spacing:-.03em;line-height:1;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;color:var(--muted);font-weight:600}
+.breakdown{display:grid;gap:6px;margin:16px 0}
+.breakdown div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.breakdown div span:first-child{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.foot{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+.how{margin-top:16px;font-size:14px;color:var(--muted)}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600}
+.how ul{padding-left:18px;margin:8px 0}
+.ph{position:relative;overflow:hidden;border-radius:12px;background:var(--line);aspect-ratio:16/10;margin-top:12px}
+.ph img,.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tile{position:relative;overflow:hidden;border-radius:12px;background:var(--line);aspect-ratio:1}
+.tile img{object-position:50% 20%;transform-origin:50% 26%}
+.tile.got{box-shadow:inset 0 0 0 3px var(--green)}
+.tile .n{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tile .tag{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;padding:4px 7px;border-radius:6px}
+.credit{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
+.credit a{color:inherit}
+.offline{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px;border:1.5px dashed var(--line);border-radius:12px;margin-top:12px}
+.tl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.tl button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;font:inherit;font-size:15px;line-height:1.35;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tl button:disabled{cursor:default}
+.tl .num{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.tl button.set .num{background:var(--green);border-color:var(--green);color:#fff}
+.tl .yr{margin-left:auto;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+.blitzbar{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.timer{font-size:40px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer.low{color:var(--red)}
+.count{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:100%;background:var(--green);transition:width .2s linear}
+.ans span.you{background:var(--green-2);border-color:var(--green)}
+.ans span.miss{color:var(--muted)}
+@media (max-width:420px){.q{font-size:19px}.card{padding:16px}h1{font-size:24px}.btn{padding:12px 13px}}
+.acwrap{position:relative;flex:1;min-width:0;display:flex}
+.acwrap input{width:100%}
+.acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:260px;overflow:auto}
+.acl li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}
+.acl li.hi,.acl li:hover{background:var(--green-2)}
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mc .btn{text-align:left;line-height:1.3;padding:12px;min-height:48px}
+.btn.life{border-color:var(--gold);color:var(--ink)}
+.homecard{border-color:var(--gold)}
+.homeband{margin:-20px -20px 14px;padding:9px 20px;background:var(--gold-2);color:var(--ink);font-weight:700;font-size:13px;border-radius:15px 15px 0 0;border-bottom:1px solid var(--line)}
+.pip.homepip{border-style:dashed;border-color:var(--gold)}
+.pip.homepip.ok{border-style:solid}
+.ans span.t3,.legend em.lg3{border-color:var(--gold);background:var(--gold-2)}
+.total small{font-size:14px;color:var(--muted);font-weight:500}
+.headbtns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.homebtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px/1 inherit;padding:8px 11px;border-radius:999px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(10,15,12,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modal .card{max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto}
+.modal h2{margin:0 0 6px;font-size:22px}
+.homes{display:grid;gap:8px;margin-top:14px}
+.homes .btn{text-align:left;padding:14px 16px}
+.homes .btn small{display:block;font-weight:500;opacity:.8;margin-top:4px;font-size:13px}
+.livenote{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+@media (max-width:420px){.homeband{margin:-16px -16px 12px;padding:9px 16px}.mc{grid-template-columns:1fr}}
+.tile img{object-position:50% 12%;transform-origin:50% 15%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Moments</h1>
+      <div class="sub" id="dateline"></div>
+    </div>
+    <div class="headbtns">
+      <div class="tabs" role="tablist"><button id="tabDaily" class="on">Daily</button><button id="tabUnl">Unlimited</button></div>
+      <button class="homebtn" id="homeBtn">Pick a home</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <div class="livenote" id="liveNote" hidden>Rarity is live: answers are scored by how many other players gave them. Your picks are saved to this page's shared data.</div>
+  <details class="how">
+    <summary>How to play</summary>
+    <ul>
+      <li><b>Every day:</b> four moments shared worldwide, plus one Home Round from your home country. Around 500 points on offer.</li>
+      <li><b>Open call:</b> any correct answer scores. Common answers score 40, deeper ones 70, rare ones 100.</li>
+      <li><b>Who am I:</b> the first clue is the hard one. 100 on clue 1, 70 on clue 2, 40 on clue 3.</li>
+      <li><b>Exact fact:</b> 100 first go, 60 second, 30 third, with a higher/lower hint.</li>
+      <li><b>Where is this:</b> a venue photo that starts zoomed in. 100, then 70, then 40 with hints.</li>
+      <li><b>Mashup:</b> four zoomed-in athletes, 25 each (18, then 10 as it zooms out).</li>
+      <li><b>Timeline:</b> tap four moments into order. 100, 60 or 30.</li>
+      <li><b>Blitz:</b> 60 seconds to name as many as you can, up to 100.</li>
+      <li><b>Stuck?</b> After two misses you can ask for four options, worth 20.</li>
+      <li><b>The week:</b> Sun Sunday Session, Mon and Wed Mixed Bag, Tue Where Is This?, Thu Theme Day, Fri Mashup Friday, Sat Grand Final Day. Each day runs easy to hard.</li>
+      <li>Photos come from Wikimedia Commons, credited under each one.</li>
+    </ul>
+  </details>
+  <div class="foot">New set every day at midnight.</div>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mh">
+  <div class="card">
+    <h2 id="mh">Where's home?</h2>
+    <p class="hint" style="margin:0">Four moments a day are shared worldwide. The fifth, your Home Round, comes from home. You can change this any time.</p>
+    <div class="homes">
+      <button class="btn ghost" data-home="AU">Australia<small>NRL, AFL, cricket, the Melbourne Cup</small></button>
+      <button class="btn ghost" data-home="UK">UK &amp; Ireland<small>Premier League, Six Nations, Wimbledon</small></button>
+      <button class="btn ghost" data-home="US">USA<small>NFL, NBA, MLB, college stars</small></button>
+      <button class="btn ghost" data-home="IN">India<small>IPL, Test cricket, Olympians</small></button>
+      <button class="btn ghost" data-home="none">No home, worldwide only<small>Your fifth moment is a hard worldwide bonus</small></button>
+    </div>
+    <div class="row"><button class="btn ghost" id="modalClose">Close</button></div>
+  </div>
+</div>
+<script>
+{
+function P(name,t,extra){return {name:name,t:t,extra:extra||[],person:true};}
+function T(name,t,aliases){return {name:name,t:t,extra:aliases,person:false};}
+
+const AU_OPEN = [
+ {sport:"Tennis", q:"Name an Australian man who has won the Wimbledon singles title.", a:[
+  P("Rod Laver",1),P("Lleyton Hewitt",1),P("Pat Cash",1),P("John Newcombe",1,["newk"]),P("Roy Emerson",2),
+  P("Frank Sedgman",3),P("Lew Hoad",2),P("Neale Fraser",3),P("Ashley Cooper",3),P("Jack Crawford",3),
+  P("Norman Brookes",3),P("Gerald Patterson",3)]},
+ {sport:"Tennis", q:"Name an Australian woman who has won the Wimbledon singles title.", a:[
+  P("Ash Barty",1,["ashleigh barty"]),P("Evonne Goolagong Cawley",2,["evonne goolagong","goolagong","cawley","evonne"]),P("Margaret Court",3,["margaret smith"])]},
+ {sport:"Cricket", q:"Name a player who has captained Australia's men's Test side since 1980.", a:[
+  P("Allan Border",1,["AB"]),P("Steve Waugh",1,["tugga"]),P("Ricky Ponting",1,["punter"]),P("Mark Taylor",1,["tubby"]),
+  P("Michael Clarke",2,["pup"]),P("Steve Smith",1,["smudge"]),P("Pat Cummins",1),P("Tim Paine",2),
+  P("Greg Chappell",2),P("Kim Hughes",3),P("Adam Gilchrist",3,["gilly"]),P("Shane Watson",3,["watto"])]},
+ {sport:"AFL", q:"Name a club that has won an AFL premiership since 1990.", a:[
+  T("Hawthorn",1,["hawthorn","hawks"]),T("Geelong",1,["geelong","cats"]),T("Richmond",1,["richmond","tigers"]),
+  T("Brisbane Lions",1,["brisbane","lions","brisbane lions"]),T("West Coast",1,["west coast","eagles","west coast eagles"]),
+  T("Collingwood",1,["collingwood","magpies","pies"]),T("Sydney",2,["sydney","swans","sydney swans"]),
+  T("Essendon",2,["essendon","bombers","dons"]),T("Adelaide",2,["adelaide","crows","adelaide crows"]),
+  T("Western Bulldogs",3,["western bulldogs","bulldogs","dogs","footscray"]),T("Melbourne",3,["melbourne","demons","dees"]),
+  T("Port Adelaide",3,["port adelaide","port","power"]),T("North Melbourne",3,["north melbourne","north","kangaroos","roos"]),
+  T("Carlton",3,["carlton","blues"])]},
+ {sport:"NRL", q:"Name a club that has won an NRL premiership (1998 onwards).", a:[
+  T("Penrith Panthers",1,["penrith","panthers"]),T("Melbourne Storm",1,["melbourne","storm"]),T("Brisbane Broncos",1,["brisbane","broncos"]),
+  T("Sydney Roosters",1,["roosters","sydney roosters","easts","eastern suburbs"]),T("Manly Sea Eagles",2,["manly","sea eagles","manly warringah"]),
+  T("South Sydney Rabbitohs",2,["souths","south sydney","rabbitohs","bunnies"]),T("North Queensland Cowboys",2,["cowboys","north queensland","north qld"]),
+  T("Cronulla Sharks",2,["cronulla","sharks","cronulla sutherland"]),T("St George Illawarra Dragons",2,["dragons","st george","st george illawarra","saints"]),
+  T("Newcastle Knights",3,["newcastle","knights"]),T("Canterbury Bulldogs",3,["canterbury","bulldogs","canterbury bankstown","doggies"]),
+  T("Wests Tigers",3,["wests tigers","wests","tigers"])]},
+ {sport:"Swimming", q:"Name an Australian swimmer who won an individual Olympic gold medal from 1996 onwards.", a:[
+  P("Ian Thorpe",1,["thorpedo","thorpey"]),P("Grant Hackett",1),P("Ariarne Titmus",1,["arnie"]),P("Kaylee McKeown",2),
+  P("Kieren Perkins",1),P("Susie O'Neill",2,["madame butterfly"]),P("Leisel Jones",2),P("Stephanie Rice",2),
+  P("Emma McKeon",2),P("Kyle Chalmers",2),P("Mack Horton",2),P("Libby Trickett",3,["libby lenton"]),
+  P("Jodie Henry",3),P("Petria Thomas",3),P("Zac Stubblety-Cook",3),P("Mollie O'Callaghan",3),P("Cameron McEvoy",3)]},
+ {sport:"Racing", q:"Name a horse that has won the Melbourne Cup since 2000.", a:[
+  T("Makybe Diva",1,["makybe diva","makybe"]),T("Vow and Declare",2,["vow and declare","vow & declare"]),T("Verry Elleegant",2,["verry elleegant","very elegant","verry elegant"]),
+  T("Prince of Penzance",2,["prince of penzance"]),T("Americain",3,["americain","american"]),T("Dunaden",3,["dunaden"]),T("Green Moon",3,["green moon"]),
+  T("Fiorente",3,["fiorente"]),T("Protectionist",3,["protectionist"]),T("Almandin",3,["almandin"]),T("Rekindling",3,["rekindling"]),
+  T("Cross Counter",3,["cross counter"]),T("Twilight Payment",3,["twilight payment"]),T("Gold Trip",3,["gold trip"]),
+  T("Without A Fight",3,["without a fight"]),T("Knight's Choice",3,["knights choice","knight s choice"]),T("Half Yours",3,["half yours"]),
+  T("Brew",3,["brew"]),T("Ethereal",3,["ethereal"]),T("Media Puzzle",3,["media puzzle"]),T("Delta Blues",3,["delta blues"]),
+  T("Efficient",3,["efficient"]),T("Viewed",3,["viewed"]),T("Shocking",3,["shocking"])]},
+ {sport:"Motorsport", q:"Name an Australian driver who has won a Formula 1 Grand Prix.", a:[
+  P("Daniel Ricciardo",1,["danny ric","honey badger"]),P("Mark Webber",1,["webbo"]),P("Oscar Piastri",1),
+  P("Jack Brabham",2,["black jack"]),P("Alan Jones",3)]},
+ {sport:"Golf", q:"Name an Australian golfer who has won a major championship (men's or women's).", a:[
+  P("Greg Norman",1,["the shark"]),P("Adam Scott",1),P("Jason Day",1),P("Cameron Smith",1,["cam smith"]),P("Karrie Webb",2),
+  P("Minjee Lee",2),P("Hannah Green",2),P("Geoff Ogilvy",2),P("Ian Baker-Finch",2,["baker finch"]),P("Peter Thomson",3),
+  P("Steve Elkington",3),P("Wayne Grady",3),P("David Graham",3),P("Kel Nagle",3),P("Jan Stephenson",3),P("Grace Kim",3),P("Jim Ferrier",3)]},
+ {sport:"Athletics", q:"Name an Australian who has won an Olympic gold medal in athletics.", a:[
+  P("Cathy Freeman",1),P("Sally Pearson",1),P("Betty Cuthbert",2,["golden girl"]),P("Herb Elliott",2),P("Steve Hooker",2),P("Nina Kennedy",2),
+  P("Shirley Strickland",3),P("Marjorie Jackson",3,["lithgow flash"]),P("Debbie Flintoff-King",3,["flintoff king"]),P("Glynis Nunn",3),
+  P("Ralph Doubell",3),P("Maureen Caird",3),P("Jared Tallent",3),P("John Winter",3),P("Nick Winter",3),P("Edwin Flack",3)]},
+ {sport:"Football", q:"Name a Socceroo who has scored a goal at a men's FIFA World Cup.", a:[
+  P("Tim Cahill",1),P("Mile Jedinak",2),P("Harry Kewell",2),P("John Aloisi",2),P("Craig Goodwin",2),
+  P("Mitchell Duke",2,["mitch duke"]),P("Mathew Leckie",3,["matthew leckie"]),P("Brett Holman",3),P("Craig Moore",3)]},
+ {sport:"Cricket", q:"Name an Australian who has scored a Test triple century.", a:[
+  P("Don Bradman",1,["the don","bradman"]),P("Matthew Hayden",1,["haydos"]),P("Mark Taylor",2,["tubby"]),P("David Warner",2,["bull"]),
+  P("Michael Clarke",2,["pup"]),P("Bob Simpson",3,["bobby simpson"]),P("Bob Cowper",3)]},
+ {sport:"Cricket", q:"Name an Australian who has taken a hat-trick in men's Test cricket.", a:[
+  P("Shane Warne",1,["warnie"]),P("Glenn McGrath",1,["pigeon"]),P("Peter Siddle",2,["sidds"]),P("Merv Hughes",2,["merv"]),
+  P("Damien Fleming",3,["flemo"]),P("Hugh Trumble",3),P("Jimmy Matthews",3),P("Lindsay Kline",3),P("Fred Spofforth",3,["the demon"])]}
+];
+
+const AU_PLAYERS = [
+ {sport:"NRL", name:"Darren Lockyer", a:["lockyer","locky","darren lockyer"], clues:[
+  "Spent his entire top-grade career at one club, switching from fullback to five-eighth midway through.",
+  "Captained both Queensland and Australia, and is one of the most-capped Origin players ever.",
+  "Brisbane Broncos legend, known simply as 'Locky'."]},
+ {sport:"Athletics", name:"Cathy Freeman", a:["freeman","cathy freeman","cathy"], clues:[
+  "Lit the cauldron at an Olympic opening ceremony.",
+  "Days later won gold in a full-body hooded suit.",
+  "Won the 400m at the Sydney 2000 Olympics."]},
+ {sport:"Cricket", name:"Shane Warne", a:["warne","warnie","shane warne"], clues:[
+  "Made his Test debut against India at the SCG in 1992, finishing with figures of 1/150.",
+  "Finished his Test career with 708 wickets.",
+  "Leg-spinner whose first Ashes ball to Mike Gatting became 'the Ball of the Century'."]},
+ {sport:"Tennis", name:"Ash Barty", a:["barty","ash barty","ashleigh barty"], clues:[
+  "Stepped away from tennis for a stint playing cricket for the Brisbane Heat.",
+  "Won the French Open in 2019 and Wimbledon in 2021.",
+  "Won the 2022 Australian Open and retired weeks later as world No.1."]},
+ {sport:"NRL", name:"Johnathan Thurston", a:["thurston","jt","johnathan thurston","jonathan thurston"], clues:[
+  "Came off the bench in a Bulldogs premiership side before moving north.",
+  "Won the Dally M Medal four times.",
+  "Cowboys No.7 who kicked the golden point field goal in the 2015 Grand Final."]},
+ {sport:"Swimming", name:"Ian Thorpe", a:["thorpe","ian thorpe","thorpedo","thorpey"], clues:[
+  "Became the youngest male individual world champion in history, at 15 in 1998.",
+  "Won five Olympic gold medals across Sydney and Athens.",
+  "The 'Thorpedo'."]},
+ {sport:"AFL", name:"Lance Franklin", a:["franklin","buddy","buddy franklin","lance franklin"], clues:[
+  "Kicked 1,066 goals across two clubs.",
+  "Won premierships with Hawthorn in 2008 and 2013 before a big move to Sydney.",
+  "Simply known as 'Buddy'."]},
+ {sport:"Rugby League", name:"Mal Meninga", a:["meninga","mal meninga","big mal"], clues:[
+  "Had a stint in England with St Helens in the mid-1980s.",
+  "Won three premierships with the Canberra Raiders.",
+  "'Big Mal' coached Queensland to eight straight Origin series wins."]},
+ {sport:"Cricket", name:"Ellyse Perry", a:["perry","ellyse perry","pez"], clues:[
+  "Debuted for Australia in two different sports while still 16.",
+  "Has played at both a FIFA Women's World Cup and an ICC Cricket World Cup.",
+  "All-rounder widely regarded as the greatest female cricketer of her era."]},
+ {sport:"Cricket", name:"Steve Waugh", a:["waugh","steve waugh","tugga"], clues:[
+  "Brought up a century off the last ball of the day at the SCG in January 2003.",
+  "Captained Australia to 16 consecutive Test wins.",
+  "'Tugga', whose twin brother Mark also played Tests."]},
+ {sport:"Paralympics", name:"Dylan Alcott", a:["alcott","dylan alcott"], clues:[
+  "Won Paralympic gold in wheelchair basketball at Beijing 2008.",
+  "Switched sports and won Paralympic singles gold in 2016 and 2020.",
+  "Quad wheelchair tennis great and 2022 Australian of the Year."]},
+ {sport:"AFL", name:"Leigh Matthews", a:["matthews","leigh matthews","lethal"], clues:[
+  "Played 332 games for one club, then coached two different clubs to premierships.",
+  "Coached Collingwood's 1990 flag and Brisbane's three-peat.",
+  "Hawthorn champion known as 'Lethal'."]},
+ {sport:"NRL", name:"Andrew Johns", a:["johns","andrew johns","joey","joey johns"], clues:[
+  "Won premierships in 1997 and 2001 with his only club.",
+  "Won the Dally M Medal three times.",
+  "Newcastle Knights halfback, 'Joey'."]},
+ {sport:"NRL", name:"Cameron Smith", a:["cameron smith","cam smith","smith","smithy"], clues:[
+  "Retired with a record 430 first-grade games.",
+  "Spent his whole club career at the Melbourne Storm.",
+  "Hooker who captained Queensland and Australia."]},
+ {sport:"Racing", name:"Phar Lap", a:["phar lap","pharlap","big red"], clues:[
+  "Born in New Zealand, trained in Sydney.",
+  "Won the 1930 Melbourne Cup.",
+  "Chestnut gelding whose heart is on display at the National Museum in Canberra."]},
+ {sport:"Athletics", name:"Sally Pearson", a:["pearson","sally pearson","sally mclellan","mclellan"], clues:[
+  "Won Olympic silver at Beijing 2008.",
+  "Went one better at London 2012.",
+  "Gold Coast 100m hurdler."]},
+ {sport:"Rugby League", name:"Wally Lewis", a:["lewis","wally lewis","the king","king wally","the emperor"], clues:[
+  "Won eight State of Origin man of the match awards.",
+  "Was the first captain of the Brisbane Broncos.",
+  "'The King', 'the Emperor of Lang Park'."]},
+ {sport:"Cricket", name:"Don Bradman", a:["bradman","don bradman","the don","sir donald bradman","donald bradman"], clues:[
+  "Grew up in Bowral hitting a golf ball against a water tank with a stump.",
+  "Finished with a Test average of 99.94.",
+  "'The Don'."]},
+ {sport:"Cricket", name:"Ricky Ponting", a:["ponting","ricky ponting","punter"], clues:[
+  "Launceston-born batter.",
+  "Captained Australia to World Cup wins in 2003 and 2007.",
+  "'Punter'."]},
+ {sport:"Surfing", name:"Layne Beachley", a:["beachley","layne beachley"], clues:[
+  "Grew up surfing the beaches around Manly.",
+  "Won six world titles in a row from 1998 to 2003.",
+  "Seven-time women's surfing world champion."]},
+ {sport:"Cricket", name:"Adam Gilchrist", a:["gilchrist","gilly","adam gilchrist"], clues:[
+  "Batted with a squash ball in his glove in a World Cup final.",
+  "Famous for walking without waiting for the umpire.",
+  "Wicketkeeper-batter, 'Gilly'."]},
+ {sport:"Football", name:"Tim Cahill", a:["cahill","tim cahill","timmy"], clues:[
+  "Scored Australia's first ever goal at a men's World Cup finals.",
+  "Celebrated by shadow-boxing the corner flag.",
+  "Everton and Socceroos legend, Australia's record men's goalscorer."]}
+];
+
+const AU_FACTS = [
+ {sport:"Tennis", q:"In what year did Pat Rafter win his first US Open?", n:1997, info:"He went back-to-back, winning again in 1998."},
+ {sport:"Sailing", q:"In what year did Australia II win the America's Cup?", n:1983, info:"Ending the New York Yacht Club's 132-year hold on the Cup."},
+ {sport:"Racing", q:"In what year did Makybe Diva win her third Melbourne Cup?", n:2005, info:"Three in a row: 2003, 2004, 2005."},
+ {sport:"Cricket", q:"What was Don Bradman's career Test batting average?", n:99.94, info:"He needed four runs in his final innings to average 100."},
+ {sport:"Cricket", q:"How many Test wickets did Shane Warne take?", n:708},
+ {sport:"AFL", q:"How many career goals did Lance Franklin kick?", n:1066},
+ {sport:"NRL", q:"In what year did the Wests Tigers win their premiership?", n:2005},
+ {sport:"NRL", q:"In what year did the North Queensland Cowboys win their first premiership?", n:2015},
+ {sport:"AFL", q:"In what year did the Western Bulldogs break their premiership drought?", n:2016, info:"Their first flag since 1954."},
+ {sport:"Tennis", q:"In what year did Ash Barty win Wimbledon?", n:2021},
+ {sport:"Olympics", q:"In what year did Melbourne host the Olympic Games?", n:1956},
+ {sport:"Cricket", q:"In what year did Australia first win the men's Cricket World Cup?", n:1987, info:"Beating England in the final at Eden Gardens, Kolkata."},
+ {sport:"Cricket", q:"How many men's ODI Cricket World Cups has Australia won?", n:6, info:"1987, 1999, 2003, 2007, 2015 and 2023."},
+ {sport:"NRL", q:"In what year did the Brisbane Broncos play their first season?", n:1988},
+ {sport:"Rugby League", q:"In what year was the first State of Origin match played?", n:1980},
+ {sport:"Tennis", q:"In what year did Lleyton Hewitt win Wimbledon?", n:2002},
+ {sport:"Football", q:"In what year did John Aloisi's penalty against Uruguay send the Socceroos to the World Cup?", n:2005, info:"November 2005, sending Australia to Germany 2006."},
+ {sport:"AFL", q:"In what year did Richmond end their 37-year premiership drought?", n:2017},
+ {sport:"NRL", q:"How many first-grade games did Cameron Smith play?", n:430},
+ {sport:"Cricket", q:"How many consecutive Test wins did Steve Waugh's Australia string together?", n:16},
+ {sport:"Rugby Union", q:"In what year did the Wallabies first win the Rugby World Cup?", n:1991},
+ {sport:"Motorsport", q:"How many Formula 1 world titles did Jack Brabham win?", n:3, info:"1959, 1960 and 1966, the last in a car bearing his own name."},
+ {sport:"Tennis", q:"How many Wimbledon singles titles did Rod Laver win?", n:4},
+ {sport:"AFL", q:"In what year did Hawthorn complete their premiership three-peat?", n:2015},
+ {sport:"Rugby League", q:"In what year did the Kangaroos 'Invincibles' go unbeaten on tour?", n:1982},
+ {sport:"Swimming", q:"How many Olympic gold medals did Ian Thorpe win?", n:5},
+ {sport:"Swimming", q:"In what year did Kieren Perkins win the 1500m from lane eight?", n:1996},
+ {sport:"Tennis", q:"In what year did Australia most recently win the Davis Cup?", n:2003}
+];
+
+
+const AU_TL = [
+ {sport:"Swimming", e:[["Dawn Fraser wins her third straight Olympic 100m freestyle gold",1964],["Kieren Perkins wins the Olympic 1500m from lane eight",1996],["Leisel Jones wins Olympic 100m breaststroke gold in Beijing",2008],["Ariarne Titmus beats Katie Ledecky in the Tokyo 400m final",2021]]},
+ {sport:"Racing", e:[["Phar Lap wins the Melbourne Cup",1930],["Pat Rafter wins his first US Open",1997],["Makybe Diva wins her third Melbourne Cup",2005],["Ash Barty wins the Australian Open",2022]]},
+ {sport:"Rugby League", e:[["The first State of Origin match is played",1980],["The Brisbane Broncos play their first season",1988],["The Wests Tigers win the premiership",2005],["The Cowboys win their first premiership",2015]]},
+ {sport:"AFL", e:[["Collingwood win the flag",1990],["Brisbane Lions win the first of three straight flags",2001],["The Western Bulldogs break their drought",2016],["Collingwood win the flag again",2023]]},
+ {sport:"Olympics", e:[["Melbourne hosts the Olympic Games",1956],["Sydney hosts the Olympic Games",2000],["Melbourne hosts the Commonwealth Games",2006],["The Gold Coast hosts the Commonwealth Games",2018]]},
+ {sport:"Cricket", e:[["Australia win their first men's Cricket World Cup",1987],["Shane Warne bowls the Ball of the Century",1993],["Steve Waugh's last-ball century at the SCG",2003],["Australia win the men's Cricket World Cup in India",2023]]},
+ {sport:"Football", e:[["John Aloisi's penalty sends the Socceroos to the World Cup",2005],["Tim Cahill's volley against the Netherlands",2014],["The Socceroos win the Asian Cup on home soil",2015],["The Matildas reach a home World Cup semi-final",2023]]},
+ {sport:"Tennis", e:[["Evonne Goolagong wins her first Wimbledon",1971],["Pat Cash wins Wimbledon",1987],["Lleyton Hewitt wins Wimbledon",2002],["Ash Barty wins Wimbledon",2021]]},
+ {sport:"Motorsport", e:[["Jack Brabham wins his first F1 world title",1959],["Alan Jones wins the F1 world title",1980],["Casey Stoner wins his first MotoGP world title",2007],["Oscar Piastri wins his first Formula 1 Grand Prix",2024]]},
+ {sport:"Sailing", e:[["Australia II wins the America's Cup",1983],["The Wallabies win their first Rugby World Cup",1991],["Cathy Freeman wins 400m gold in Sydney",2000],["Cadel Evans wins the Tour de France",2011]]}
+];
+
+/* Blitz: 60 seconds, name as many as you can. Lists must be complete. */
+const AU_BLITZ = [
+ {sport:"AFL", q:"Name the 18 current AFL clubs.", a:[
+  T("Adelaide",1,["adelaide","crows"]),T("Brisbane Lions",1,["brisbane","lions","brisbane lions"]),T("Carlton",1,["carlton","blues"]),
+  T("Collingwood",1,["collingwood","magpies","pies"]),T("Essendon",1,["essendon","bombers"]),T("Fremantle",1,["fremantle","dockers","freo"]),
+  T("Geelong",1,["geelong","cats"]),T("Gold Coast",1,["gold coast","suns"]),T("GWS Giants",1,["gws","giants","greater western sydney","gws giants"]),
+  T("Hawthorn",1,["hawthorn","hawks"]),T("Melbourne",1,["melbourne","demons","dees"]),T("North Melbourne",1,["north melbourne","north","kangaroos","roos"]),
+  T("Port Adelaide",1,["port adelaide","port","power"]),T("Richmond",1,["richmond","tigers"]),T("St Kilda",1,["st kilda","saints"]),
+  T("Sydney Swans",1,["sydney","swans","sydney swans"]),T("West Coast Eagles",1,["west coast","eagles","west coast eagles"]),
+  T("Western Bulldogs",1,["western bulldogs","bulldogs","dogs","footscray"])]},
+ {sport:"NRL", q:"Name the 17 current NRL clubs.", a:[
+  T("Brisbane Broncos",1,["brisbane","broncos"]),T("Canberra Raiders",1,["canberra","raiders"]),T("Canterbury Bulldogs",1,["canterbury","bulldogs","canterbury bankstown"]),
+  T("Cronulla Sharks",1,["cronulla","sharks"]),T("Dolphins",1,["dolphins","redcliffe","redcliffe dolphins"]),T("Gold Coast Titans",1,["gold coast","titans"]),
+  T("Manly Sea Eagles",1,["manly","sea eagles"]),T("Melbourne Storm",1,["melbourne","storm"]),T("Newcastle Knights",1,["newcastle","knights"]),
+  T("North Queensland Cowboys",1,["north queensland","cowboys"]),T("Parramatta Eels",1,["parramatta","eels","parra"]),T("Penrith Panthers",1,["penrith","panthers"]),
+  T("South Sydney Rabbitohs",1,["south sydney","souths","rabbitohs","bunnies"]),T("St George Illawarra Dragons",1,["st george","dragons","st george illawarra"]),
+  T("Sydney Roosters",1,["roosters","sydney roosters","easts"]),T("New Zealand Warriors",1,["warriors","new zealand warriors","nz warriors"]),
+  T("Wests Tigers",1,["wests tigers","wests","tigers"])]},
+ {sport:"Football", q:"Name a country that has won the men's FIFA World Cup.", a:[
+  T("Brazil",1,["brazil"]),T("Germany",1,["germany","west germany"]),T("Italy",1,["italy"]),T("Argentina",1,["argentina"]),
+  T("France",1,["france"]),T("Uruguay",1,["uruguay"]),T("England",1,["england"]),T("Spain",1,["spain"])]},
+ {sport:"Football", q:"Name a men's World Cup Golden Boot winner since 1990.", a:[
+  P("Salvatore Schillaci",1,["toto schillaci"]),P("Oleg Salenko",1),P("Hristo Stoichkov",1),P("Davor Suker",1),P("Ronaldo",1,["ronaldo nazario","r9"]),
+  P("Miroslav Klose",1),P("Thomas Muller",1,["thomas mueller"]),P("James Rodriguez",1,["james"]),P("Harry Kane",1),P("Kylian Mbappe",1)]},
+ {sport:"Football", q:"Name a country that has hosted the men's FIFA World Cup.", a:[
+  T("Uruguay",1,["uruguay"]),T("Italy",1,["italy"]),T("France",1,["france"]),T("Brazil",1,["brazil"]),T("Switzerland",1,["switzerland"]),
+  T("Sweden",1,["sweden"]),T("Chile",1,["chile"]),T("England",1,["england"]),T("Mexico",1,["mexico"]),T("Germany",1,["germany","west germany"]),
+  T("Argentina",1,["argentina"]),T("Spain",1,["spain"]),T("United States",1,["usa","united states","us","america","united states of america"]),
+  T("Japan",1,["japan"]),T("South Korea",1,["south korea","korea"]),T("South Africa",1,["south africa"]),T("Russia",1,["russia"]),
+  T("Qatar",1,["qatar"]),T("Canada",1,["canada"])]},
+ {sport:"Tennis", q:"Name a player who has won a men's Grand Slam singles title since 2000.", a:[
+  P("Roger Federer",1),P("Rafael Nadal",1,["rafa"]),P("Novak Djokovic",1,["nole"]),P("Andy Murray",1),P("Carlos Alcaraz",1),P("Jannik Sinner",1),
+  P("Stan Wawrinka",1,["stanislas wawrinka"]),P("Juan Martin del Potro",1,["del potro","delpo"]),P("Marin Cilic",1),P("Dominic Thiem",1),P("Daniil Medvedev",1),
+  P("Andy Roddick",1),P("Lleyton Hewitt",1),P("Marat Safin",1),P("Gustavo Kuerten",1,["guga"]),P("Andre Agassi",1),P("Pete Sampras",1),
+  P("Goran Ivanisevic",1),P("Juan Carlos Ferrero",1),P("Gaston Gaudio",1),P("Albert Costa",1),P("Thomas Johansson",1)]}
+];
+
+/* ===== AUSTRALIA extras: difficulty + lifeline decoys (by index into AU arrays) ===== */
+const AU_OPEN_D=["m","e","m","e","e","m","h","e","m","h","m","h","h"];
+const AU_OPEN_DEC=[
+ ["Ken Rosewall","Pat Rafter","Mark Philippoussis","Nick Kyrgios"],
+ ["Sam Stosur","Wendy Turnbull","Kerry Melville","Daria Saville"],
+ ["Justin Langer","Matthew Hayden","Dean Jones","Mitchell Johnson"],
+ ["St Kilda","Fremantle","Gold Coast","GWS Giants"],
+ ["Parramatta Eels","Canberra Raiders","Gold Coast Titans","New Zealand Warriors"],
+ ["Michael Klim","James Magnussen","Cate Campbell","Bronte Campbell"],
+ ["Black Caviar","Winx","Kingston Town","Might and Power"],
+ ["Jack Doohan","Tim Schenken","Vern Schuppan","David Brabham"],
+ ["Marc Leishman","Rod Pampling","Robert Allenby","Stuart Appleby"],
+ ["Ron Clarke","Jana Pittman","Jessica Hull","Kurtis Marschall"],
+ ["Mark Viduka","Mark Bresciano","Josh Kennedy","Aaron Mooy"],
+ ["Ricky Ponting","Justin Langer","Steve Waugh","Greg Chappell"],
+ ["Dennis Lillee","Mitchell Johnson","Brett Lee","Jeff Thomson"]];
+const AU_PLAYER_D=["m","e","e","e","m","e","m","m","m","m","m","h","m","m","m","m","h","e","e","h","m","m"];
+
+/* ===== WORLDWIDE ===== */
+const G_OPEN=[
+ {s:"G",d:"e",sport:"Football",q:"Name a men's Ballon d'Or winner since 2000.",dec:["Thierry Henry","Andrés Iniesta","Xavi","Robert Lewandowski"],a:[
+  P("Lionel Messi",1,["leo messi"]),P("Cristiano Ronaldo",1,["cr7","cristiano"]),P("Luka Modric",2),P("Karim Benzema",2),P("Ronaldinho",2),P("Kaka",2),
+  P("Rodri",3),P("Ousmane Dembele",3),P("Luis Figo",3),P("Michael Owen",3),P("Pavel Nedved",3),P("Andriy Shevchenko",3),P("Fabio Cannavaro",3),
+  P("Ronaldo Nazario",3,["r9","brazilian ronaldo","ronaldo luis nazario de lima"])]},
+ {s:"G",d:"m",sport:"Athletics",q:"Name a men's Olympic 100m champion since 1984.",dec:["Yohan Blake","Asafa Powell","Tyson Gay","Fred Kerley"],a:[
+  P("Usain Bolt",1),P("Carl Lewis",2),P("Noah Lyles",2),P("Linford Christie",3),P("Donovan Bailey",3),P("Maurice Greene",3),P("Justin Gatlin",3),P("Marcell Jacobs",3,["lamont marcell jacobs"])]},
+ {s:"G",d:"e",sport:"Rugby",q:"Name a country that has won the men's Rugby World Cup.",dec:["France","Ireland","Wales","Argentina"],a:[
+  T("New Zealand",1,["new zealand","all blacks","nz"]),T("South Africa",1,["south africa","springboks","boks"]),T("Australia",2,["australia","wallabies"]),T("England",3,["england"])]},
+ {s:"G",d:"m",sport:"Basketball",q:"Name a team that has won the NBA championship since 2000.",dec:["New York Knicks","Phoenix Suns","Philadelphia 76ers","LA Clippers"],a:[
+  T("Los Angeles Lakers",1,["lakers","la lakers","los angeles lakers"]),T("Golden State Warriors",1,["warriors","golden state"]),T("Boston Celtics",1,["celtics","boston"]),
+  T("Miami Heat",1,["heat","miami"]),T("San Antonio Spurs",2,["spurs","san antonio"]),T("Cleveland Cavaliers",2,["cavaliers","cavs","cleveland"]),
+  T("Milwaukee Bucks",2,["bucks","milwaukee"]),T("Denver Nuggets",2,["nuggets","denver"]),T("Toronto Raptors",3,["raptors","toronto"]),
+  T("Dallas Mavericks",3,["mavericks","mavs","dallas"]),T("Detroit Pistons",3,["pistons","detroit"]),T("Oklahoma City Thunder",3,["thunder","okc","oklahoma city","oklahoma"])]},
+ {s:"G",d:"m",sport:"Motorsport",q:"Name a Formula 1 world champion since 2000.",dec:["Mark Webber","Felipe Massa","Charles Leclerc","David Coulthard"],a:[
+  P("Lewis Hamilton",1),P("Max Verstappen",1),P("Michael Schumacher",1,["schumi"]),P("Sebastian Vettel",2),P("Fernando Alonso",2),
+  P("Kimi Raikkonen",3,["kimi"]),P("Jenson Button",3),P("Nico Rosberg",3),P("Lando Norris",3)]},
+ {s:"G",d:"m",sport:"Tennis",q:"Name a women's Wimbledon singles champion since 2000.",dec:["Justine Henin","Kim Clijsters","Caroline Wozniacki","Naomi Osaka"],a:[
+  P("Serena Williams",1,["serena"]),P("Venus Williams",2,["venus"]),P("Maria Sharapova",2),P("Ash Barty",2,["ashleigh barty"]),P("Iga Swiatek",2,["iga"]),
+  P("Petra Kvitova",3),P("Amelie Mauresmo",3),P("Marion Bartoli",3),P("Garbine Muguruza",3),P("Angelique Kerber",3),P("Simona Halep",3),
+  P("Elena Rybakina",3),P("Marketa Vondrousova",3),P("Barbora Krejcikova",3)]},
+ {s:"G",d:"e",sport:"Cricket",q:"Name a country that has won the men's Cricket World Cup (50 overs).",dec:["South Africa","New Zealand","Bangladesh","Zimbabwe"],a:[
+  T("Australia",1,["australia"]),T("India",1,["india"]),T("West Indies",2,["west indies","windies"]),T("England",2,["england"]),T("Sri Lanka",3,["sri lanka"]),T("Pakistan",3,["pakistan"])]},
+ {s:"G",d:"h",sport:"Golf",q:"Name a winner of the Masters since 2010.",dec:["Brooks Koepka","Justin Rose","Rickie Fowler","Collin Morikawa"],a:[
+  P("Tiger Woods",1,["tiger"]),P("Rory McIlroy",1,["rory"]),P("Scottie Scheffler",1),P("Jon Rahm",2),P("Jordan Spieth",2),P("Phil Mickelson",2,["lefty"]),
+  P("Bubba Watson",2),P("Adam Scott",2),P("Sergio Garcia",2),P("Dustin Johnson",2),P("Hideki Matsuyama",3),P("Patrick Reed",3),P("Danny Willett",3),P("Charl Schwartzel",3)]},
+ {s:"G",d:"e",sport:"Olympics",q:"Name a city that has hosted the Summer Olympics since 1980.",dec:["Madrid","Chicago","Istanbul","Toronto"],a:[
+  T("Sydney",1,["sydney"]),T("London",1,["london"]),T("Beijing",1,["beijing"]),T("Tokyo",1,["tokyo"]),T("Paris",2,["paris"]),T("Rio de Janeiro",2,["rio","rio de janeiro"]),
+  T("Athens",2,["athens"]),T("Barcelona",2,["barcelona"]),T("Los Angeles",2,["los angeles","la"]),T("Atlanta",3,["atlanta"]),T("Seoul",3,["seoul"]),T("Moscow",3,["moscow"])]},
+ {s:"G",d:"m",sport:"Football",q:"Name a club that has won the Champions League since 2000.",dec:["Juventus","Arsenal","Atletico Madrid","Borussia Dortmund"],a:[
+  T("Real Madrid",1,["real madrid","real","madrid"]),T("Barcelona",1,["barcelona","barca"]),T("Bayern Munich",1,["bayern","bayern munich","bayern munchen"]),
+  T("Liverpool",1,["liverpool"]),T("Chelsea",2,["chelsea"]),T("Manchester City",2,["manchester city","man city","city"]),T("Manchester United",2,["manchester united","man united","man utd"]),
+  T("AC Milan",2,["ac milan","milan"]),T("Inter Milan",3,["inter","inter milan","internazionale"]),T("Porto",3,["porto","fc porto"]),T("Paris Saint-Germain",3,["psg","paris saint germain","paris sg"])]}
+];
+
+const G_PLAYERS=[
+ {s:"G",d:"e",sport:"Athletics",name:"Usain Bolt",a:["bolt","usain bolt","usain"],clues:["Won the 200m at the 2002 World Junior Championships on home soil, aged 15.","Set the 100m and 200m world records at the 2009 World Championships in Berlin.","Jamaican sprinter famous for the 'Lightning Bolt' pose."]},
+ {s:"G",d:"e",sport:"Football",name:"Lionel Messi",a:["messi","lionel messi","leo messi"],clues:["Moved to Spain at 13; his first contract was famously written on a paper napkin.","Has won a record eight Ballon d'Or awards.","Argentina captain who lifted the World Cup in Qatar in 2022."]},
+ {s:"G",d:"e",sport:"Basketball",name:"Michael Jordan",a:["jordan","michael jordan","mj"],clues:["Hit the winning shot in the 1982 college championship game as a North Carolina freshman.","Took a break from basketball to play minor league baseball.","Chicago Bulls legend, six NBA titles, wore No. 23."]},
+ {s:"G",d:"e",sport:"Football",name:"Cristiano Ronaldo",a:["ronaldo","cristiano ronaldo","cristiano","cr7"],clues:["Left Sporting Lisbon for Manchester United in 2003.","Won five Champions League titles, one with United and four with Real Madrid.","Portuguese forward known as CR7."]},
+ {s:"G",d:"e",sport:"Tennis",name:"Roger Federer",a:["federer","roger federer"],clues:["Was a ball boy at his hometown tournament in Basel.","Won a record eight Wimbledon men's singles titles.","Swiss great with 20 Grand Slam singles titles."]},
+ {s:"G",d:"m",sport:"Tennis",name:"Serena Williams",a:["serena","serena williams","williams"],clues:["Won her first Grand Slam singles title at the 1999 US Open.","Won 23 Grand Slam singles titles, the Open Era record.","American great whose sister Venus was also world No.1."]},
+ {s:"G",d:"m",sport:"Swimming",name:"Michael Phelps",a:["phelps","michael phelps"],clues:["Made his Olympic debut at Sydney 2000, aged 15.","Won eight gold medals at a single Games, Beijing 2008.","American swimmer with 23 Olympic golds."]},
+ {s:"G",d:"m",sport:"Gymnastics",name:"Simone Biles",a:["biles","simone biles","simone"],clues:["Born in Ohio, raised in Texas by her grandparents.","Has several gymnastics skills named after her.","American gymnast, the most decorated in the sport's history."]},
+ {s:"G",d:"m",sport:"Cricket",name:"Sachin Tendulkar",a:["tendulkar","sachin","sachin tendulkar","little master"],clues:["Made his Test debut at 16, against Pakistan in 1989.","Was the first man to score a double century in a one-day international.","India's 'Little Master', with 100 international hundreds."]},
+ {s:"G",d:"m",sport:"Basketball",name:"LeBron James",a:["lebron","lebron james","king james"],clues:["Was on the cover of Sports Illustrated while still in high school.","Won NBA titles with three different franchises.","'King James', the NBA's all-time leading scorer."]},
+ {s:"G",d:"m",sport:"Motorsport",name:"Lewis Hamilton",a:["hamilton","lewis hamilton"],clues:["Won the GP2 title in 2006, the year before his F1 debut.","Shares the record of seven Formula 1 world titles.","British driver who won six titles with Mercedes before joining Ferrari."]},
+ {s:"G",d:"m",sport:"Tennis",name:"Rafael Nadal",a:["nadal","rafa","rafael nadal"],clues:["Plays tennis left-handed but does most other things right-handed.","Won 14 French Open titles.","Spanish great known as 'the King of Clay'."]},
+ {s:"G",d:"m",sport:"Football",name:"Pelé",a:["pele","edson arantes do nascimento"],clues:["Spent almost two decades at Santos.","The only player to win three World Cups.","Brazilian icon, born Edson Arantes do Nascimento."]},
+ {s:"G",d:"m",sport:"Boxing",name:"Muhammad Ali",a:["ali","muhammad ali","cassius clay"],clues:["Won light heavyweight gold at the 1960 Rome Olympics.","Fought in the 'Rumble in the Jungle' and the 'Thrilla in Manila'.","'Float like a butterfly, sting like a bee.'"]},
+ {s:"G",d:"m",sport:"Football",name:"Kylian Mbappé",a:["mbappe","kylian mbappe","kylian"],clues:["Grew up in Bondy, on the edge of Paris.","Scored a hat-trick in a World Cup final.","French forward who won the World Cup at 19 in 2018."]},
+ {s:"G",d:"h",sport:"Athletics",name:"Eliud Kipchoge",a:["kipchoge","eliud kipchoge"],clues:["Won the 5000m world title in 2003, aged 18.","Won Olympic marathon gold in 2016 and 2020.","Kenyan who ran the first sub-two-hour marathon, in Vienna in 2019."]},
+ {s:"G",d:"h",sport:"Gymnastics",name:"Nadia Comăneci",a:["comaneci","nadia comaneci","nadia"],clues:["Competed at the 1976 Montreal Olympics aged 14.","The scoreboard could only show her score as '1.00'.","Romanian gymnast who scored the first perfect 10 at the Olympics."]},
+ {s:"G",d:"h",sport:"Ice hockey",name:"Wayne Gretzky",a:["gretzky","wayne gretzky","the great one"],clues:["Learned to skate on a backyard rink in Brantford, Ontario.","Scored 50 goals in his first 39 games of the 1981–82 season.","'The Great One', ice hockey's all-time leading scorer."]},
+ {s:"G",d:"h",sport:"Baseball",name:"Shohei Ohtani",a:["ohtani","shohei ohtani","shohei"],clues:["Was drafted by the Hokkaido Nippon-Ham Fighters in 2012.","Became the first player with 50 home runs and 50 stolen bases in one MLB season.","Japanese two-way star who both pitches and hits."]}
+];
+
+const G_FACTS=[
+ {s:"G",d:"e",sport:"Athletics",q:"What is Usain Bolt's 100m world record time, in seconds?",n:9.58,info:"Set in Berlin in 2009."},
+ {s:"G",d:"e",sport:"Football",q:"In what year was the first FIFA World Cup played?",n:1930,info:"Hosted and won by Uruguay."},
+ {s:"G",d:"m",sport:"Swimming",q:"How many Olympic gold medals did Michael Phelps win?",n:23},
+ {s:"G",d:"m",sport:"Athletics",q:"In what year did Roger Bannister run the first sub-four-minute mile?",n:1954,info:"3:59.4 at Iffley Road, Oxford."},
+ {s:"G",d:"e",sport:"Gymnastics",q:"In what year did Nadia Comăneci score the first perfect 10 at the Olympics?",n:1976},
+ {s:"G",d:"m",sport:"Tennis",q:"How many Grand Slam singles titles did Serena Williams win?",n:23},
+ {s:"G",d:"m",sport:"Tennis",q:"How many Grand Slam singles titles has Novak Djokovic won (to the end of 2025)?",n:24},
+ {s:"G",d:"m",sport:"Olympics",q:"In what year were the first modern Olympic Games held?",n:1896,info:"In Athens."},
+ {s:"G",d:"m",sport:"Athletics",q:"In what year did Jesse Owens win four gold medals in Berlin?",n:1936},
+ {s:"G",d:"m",sport:"Motorsport",q:"How many F1 world titles did Michael Schumacher win?",n:7},
+ {s:"G",d:"e",sport:"Football",q:"How many men's World Cups has Brazil won?",n:5},
+ {s:"G",d:"m",sport:"Boxing",q:"In what year was the 'Rumble in the Jungle'?",n:1974},
+ {s:"G",d:"e",sport:"Basketball",q:"How high is a basketball hoop, in feet?",n:10},
+ {s:"G",d:"h",sport:"Athletics",q:"How long is a marathon, in kilometres?",n:42.195},
+ {s:"G",d:"h",sport:"Athletics",q:"In what year did Bob Beamon make his famous long jump in Mexico City?",n:1968},
+ {s:"G",d:"m",sport:"Cricket",q:"How many international centuries did Sachin Tendulkar score?",n:100},
+ {s:"G",d:"e",sport:"Football",q:"How many Ballon d'Or awards has Lionel Messi won?",n:8},
+ {s:"G",d:"m",sport:"Rugby",q:"In what year did England win the Rugby World Cup?",n:2003},
+ {s:"G",d:"h",sport:"Rugby",q:"In what year did Japan beat South Africa in the 'Miracle of Brighton'?",n:2015},
+ {s:"G",d:"m",sport:"Golf",q:"In what year did Tiger Woods win his first Masters?",n:1997,info:"By a record 12 shots, aged 21."},
+ {s:"G",d:"h",sport:"Football",q:"In what year did Paris Saint-Germain win their first Champions League?",n:2025}
+];
+
+const G_TL=[
+ {s:"G",d:"m",sport:"Athletics",e:[["Jesse Owens wins four golds in Berlin",1936],["Roger Bannister runs the first sub-four-minute mile",1954],["Bob Beamon's long jump in Mexico City",1968],["Usain Bolt runs 9.58 in Berlin",2009]]},
+ {s:"G",d:"e",sport:"Football",e:[["Pelé wins his first World Cup",1958],["France win the World Cup on home soil",1998],["Spain win their first World Cup",2010],["Messi lifts the World Cup in Qatar",2022]]},
+ {s:"G",d:"m",sport:"Olympics",e:[["Nadia Comăneci scores the first perfect 10",1976],["Michael Phelps wins eight golds in Beijing",2008],["Simone Biles wins her first world all-around title",2013],["Eliud Kipchoge runs a marathon in under two hours",2019]]},
+ {s:"G",d:"h",sport:"Tennis",e:[["Björn Borg wins his fifth straight Wimbledon",1980],["Roger Federer wins his first Wimbledon",2003],["Rafael Nadal wins his first French Open",2005],["Carlos Alcaraz wins his first Grand Slam",2022]]},
+ {s:"G",d:"h",sport:"Rugby",e:[["India win their first Cricket World Cup",1983],["South Africa win the Rugby World Cup on home soil",1995],["England win the Rugby World Cup",2003],["Japan beat South Africa in Brighton",2015]]},
+ {s:"G",d:"m",sport:"Motorsport",e:[["Ayrton Senna wins his first F1 title",1988],["Michael Schumacher wins his fifth straight title",2004],["Lewis Hamilton wins his first title",2008],["Max Verstappen wins his first title",2021]]},
+ {s:"G",d:"m",sport:"Football",e:[["Manchester United win the treble",1999],["Liverpool's comeback in Istanbul",2005],["Leicester City win the Premier League",2016],["PSG win their first Champions League",2025]]}
+];
+
+const G_BLITZ=[
+ {s:"G",d:"h",sport:"Olympics",q:"Name every city that has hosted the Summer Olympics.",a:[
+  T("Athens",1,["athens"]),T("Paris",1,["paris"]),T("St. Louis",1,["st louis","saint louis"]),T("London",1,["london"]),T("Stockholm",1,["stockholm"]),
+  T("Antwerp",1,["antwerp"]),T("Amsterdam",1,["amsterdam"]),T("Los Angeles",1,["los angeles","la"]),T("Berlin",1,["berlin"]),T("Helsinki",1,["helsinki"]),
+  T("Melbourne",1,["melbourne"]),T("Rome",1,["rome"]),T("Tokyo",1,["tokyo"]),T("Mexico City",1,["mexico city"]),T("Munich",1,["munich"]),
+  T("Montreal",1,["montreal"]),T("Moscow",1,["moscow"]),T("Seoul",1,["seoul"]),T("Barcelona",1,["barcelona"]),T("Atlanta",1,["atlanta"]),
+  T("Sydney",1,["sydney"]),T("Beijing",1,["beijing"]),T("Rio de Janeiro",1,["rio","rio de janeiro"])]}
+];
+
+/* ===== UK & IRELAND ===== */
+const UK_OPEN=[
+ {s:"UK",d:"e",sport:"Football",q:"Name a club that has won the Premier League.",dec:["Tottenham Hotspur","Newcastle United","Aston Villa","Everton"],a:[
+  T("Manchester United",1,["manchester united","man united","man utd","united"]),T("Manchester City",1,["manchester city","man city","city"]),T("Chelsea",1,["chelsea"]),
+  T("Arsenal",1,["arsenal"]),T("Liverpool",1,["liverpool"]),T("Leicester City",2,["leicester","leicester city"]),T("Blackburn Rovers",3,["blackburn","blackburn rovers"])]},
+ {s:"UK",d:"m",sport:"Football",q:"Name a club that has won the FA Cup since 2000.",dec:["Tottenham Hotspur","Everton","Newcastle United","Aston Villa"],a:[
+  T("Arsenal",1,["arsenal"]),T("Chelsea",1,["chelsea"]),T("Manchester United",1,["manchester united","man united","man utd"]),T("Manchester City",1,["manchester city","man city"]),
+  T("Liverpool",1,["liverpool"]),T("Leicester City",2,["leicester","leicester city"]),T("Crystal Palace",2,["crystal palace","palace"]),T("Portsmouth",3,["portsmouth","pompey"]),T("Wigan Athletic",3,["wigan","wigan athletic"])]},
+ {s:"UK",d:"e",sport:"Tennis",q:"Name a British singles champion at Wimbledon in the Open Era (since 1968).",dec:["Tim Henman","Emma Raducanu","Greg Rusedski","Johanna Konta"],a:[
+  P("Andy Murray",1),P("Virginia Wade",2),P("Ann Jones",3)]},
+ {s:"UK",d:"e",sport:"Rugby",q:"Name a country that has won the Six Nations (since 2000).",dec:["Scotland","Italy","Argentina","Georgia"],a:[
+  T("England",1,["england"]),T("Ireland",1,["ireland"]),T("France",1,["france"]),T("Wales",2,["wales"])]},
+ {s:"UK",d:"m",sport:"Motorsport",q:"Name a British Formula 1 world champion.",dec:["Stirling Moss","David Coulthard","George Russell","Eddie Irvine"],a:[
+  P("Lewis Hamilton",1),P("Nigel Mansell",1),P("Jenson Button",1),P("Damon Hill",2),P("James Hunt",2),P("Lando Norris",2),P("Jackie Stewart",2),
+  P("Graham Hill",3),P("Jim Clark",3),P("John Surtees",3),P("Mike Hawthorn",3)]}
+];
+const UK_PLAYERS=[
+ {s:"UK",d:"e",sport:"Tennis",name:"Andy Murray",a:["murray","andy murray"],clues:["Won the boys' US Open in 2004.","Won Olympic singles gold in 2012 and 2016.","Scot who ended Britain's 77-year wait for a men's Wimbledon champion."]},
+ {s:"UK",d:"m",sport:"Athletics",name:"Jessica Ennis-Hill",a:["ennis","ennis hill","jessica ennis","jess ennis","jessica ennis hill"],clues:["From Sheffield; injury kept her out of the 2008 Olympics.","Won world titles in 2009 and 2015.","Heptathlon gold on 'Super Saturday' at London 2012."]},
+ {s:"UK",d:"m",sport:"Rowing",name:"Steve Redgrave",a:["redgrave","steve redgrave","steven redgrave","sir steve redgrave"],clues:["Won his first Olympic gold in the coxed four in 1984.","Won gold at five consecutive Olympic Games.","British rowing great, knighted after Sydney 2000."]},
+ {s:"UK",d:"m",sport:"Rugby",name:"Jonny Wilkinson",a:["wilkinson","jonny wilkinson","wilko"],clues:["Debuted for England at 18 in 1998.","Played club rugby for Newcastle and Toulon.","Kicked the drop goal that won the 2003 Rugby World Cup final."]},
+ {s:"UK",d:"m",sport:"Cycling",name:"Chris Hoy",a:["hoy","chris hoy","sir chris hoy"],clues:["Won the 1km time trial at Athens 2004.","Won three gold medals at Beijing 2008.","Scottish track cyclist with six Olympic golds."]},
+ {s:"UK",d:"e",sport:"Football",name:"David Beckham",a:["beckham","david beckham","becks"],clues:["Scored from the halfway line against Wimbledon in 1996.","Played for Real Madrid, LA Galaxy, Milan and PSG.","England captain famous for his free kicks, 'Becks'."]},
+ {s:"UK",d:"m",sport:"Snooker",name:"Ronnie O'Sullivan",a:["osullivan","ronnie osullivan","ronnie","the rocket"],clues:["Made a 147 maximum break in just over five minutes in 1997.","Has won the World Championship seven times.","Snooker's great entertainer, 'The Rocket'."]},
+ {s:"UK",d:"m",sport:"Diving",name:"Tom Daley",a:["daley","tom daley"],clues:["Competed at the Beijing 2008 Olympics, aged 14.","Won Olympic synchro gold in Tokyo with Matty Lee.","British diver famous for knitting poolside."]},
+ {s:"UK",d:"m",sport:"Football",name:"Wayne Rooney",a:["rooney","wayne rooney","wazza"],clues:["Scored a famous winner against Arsenal for Everton, aged 16.","Became Manchester United's all-time top scorer.","Former England record goalscorer, 'Wazza'."]}
+];
+const UK_FACTS=[
+ {s:"UK",d:"e",sport:"Football",q:"In what year did England win the World Cup?",n:1966},
+ {s:"UK",d:"m",sport:"Tennis",q:"In what year did Andy Murray win his first Wimbledon title?",n:2013},
+ {s:"UK",d:"m",sport:"Football",q:"In what year did Leicester City win the Premier League?",n:2016},
+ {s:"UK",d:"m",sport:"Rowing",q:"How many Olympic gold medals did Steve Redgrave win?",n:5},
+ {s:"UK",d:"m",sport:"Football",q:"In what year did the Lionesses win the European Championship?",n:2022},
+ {s:"UK",d:"m",sport:"Football",q:"How many league games did Arsenal's 'Invincibles' go unbeaten in 2003–04?",n:38},
+ {s:"UK",d:"h",sport:"Tennis",q:"In what year were the first Wimbledon Championships held?",n:1877},
+ {s:"UK",d:"m",sport:"Athletics",q:"How many Olympic gold medals did Mo Farah win?",n:4}
+];
+const UK_TL=[
+ {s:"UK",d:"m",sport:"Football",e:[["England win the World Cup",1966],["Virginia Wade wins Wimbledon",1977],["Jonny Wilkinson's World Cup-winning drop goal",2003],["Andy Murray wins Wimbledon",2013]]},
+ {s:"UK",d:"m",sport:"Football",e:[["Liverpool's comeback in Istanbul",2005],["'Super Saturday' at London 2012",2012],["Leicester City win the Premier League",2016],["The Lionesses win the Euros",2022]]}
+];
+const UK_BLITZ=[
+ {s:"UK",d:"m",sport:"Football",q:"Name the 20 clubs in the 2025–26 Premier League.",a:[
+  T("Arsenal",1,["arsenal","gunners"]),T("Aston Villa",1,["aston villa","villa"]),T("Bournemouth",1,["bournemouth","afc bournemouth","cherries"]),T("Brentford",1,["brentford","bees"]),
+  T("Brighton",1,["brighton","brighton and hove albion","seagulls"]),T("Burnley",1,["burnley","clarets"]),T("Chelsea",1,["chelsea"]),T("Crystal Palace",1,["crystal palace","palace"]),
+  T("Everton",1,["everton","toffees"]),T("Fulham",1,["fulham"]),T("Leeds United",1,["leeds","leeds united"]),T("Liverpool",1,["liverpool"]),
+  T("Manchester City",1,["manchester city","man city"]),T("Manchester United",1,["manchester united","man united","man utd"]),T("Newcastle United",1,["newcastle","newcastle united","toon"]),
+  T("Nottingham Forest",1,["nottingham forest","forest","nottm forest"]),T("Sunderland",1,["sunderland","black cats"]),T("Tottenham Hotspur",1,["tottenham","spurs","tottenham hotspur"]),
+  T("West Ham United",1,["west ham","hammers","west ham united"]),T("Wolves",1,["wolves","wolverhampton","wolverhampton wanderers"])]}
+];
+
+/* ===== USA ===== */
+const US_OPEN=[
+ {s:"US",d:"m",sport:"NFL",q:"Name a team that won a Super Bowl played between 2000 and 2025.",dec:["Buffalo Bills","Minnesota Vikings","Cincinnati Bengals","San Francisco 49ers"],a:[
+  T("New England Patriots",1,["patriots","new england","pats"]),T("Kansas City Chiefs",1,["chiefs","kansas city"]),T("Pittsburgh Steelers",1,["steelers","pittsburgh"]),
+  T("New York Giants",2,["giants","new york giants","ny giants"]),T("Baltimore Ravens",2,["ravens","baltimore"]),T("Tampa Bay Buccaneers",2,["buccaneers","bucs","tampa bay","tampa"]),
+  T("Philadelphia Eagles",2,["eagles","philadelphia"]),T("Los Angeles Rams",2,["rams","la rams","st louis rams","los angeles rams"]),T("Seattle Seahawks",3,["seahawks","seattle"]),
+  T("Green Bay Packers",3,["packers","green bay"]),T("New Orleans Saints",3,["saints","new orleans"]),T("Indianapolis Colts",3,["colts","indianapolis"]),T("Denver Broncos",3,["broncos","denver"])]},
+ {s:"US",d:"m",sport:"Baseball",q:"Name a team that has won the World Series since 2000.",dec:["Seattle Mariners","San Diego Padres","Milwaukee Brewers","Toronto Blue Jays"],a:[
+  T("Los Angeles Dodgers",1,["dodgers","la dodgers","los angeles dodgers"]),T("Boston Red Sox",1,["red sox","boston"]),T("New York Yankees",1,["yankees","new york yankees"]),
+  T("San Francisco Giants",1,["sf giants","san francisco giants","san francisco"]),T("Chicago Cubs",2,["cubs","chicago cubs"]),T("Houston Astros",2,["astros","houston"]),
+  T("St. Louis Cardinals",2,["cardinals","st louis","st louis cardinals"]),T("Philadelphia Phillies",3,["phillies","philadelphia"]),T("Kansas City Royals",3,["royals","kansas city"]),
+  T("Washington Nationals",3,["nationals","nats","washington"]),T("Atlanta Braves",3,["braves","atlanta"]),T("Texas Rangers",3,["rangers","texas"]),
+  T("Arizona Diamondbacks",3,["diamondbacks","dbacks","arizona"]),T("Anaheim Angels",3,["angels","anaheim","los angeles angels"]),T("Florida Marlins",3,["marlins","florida","miami marlins"]),
+  T("Chicago White Sox",3,["white sox","chicago white sox"])]},
+ {s:"US",d:"m",sport:"Tennis",q:"Name an American woman who has won a Grand Slam singles title since 2000.",dec:["Jessica Pegula","Danielle Collins","Amanda Anisimova","Monica Seles"],a:[
+  P("Serena Williams",1,["serena"]),P("Venus Williams",1,["venus"]),P("Coco Gauff",1,["coco"]),P("Sloane Stephens",2),P("Madison Keys",2),P("Sofia Kenin",3),P("Jennifer Capriati",3),P("Lindsay Davenport",3)]}
+];
+const US_PLAYERS=[
+ {s:"US",d:"e",sport:"NFL",name:"Tom Brady",a:["brady","tom brady","tb12"],clues:["Was picked 199th in the 2000 NFL Draft.","Won seven Super Bowls.","Quarterback who won six titles with the Patriots and one with Tampa Bay."]},
+ {s:"US",d:"m",sport:"Baseball",name:"Babe Ruth",a:["ruth","babe ruth","the bambino","bambino"],clues:["Began his major league career as a pitcher for the Boston Red Sox.","Hit 60 home runs in 1927.","'The Bambino', New York Yankees legend."]},
+ {s:"US",d:"m",sport:"Baseball",name:"Jackie Robinson",a:["robinson","jackie robinson"],clues:["Lettered in four sports at UCLA.","His number 42 is retired across all of Major League Baseball.","Broke baseball's colour line with the Brooklyn Dodgers in 1947."]},
+ {s:"US",d:"m",sport:"Swimming",name:"Katie Ledecky",a:["ledecky","katie ledecky"],clues:["Won Olympic gold at London 2012, aged 15.","Has won the 800m freestyle at four straight Olympics.","American distance freestyle great."]},
+ {s:"US",d:"m",sport:"Football",name:"Megan Rapinoe",a:["rapinoe","megan rapinoe","pinoe"],clues:["Scored directly from a corner kick at the 2012 Olympics.","Won the Golden Boot and Golden Ball at the 2019 World Cup.","USWNT star famous for her arms-out celebration."]},
+ {s:"US",d:"e",sport:"Basketball",name:"Caitlin Clark",a:["clark","caitlin clark"],clues:["Starred for the Iowa Hawkeyes from 2020 to 2024.","Broke the NCAA Division I career scoring record.","Indiana Fever guard, 2024 WNBA Rookie of the Year."]},
+ {s:"US",d:"m",sport:"Baseball",name:"Derek Jeter",a:["jeter","derek jeter","the captain"],clues:["Was taken sixth overall in the 1992 MLB Draft.","Finished his career with 3,465 hits.","New York Yankees shortstop and long-time captain."]},
+ {s:"US",d:"e",sport:"Basketball",name:"Kobe Bryant",a:["kobe","kobe bryant","bryant","black mamba"],clues:["Went straight from high school to the NBA in 1996.","Scored 81 points in a single game in 2006.","Lakers legend who wore both 8 and 24."]}
+];
+const US_FACTS=[
+ {s:"US",d:"e",sport:"NFL",q:"How many Super Bowls did Tom Brady win?",n:7},
+ {s:"US",d:"m",sport:"Baseball",q:"In what year did Babe Ruth hit 60 home runs?",n:1927},
+ {s:"US",d:"m",sport:"Baseball",q:"In what year did Jackie Robinson make his MLB debut?",n:1947},
+ {s:"US",d:"m",sport:"Ice hockey",q:"In what year was the 'Miracle on Ice'?",n:1980},
+ {s:"US",d:"m",sport:"Basketball",q:"How many points did Kobe Bryant score in his famous 2006 game?",n:81},
+ {s:"US",d:"h",sport:"Football",q:"In what year did the USA win their first Women's World Cup?",n:1991},
+ {s:"US",d:"m",sport:"Baseball",q:"In what year did the Chicago Cubs end their 108-year World Series drought?",n:2016},
+ {s:"US",d:"e",sport:"NFL",q:"How many teams are in the NFL?",n:32},
+ {s:"US",d:"m",sport:"NFL",q:"In what year was the first Super Bowl played?",n:1967},
+ {s:"US",d:"e",sport:"Basketball",q:"How many NBA titles did Michael Jordan win?",n:6}
+];
+const US_TL=[
+ {s:"US",d:"m",sport:"Baseball",e:[["Babe Ruth hits 60 home runs",1927],["Jackie Robinson's MLB debut",1947],["The 'Miracle on Ice'",1980],["The Cubs win the World Series",2016]]},
+ {s:"US",d:"m",sport:"Basketball",e:[["Michael Jordan wins his first NBA title",1991],["Tom Brady wins his first Super Bowl",2002],["Kobe Bryant scores 81 points",2006],["Shohei Ohtani's 50/50 season",2024]]}
+];
+const US_BLITZ=[
+ {s:"US",d:"m",sport:"NFL",q:"Name the 32 NFL teams.",a:[
+  T("Buffalo Bills",1,["bills","buffalo"]),T("Miami Dolphins",1,["dolphins","miami"]),T("New England Patriots",1,["patriots","new england","pats"]),T("New York Jets",1,["jets","ny jets"]),
+  T("Baltimore Ravens",1,["ravens","baltimore"]),T("Cincinnati Bengals",1,["bengals","cincinnati"]),T("Cleveland Browns",1,["browns","cleveland"]),T("Pittsburgh Steelers",1,["steelers","pittsburgh"]),
+  T("Houston Texans",1,["texans","houston"]),T("Indianapolis Colts",1,["colts","indianapolis"]),T("Jacksonville Jaguars",1,["jaguars","jags","jacksonville"]),T("Tennessee Titans",1,["titans","tennessee"]),
+  T("Denver Broncos",1,["broncos","denver"]),T("Kansas City Chiefs",1,["chiefs","kansas city"]),T("Las Vegas Raiders",1,["raiders","las vegas","oakland raiders"]),T("Los Angeles Chargers",1,["chargers","la chargers"]),
+  T("Dallas Cowboys",1,["cowboys","dallas"]),T("New York Giants",1,["giants","ny giants"]),T("Philadelphia Eagles",1,["eagles","philadelphia"]),T("Washington Commanders",1,["commanders","washington"]),
+  T("Chicago Bears",1,["bears","chicago"]),T("Detroit Lions",1,["lions","detroit"]),T("Green Bay Packers",1,["packers","green bay"]),T("Minnesota Vikings",1,["vikings","minnesota"]),
+  T("Atlanta Falcons",1,["falcons","atlanta"]),T("Carolina Panthers",1,["panthers","carolina"]),T("New Orleans Saints",1,["saints","new orleans"]),T("Tampa Bay Buccaneers",1,["buccaneers","bucs","tampa bay"]),
+  T("Arizona Cardinals",1,["cardinals","arizona"]),T("Los Angeles Rams",1,["rams","la rams"]),T("San Francisco 49ers",1,["49ers","niners","san francisco","forty niners"]),T("Seattle Seahawks",1,["seahawks","seattle"])]},
+ {s:"US",d:"m",sport:"Basketball",q:"Name the 30 NBA teams.",a:[
+  T("Atlanta Hawks",1,["hawks","atlanta"]),T("Boston Celtics",1,["celtics","boston"]),T("Brooklyn Nets",1,["nets","brooklyn"]),T("Charlotte Hornets",1,["hornets","charlotte"]),
+  T("Chicago Bulls",1,["bulls","chicago"]),T("Cleveland Cavaliers",1,["cavaliers","cavs","cleveland"]),T("Dallas Mavericks",1,["mavericks","mavs","dallas"]),T("Denver Nuggets",1,["nuggets","denver"]),
+  T("Detroit Pistons",1,["pistons","detroit"]),T("Golden State Warriors",1,["warriors","golden state"]),T("Houston Rockets",1,["rockets","houston"]),T("Indiana Pacers",1,["pacers","indiana"]),
+  T("LA Clippers",1,["clippers"]),T("Los Angeles Lakers",1,["lakers"]),T("Memphis Grizzlies",1,["grizzlies","memphis"]),T("Miami Heat",1,["heat","miami"]),
+  T("Milwaukee Bucks",1,["bucks","milwaukee"]),T("Minnesota Timberwolves",1,["timberwolves","wolves","minnesota"]),T("New Orleans Pelicans",1,["pelicans","new orleans"]),T("New York Knicks",1,["knicks","new york"]),
+  T("Oklahoma City Thunder",1,["thunder","okc","oklahoma city"]),T("Orlando Magic",1,["magic","orlando"]),T("Philadelphia 76ers",1,["76ers","sixers","philadelphia"]),T("Phoenix Suns",1,["suns","phoenix"]),
+  T("Portland Trail Blazers",1,["trail blazers","blazers","portland"]),T("Sacramento Kings",1,["kings","sacramento"]),T("San Antonio Spurs",1,["spurs","san antonio"]),T("Toronto Raptors",1,["raptors","toronto"]),
+  T("Utah Jazz",1,["jazz","utah"]),T("Washington Wizards",1,["wizards","washington"])]}
+];
+
+/* ===== INDIA ===== */
+const IN_OPEN=[
+ {s:"IN",d:"e",sport:"Cricket",q:"Name a team that won the IPL between 2008 and 2025.",dec:["Delhi Capitals","Punjab Kings","Lucknow Super Giants","Pune Warriors"],a:[
+  T("Chennai Super Kings",1,["chennai","csk","chennai super kings"]),T("Mumbai Indians",1,["mumbai","mi","mumbai indians"]),T("Kolkata Knight Riders",1,["kolkata","kkr","knight riders"]),
+  T("Royal Challengers Bengaluru",2,["rcb","royal challengers","bangalore","bengaluru","royal challengers bangalore"]),T("Sunrisers Hyderabad",2,["srh","sunrisers","sunrisers hyderabad"]),
+  T("Gujarat Titans",2,["gt","gujarat","gujarat titans"]),T("Rajasthan Royals",3,["rr","rajasthan","rajasthan royals"]),T("Deccan Chargers",3,["deccan","deccan chargers"])]},
+ {s:"IN",d:"m",sport:"Cricket",q:"Name a player who has captained India's men's Test side since 2001.",dec:["Yuvraj Singh","Gautam Gambhir","Harbhajan Singh","Cheteshwar Pujara"],a:[
+  P("MS Dhoni",1,["dhoni","mahendra singh dhoni"]),P("Virat Kohli",1,["kohli","virat"]),P("Sourav Ganguly",1,["ganguly","dada"]),P("Rohit Sharma",1,["rohit"]),
+  P("Rahul Dravid",2,["dravid"]),P("Anil Kumble",2,["kumble"]),P("Ajinkya Rahane",2,["rahane"]),P("Shubman Gill",2,["gill"]),P("Jasprit Bumrah",3,["bumrah"]),
+  P("Virender Sehwag",3,["sehwag","viru"]),P("KL Rahul",3,["k l rahul"])]}
+];
+const IN_PLAYERS=[
+ {s:"IN",d:"e",sport:"Cricket",name:"MS Dhoni",a:["dhoni","ms dhoni","mahendra singh dhoni","mahi","captain cool"],clues:["Once worked as a ticket collector at Kharagpur railway station.","Finished the 2011 World Cup final with a six.","'Captain Cool', who led India to the T20 World Cup, the ODI World Cup and the Champions Trophy."]},
+ {s:"IN",d:"e",sport:"Cricket",name:"Virat Kohli",a:["kohli","virat kohli","virat"],clues:["Captained India to the Under-19 World Cup in 2008.","The first batter to 50 ODI centuries.","Royal Challengers Bengaluru icon and former India captain."]},
+ {s:"IN",d:"m",sport:"Cricket",name:"Kapil Dev",a:["kapil","kapil dev"],clues:["Hit 175 not out against Zimbabwe at Tunbridge Wells in 1983.","Was once the leading wicket-taker in Test history.","Captained India to the 1983 World Cup."]},
+ {s:"IN",d:"e",sport:"Athletics",name:"Neeraj Chopra",a:["neeraj","neeraj chopra","chopra"],clues:["Won the 2016 World U20 title with a junior world record.","Became world champion in Budapest in 2023.","Javelin thrower who won India's first Olympic gold in athletics, in Tokyo."]},
+ {s:"IN",d:"m",sport:"Badminton",name:"PV Sindhu",a:["sindhu","pv sindhu","p v sindhu"],clues:["Won bronze at the 2013 World Championships.","Became world champion in 2019.","Badminton star with Olympic silver in 2016 and bronze in 2020."]},
+ {s:"IN",d:"m",sport:"Cricket",name:"Sunil Gavaskar",a:["gavaskar","sunil gavaskar","sunny"],clues:["Scored 774 runs in his debut Test series, in the West Indies in 1971.","The first batter to reach 10,000 Test runs.","'Sunny', India's opening great."]},
+ {s:"IN",d:"h",sport:"Athletics",name:"Milkha Singh",a:["milkha","milkha singh","flying sikh","the flying sikh"],clues:["Won 440 yards gold at the 1958 Commonwealth Games.","Finished fourth in the 400m at the 1960 Rome Olympics.","'The Flying Sikh'."]},
+ {s:"IN",d:"m",sport:"Cricket",name:"Mithali Raj",a:["mithali","mithali raj"],clues:["Scored 114 not out on her ODI debut in 1999.","The first woman to 7,000 ODI runs.","Long-time India captain, often called the 'Lady Tendulkar'."]},
+ {s:"IN",d:"m",sport:"Cricket",name:"Anil Kumble",a:["kumble","anil kumble","jumbo"],clues:["Studied mechanical engineering in Bangalore.","Took all 10 wickets in an innings against Pakistan in 1999.","Leg-spinner known as 'Jumbo', India's leading Test wicket-taker."]}
+];
+const IN_FACTS=[
+ {s:"IN",d:"e",sport:"Cricket",q:"In what year did India first win the men's Cricket World Cup?",n:1983},
+ {s:"IN",d:"m",sport:"Cricket",q:"In what year did India win the first men's T20 World Cup?",n:2007},
+ {s:"IN",d:"m",sport:"Shooting",q:"In what year did Abhinav Bindra win India's first individual Olympic gold?",n:2008},
+ {s:"IN",d:"h",sport:"Athletics",q:"How far, in metres, was Neeraj Chopra's gold-winning throw in Tokyo?",n:87.58},
+ {s:"IN",d:"m",sport:"Hockey",q:"How many Olympic gold medals has India's men's hockey team won?",n:8},
+ {s:"IN",d:"e",sport:"Cricket",q:"In what year was the first IPL season?",n:2008},
+ {s:"IN",d:"m",sport:"Cricket",q:"In what year did Anil Kumble take all 10 wickets in a Test innings?",n:1999},
+ {s:"IN",d:"m",sport:"Cricket",q:"In what year did India's women win their first ODI World Cup?",n:2025}
+];
+const IN_TL=[
+ {s:"IN",d:"m",sport:"Cricket",e:[["Kapil Dev's India win the World Cup",1983],["India win the first T20 World Cup",2007],["Abhinav Bindra wins Olympic gold",2008],["Neeraj Chopra wins Olympic gold in Tokyo",2021]]},
+ {s:"IN",d:"m",sport:"Cricket",e:[["Anil Kumble takes 10 wickets in an innings",1999],["Dhoni's six wins the World Cup in Mumbai",2011],["Sachin Tendulkar plays his final Test",2013],["India's women win the ODI World Cup",2025]]}
+];
+const IN_BLITZ=[
+ {s:"IN",d:"e",sport:"Cricket",q:"Name the 10 IPL teams (2025 season).",a:[
+  T("Chennai Super Kings",1,["chennai","csk"]),T("Mumbai Indians",1,["mumbai","mi"]),T("Royal Challengers Bengaluru",1,["rcb","royal challengers","bangalore","bengaluru"]),
+  T("Kolkata Knight Riders",1,["kolkata","kkr"]),T("Sunrisers Hyderabad",1,["srh","sunrisers","hyderabad"]),T("Rajasthan Royals",1,["rr","rajasthan"]),
+  T("Delhi Capitals",1,["dc","delhi","delhi capitals"]),T("Punjab Kings",1,["pbks","punjab","kings xi punjab"]),T("Gujarat Titans",1,["gt","gujarat"]),T("Lucknow Super Giants",1,["lsg","lucknow"])]}
+];
+
+/* Extra names for autocomplete, so suggestions never give the answer away */
+const EXTRA_NAMES=["Thierry Henry","Xavi","Andrés Iniesta","Zinedine Zidane","Diego Maradona","Johan Cruyff","Franz Beckenbauer","Gerd Müller","Erling Haaland","Mohamed Salah","Neymar","Kevin De Bruyne","Robert Lewandowski","Harry Kane","Steven Gerrard","Frank Lampard","Paolo Maldini","Andrea Pirlo","Gianluigi Buffon","Iker Casillas","Sergio Ramos","Virgil van Dijk","Jude Bellingham","Bukayo Saka","Son Heung-min","Sam Kerr","Alex Morgan","Marta","Alexia Putellas","Aitana Bonmatí",
+"Björn Borg","John McEnroe","Pete Sampras","Andre Agassi","Steffi Graf","Martina Navratilova","Chris Evert","Billie Jean King","Monica Seles","Justine Henin","Kim Clijsters","Caroline Wozniacki","Naomi Osaka","Aryna Sabalenka","Jessica Pegula","Carlos Alcaraz","Jannik Sinner","Daniil Medvedev","Alexander Zverev","Stan Wawrinka","Dominic Thiem","Tim Henman","Emma Raducanu",
+"Ayrton Senna","Alain Prost","Niki Lauda","Mika Häkkinen","Damon Hill","Mark Webber","Felipe Massa","Charles Leclerc","George Russell","Oscar Piastri","Daniel Ricciardo","Valentino Rossi","Marc Márquez",
+"Tiger Woods","Jack Nicklaus","Arnold Palmer","Seve Ballesteros","Ernie Els","Vijay Singh","Brooks Koepka","Justin Rose","Rickie Fowler","Collin Morikawa","Xander Schauffele","Bryson DeChambeau",
+"Carl Lewis","Michael Johnson","Florence Griffith-Joyner","Yohan Blake","Asafa Powell","Tyson Gay","Fred Kerley","Wayde van Niekerk","Mo Farah","Haile Gebrselassie","Kenenisa Bekele","Sebastian Coe","Steve Ovett","Paula Radcliffe","Armand Duplantis","Sydney McLaughlin-Levrone","Shelly-Ann Fraser-Pryce","Elaine Thompson-Herah","Faith Kipyegon",
+"Ian Thorpe","Mark Spitz","Ryan Lochte","Katie Ledecky","Caeleb Dressel","Léon Marchand","Adam Peaty",
+"Magic Johnson","Larry Bird","Kareem Abdul-Jabbar","Shaquille O'Neal","Tim Duncan","Dirk Nowitzki","Stephen Curry","Kevin Durant","Giannis Antetokounmpo","Nikola Jokić","Luka Dončić","Victor Wembanyama","Patty Mills","Ben Simmons","Josh Giddey",
+"Sidney Crosby","Alex Ovechkin","Mario Lemieux","Connor McDavid","Peyton Manning","Joe Montana","Jerry Rice","Patrick Mahomes","Travis Kelce","Josh Allen","Aaron Rodgers","Mike Trout","Aaron Judge","Ken Griffey Jr.",
+"Brian Lara","Viv Richards","Wasim Akram","Imran Khan","Muttiah Muralitharan","Kumar Sangakkara","Jacques Kallis","AB de Villiers","Kane Williamson","Joe Root","Ben Stokes","James Anderson","Stuart Broad","Ricky Ponting","Steve Smith","David Warner","Pat Cummins","Mitchell Starc","Rahul Dravid","Sourav Ganguly","Yuvraj Singh","Rohit Sharma","Jasprit Bumrah","Ravichandran Ashwin","Smriti Mandhana","Harmanpreet Kaur","Ellyse Perry","Meg Lanning",
+"Richie McCaw","Dan Carter","Jonah Lomu","Brian O'Driscoll","Johnny Sexton","Antoine Dupont","Siya Kolisi","Martin Johnson","John Eales","David Campese","Michael Hooper",
+"Mike Tyson","Floyd Mayweather","Manny Pacquiao","Sugar Ray Leonard","Tyson Fury","Anthony Joshua","Oleksandr Usyk",
+"Eddy Merckx","Chris Froome","Tadej Pogačar","Cadel Evans","Usain Bolt","Mikaela Shiffrin","Lindsey Vonn","Kelly Slater","Layne Beachley","Mick Fanning",
+"Winx","Black Caviar","Kingston Town","Might and Power","Saintly","Northerly","Sunline","Octagonal","Nature Strip","Lonhro","Frankel","Secretariat","Red Rum",
+"Juventus","Atletico Madrid","Borussia Dortmund","Ajax","Benfica","Celtic","Rangers","Tottenham Hotspur","Newcastle United","Aston Villa","Everton","Napoli","Roma","Marseille","Galatasaray",
+"Buffalo Bills","Minnesota Vikings","Cincinnati Bengals","San Francisco 49ers","Dallas Cowboys","Seattle Mariners","San Diego Padres","Milwaukee Brewers","Toronto Blue Jays","New York Mets","Phoenix Suns","New York Knicks","Philadelphia 76ers","LA Clippers",
+"Delhi Capitals","Punjab Kings","Lucknow Super Giants","Pune Warriors","Kochi Tuskers Kerala",
+"Ireland","Wales","Scotland","Italy","Argentina","Netherlands","Portugal","Belgium","Croatia","Japan","USA","Canada","Mexico","New Zealand","South Africa","Kenya","Jamaica","China","Germany","France","Spain","Brazil","Uruguay","England","India","Pakistan","Sri Lanka","Bangladesh","Zimbabwe","Afghanistan","Fiji","Samoa","Tonga","Georgia",
+"Madrid","Chicago","Istanbul","Toronto","Brisbane","Melbourne","Cape Town","Doha","Dubai","Rome","Munich","Montreal","Mexico City","Helsinki","Stockholm","Amsterdam","Antwerp",
+"Stamford Bridge","Etihad Stadium","Parc des Princes","Juventus Stadium","Mestalla","Celtic Park","Ibrox","Soldier Field","AT&T Stadium","Augusta National","Carnoustie","Royal Birkdale","Monaco","Silverstone","Monza","Suzuka","Spa-Francorchamps","Le Mans","Daytona","Melbourne Park","Kia Oval","Edgbaston","Headingley","Trent Bridge","Newlands","Wanderers Stadium","Basin Reserve","Sharjah Cricket Stadium","Galle International Stadium","Perth Arena"];
+
+const MEDIA = {"venues":[{"name":"MCG","sport":"AFL / Cricket","city":"Melbourne, Australia","a":["mcg","melbourne cricket ground","g"],"s":["AU","G"],"d":"m","src":"img/v0.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2017_AFL_Grand_Final_panorama_during_national_anthem.jpg"},{"name":"SCG","sport":"Cricket / AFL","city":"Sydney","a":["scg","sydney cricket ground"],"s":["AU"],"d":"e","src":"img/v1.jpg","by":"Marc Dalmulder from Hamlyn Terrace, Australia","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Sydney_Cricket_Ground_(24509044622).jpg"},{"name":"Suncorp Stadium (Lang Park)","sport":"NRL / Origin","city":"Brisbane","a":["suncorp","suncorp stadium","lang park","brisbane stadium"],"s":["AU"],"d":"m","src":"img/v2.jpg","by":"MarioBayo","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Suncorp_Stadium,_April_2024_(Reds_v_Blues).jpg"},{"name":"Adelaide Oval","sport":"Cricket / AFL","city":"Adelaide","a":["adelaide oval"],"s":["AU"],"d":"m","src":"img/v3.jpg","by":"Normangerman at English Wikipedia","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Adelaide_city_centre_view_crop.jpg"},{"name":"Optus Stadium","sport":"AFL / Cricket","city":"Perth","a":["optus stadium","perth stadium","optus"],"s":["AU"],"d":"m","src":"img/v4.jpg","by":"Bahnfrend","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:WBBL_07_Final_(01).jpg"},{"name":"The Gabba","sport":"Cricket / AFL","city":"Brisbane","a":["gabba","brisbane cricket ground","woolloongabba"],"s":["AU"],"d":"m","src":"img/v5.jpg","by":"Rae Allen","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:The_Gabba_Panorama.jpg"},{"name":"Accor Stadium (Stadium Australia)","sport":"NRL Grand Finals / Sydney 2000","city":"Sydney","a":["accor stadium","stadium australia","homebush","anz stadium","olympic stadium","telstra stadium","sydney olympic stadium","accor"],"s":["AU"],"d":"m","src":"img/v6.jpg","by":"Storm machine","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2022_NRLGF_stadium.jpg"},{"name":"Marvel Stadium (Docklands)","sport":"AFL","city":"Melbourne","a":["marvel stadium","marvel","docklands","docklands stadium","etihad stadium","etihad","telstra dome","colonial stadium"],"s":["AU"],"d":"m","src":"img/v7.jpg","by":"Aspirex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Marvel_Stadium_during_curtain_raiser.jpg"},{"name":"Rod Laver Arena","sport":"Tennis","city":"Melbourne","a":["rod laver arena","rla","melbourne park"],"s":["AU"],"d":"e","src":"img/v8.jpg","by":"Gracchus250","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Rod_Laver_Arena_Melbourne_Park_Australian_Open_2023_quarter_final.jpg"},{"name":"Flemington Racecourse","sport":"Racing","city":"Melbourne","a":["flemington","flemington racecourse"],"s":["AU"],"d":"m","src":"img/v9.jpg","by":"Jupiter Firelyte","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Flemington_main_stand,_2013_Melbourne_Cup.jpg"},{"name":"Bells Beach","sport":"Surfing","city":"Torquay, Victoria","a":["bells beach","bells"],"s":["AU"],"d":"h","src":"img/v10.jpg","by":"Michael J Fromholtz","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Bells_Beach_2019.jpg"},{"name":"Kardinia Park (GMHBA Stadium)","sport":"AFL","city":"Geelong","a":["kardinia park","gmhba stadium","gmhba","skilled stadium","the cattery","kardinia"],"s":["AU"],"d":"h","src":"img/v11.jpg","by":"Storm machine","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Kardinia_Park_2024.jpg"},{"name":"Brookvale Oval (4 Pines Park)","sport":"NRL","city":"Sydney's Northern Beaches","a":["brookvale","brookvale oval","4 pines park","4 pines","lottoland"],"s":["AU"],"d":"h","src":"img/v12.jpg","by":"TheGRVOfLightning","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Panorama_of_Brookvale_Oval.jpg"},{"name":"Royal Randwick","sport":"Racing","city":"Sydney","a":["randwick","royal randwick","randwick racecourse"],"s":["AU"],"d":"h","src":"img/v13.jpg","by":"Maksym Kozlenko","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Royal_Randwick_Racecourse.jpg"},{"name":"Bondi Beach","sport":"Surf life saving","city":"Sydney","a":["bondi","bondi beach"],"s":["AU"],"d":"e","src":"img/v14.jpg","by":"Nick Ang","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Bondi_from_above.jpg"},{"name":"Lord's","sport":"Cricket","city":"London","a":["lords","lords cricket ground"],"s":["G","UK"],"d":"m","src":"img/v15.jpg","by":"Yorkspotter","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Lords-Cricket-Ground-Pavilion-06-08-2017.jpg"},{"name":"Eden Gardens","sport":"Cricket","city":"Kolkata, India","a":["eden gardens"],"s":["G","IN"],"d":"m","src":"img/v16.jpg","by":"শরদিন্দু ভট্টাচার্য্য","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:%E0%A6%87%E0%A6%A1%E0%A7%87%E0%A6%A8_%E0%A6%97%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A7%87%E0%A6%A8%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6_%E0%A6%93_%E0%A6%AA%E0%A6%BE%E0%A6%95%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%A8%E0%A7%87%E0%A6%B0_%E0%A6%96%E0%A7%87%E0%A6%B2%E0%A6%BE_%E0%A7%AB.jpg"},{"name":"Centre Court, Wimbledon","sport":"Tennis","city":"London","a":["centre court","wimbledon","center court","all england club"],"s":["G","UK"],"d":"e","src":"img/v17.jpg","by":"Arne Müseler from Salzburg, AT","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:London_Centre_Court_Wimbledon_(53284151591).jpg"},{"name":"Twickenham","sport":"Rugby union","city":"London","a":["twickenham","twickenham stadium","allianz stadium"],"s":["G","UK"],"d":"m","src":"img/v18.jpg","by":"https://www.flickr.com/photos/t_abdelmoumen Tijani59","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Stade_de_Twickenham_%C3%A0_Londres.jpg"},{"name":"Wembley Stadium","sport":"Football","city":"London","a":["wembley","wembley stadium"],"s":["G","UK"],"d":"e","src":"img/v19.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:London_Wembley.jpg"},{"name":"Old Trafford (cricket)","sport":"Cricket","city":"Manchester","a":["old trafford","emirates old trafford","old trafford cricket ground"],"s":["UK"],"d":"h","src":"img/v20.jpg","by":"Anthony O'Neil","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Enlarged_pavilion_at_Old_Trafford_geograph-3720447-by-Anthony-ONeil.jpg"},{"name":"Newport, Rhode Island","sport":"Sailing (America's Cup)","city":"USA","a":["newport","newport rhode island","rhode island"],"s":["G"],"d":"h","src":"img/v21.jpg","by":"MVASCO","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Newport_Rhode_Island_Aerial_View.jpg"},{"name":"Stade de France","sport":"Football / Rugby","city":"Paris","a":["stade de france"],"s":["G"],"d":"m","src":"img/v22.jpg","by":"Zakarie Faibis","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:France-Islande_Stade_de_France_03.jpg"},{"name":"Maracanã","sport":"Football","city":"Rio de Janeiro","a":["maracana","estadio do maracana","maracana stadium"],"s":["G"],"d":"e","src":"img/v23.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:Maracana_2022.jpg"},{"name":"Camp Nou","sport":"Football","city":"Barcelona","a":["camp nou","nou camp","spotify camp nou"],"s":["G"],"d":"e","src":"img/v24.jpg","by":"Oh-Barcelona.com from Barcelona, Spain","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Camp_Nou_aerial.jpg"},{"name":"Santiago Bernabéu","sport":"Football","city":"Madrid","a":["bernabeu","santiago bernabeu","estadio santiago bernabeu"],"s":["G"],"d":"m","src":"img/v25.jpg","by":"Badefa","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Estadio_Santiago_Bernab%C3%A9u_%E2%80%94_Real_Madrid_Juvenil_A_-_Santiago_Wanderers_Sub-20_(Intercontinental_Sub-20_2026)_%E2%80%94_R%C3%A9cord_de_asistencia_en_un_partido_de_juveniles.jpg"},{"name":"San Siro","sport":"Football","city":"Milan","a":["san siro","giuseppe meazza","stadio giuseppe meazza","meazza"],"s":["G"],"d":"m","src":"img/v26.jpg","by":"Prelvini","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Stadio_Meazza_2021_3.jpg"},{"name":"Allianz Arena","sport":"Football","city":"Munich","a":["allianz arena"],"s":["G"],"d":"e","src":"img/v27.jpg","by":"2015 Michael 2015","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Allianz_Arena_2008-02-09.jpg"},{"name":"Signal Iduna Park (Westfalenstadion)","sport":"Football","city":"Dortmund","a":["signal iduna park","westfalenstadion","signal iduna"],"s":["G"],"d":"m","src":"img/v28.jpg","by":"Arne Müseler / www.arne-mueseler.com","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:Signal_iduna_park_stadium_dortmund_4.jpg"},{"name":"Anfield","sport":"Football","city":"Liverpool","a":["anfield"],"s":["G","UK"],"d":"m","src":"img/v29.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:Liverpool_anfield_road_stadium.jpg"},{"name":"Old Trafford","sport":"Football","city":"Manchester","a":["old trafford","theatre of dreams"],"s":["G","UK"],"d":"m","src":"img/v30.jpg","by":"Arne Müseler from Salzburg, AT","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:2023_07_31_arne_mueseler_00060-Verbessert-RR_(53106651455).jpg"},{"name":"Yankee Stadium","sport":"Baseball","city":"New York","a":["yankee stadium"],"s":["US"],"d":"e","src":"img/v32.jpg","by":"vtravelled.com","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Yankee_Stadium_overhead_2010.jpg"},{"name":"Fenway Park","sport":"Baseball","city":"Boston","a":["fenway","fenway park"],"s":["US"],"d":"m","src":"img/v33.jpg","by":"Rick Berry","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:131023-F-PR861-033_Hanscom_participates_in_World_Series_pregame_events.jpg"},{"name":"Rose Bowl","sport":"College football / Football","city":"Pasadena","a":["rose bowl"],"s":["US"],"d":"m","src":"img/v36.jpg","by":"Ted Eytan","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:2018.06.17_Over_the_Rose_Bowl,_Pasadena,_CA_USA_0039_(42855669451)_(cropped).jpg"},{"name":"Indianapolis Motor Speedway","sport":"Motorsport (Indy 500)","city":"Indianapolis","a":["indianapolis motor speedway","indianapolis","indy","brickyard","the brickyard","indy 500"],"s":["G","US"],"d":"m","src":"img/v37.jpg","by":"tpsdave","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Indianapolis-motor-speedway-1848561.jpg"},{"name":"Arthur Ashe Stadium","sport":"Tennis (US Open)","city":"New York","a":["arthur ashe stadium","arthur ashe","flushing meadows","us open"],"s":["G","US"],"d":"m","src":"img/v38.jpg","by":"Carine06 from UK","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Arthur_Ashe_Stadium_with_the_roof_closed_(32938595438).jpg"},{"name":"Roland Garros (Court Philippe-Chatrier)","sport":"Tennis (French Open)","city":"Paris","a":["roland garros","court philippe chatrier","philippe chatrier","french open","stade roland garros"],"s":["G"],"d":"m","src":"img/v39.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:Paris_Court_Philippe-Chatrier.jpg"},{"name":"The Old Course, St Andrews","sport":"Golf","city":"Scotland","a":["st andrews","old course","the old course","swilcan bridge","swilken bridge"],"s":["G","UK"],"d":"m","src":"img/v40.jpg","by":"Gordon Hatton","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Swilken_Bridge,_Old_Course_geograph-6310525-by-Gordon-Hatton.jpg"},{"name":"Beijing National Stadium (Bird's Nest)","sport":"Olympics 2008","city":"Beijing","a":["birds nest","bird s nest","beijing national stadium","national stadium beijing"],"s":["G"],"d":"e","src":"img/v41.jpg","by":"CEphoto, Uwe Aranas","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Beijing_China_Beijing-National-Stadium-01.jpg"},{"name":"Olympiastadion Berlin","sport":"Football / Athletics","city":"Berlin","a":["olympiastadion","olympiastadion berlin","berlin olympic stadium","olympic stadium berlin"],"s":["G"],"d":"h","src":"img/v42.jpg","by":"Matthias Süßen","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Olympiastadion_Berlin-Marathontor-msu-2020-3139.jpg"},{"name":"Estadio Azteca","sport":"Football","city":"Mexico City","a":["azteca","estadio azteca","estadio banorte"],"s":["G"],"d":"m","src":"img/v43.jpg","by":"ProtoplasmaKid","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Azteca_-_2026_-_02.jpg"},{"name":"Narendra Modi Stadium","sport":"Cricket","city":"Ahmedabad","a":["narendra modi stadium","motera","motera stadium","sardar patel stadium"],"s":["G","IN"],"d":"h","src":"img/v44.jpg","by":"A Cricket Premi","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Narendra_Modi_Stadium_view_from_the_gallery.jpg"},{"name":"Eden Park","sport":"Rugby union","city":"Auckland","a":["eden park"],"s":["G"],"d":"h","src":"img/v45.jpg","by":"Wendy Harman from Washington DC, USA","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:2023_Women%27s_World_Cup_Semifinal_Game_(53150759107).jpg"},{"name":"La Bombonera","sport":"Football","city":"Buenos Aires","a":["la bombonera","bombonera","alberto j armando"],"s":["G"],"d":"h","src":"img/v46.jpg","by":"ProtoplasmaKid","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Estadio_Alberto_J._Armando_%22La_Bombonera%22_01.jpg"},{"name":"Ellis Park","sport":"Rugby union","city":"Johannesburg","a":["ellis park","emirates airline park"],"s":["G"],"d":"h","src":"img/v47.jpg","by":"Leglo09","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Ellis_Park_Stadium.jpg"},{"name":"Murrayfield","sport":"Rugby union","city":"Edinburgh","a":["murrayfield","bt murrayfield","scottish gas murrayfield"],"s":["UK"],"d":"m","src":"img/v48.jpg","by":"Iain Lees","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Scotland_v_Argentina_Rugby_Union_International_at_a_full_Murrayfield_-_geograph.org.uk_-_8195739.jpg"},{"name":"Croke Park","sport":"Gaelic games","city":"Dublin","a":["croke park","croker"],"s":["UK"],"d":"m","src":"img/v49.jpg","by":"Photograph by John H. Nolan; original uploader was Hetch at ","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Croke_Park_from_the_Hill_-_2004_All-Ireland_Football_Championship_Final.jpg"},{"name":"Principality Stadium (Millennium Stadium)","sport":"Rugby union","city":"Cardiff","a":["principality stadium","millennium stadium","cardiff"],"s":["UK"],"d":"m","src":"img/v50.jpg","by":"Clint Budd from About 15 miles North of Swansea, Wales","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Principality_Stadium_May_3,_2016.jpg"},{"name":"Wankhede Stadium","sport":"Cricket","city":"Mumbai","a":["wankhede","wankhede stadium"],"s":["IN"],"d":"m","src":"img/v51.jpg","by":"G patkar","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Wankhede_ICC_WCF.jpg"},{"name":"M. Chinnaswamy Stadium","sport":"Cricket","city":"Bengaluru","a":["chinnaswamy","m chinnaswamy","chinnaswamy stadium"],"s":["IN"],"d":"m","src":"img/v52.jpg","by":"Aniket Suryavanshi from Solapur, India","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Chinnaswamy_Stadium.jpg"},{"name":"Pebble Beach","sport":"Golf","city":"California","a":["pebble beach","pebble beach golf links"],"s":["G","US"],"d":"m","src":"img/v53.jpg","by":"Metallion","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Pebble_Beach_Golf_Links,_hole_7.jpg"},{"name":"Dodger Stadium","sport":"Baseball","city":"Los Angeles","a":["dodger stadium"],"s":["US"],"d":"m","src":"img/v54.jpg","by":"Spatms","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Dodger_Stadium_and_Chavez_Ravine_far_view,_Chicago_Cubs_at_Los_Angeles_Dodgers,_(April_12,_2025).jpg"},{"name":"Stade Vélodrome","sport":"Football","city":"Marseille","a":["velodrome","stade velodrome","orange velodrome"],"s":["G"],"d":"h","src":"img/v55.jpg","by":"Sophie P.","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Stade_V%C3%A9lodrome_en_novembre_2021_(1).jpg"},{"name":"Emirates Stadium","sport":"Football","city":"London","a":["emirates","emirates stadium"],"s":["UK"],"d":"m","src":"img/v56.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:London_Emirates_Stadium_arsenal.jpg"},{"name":"Hampden Park","sport":"Football","city":"Glasgow","a":["hampden","hampden park"],"s":["UK"],"d":"m","src":"img/v57.jpg","by":"Thomas Nugent","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Hampden_Park_Stadium_-_geograph.org.uk_-_7932300.jpg"},{"name":"Panathenaic Stadium","sport":"Olympics 1896","city":"Athens","a":["panathenaic","panathenaic stadium","kallimarmaro"],"s":["G"],"d":"h","src":"img/v58.jpg","by":"Mister No","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:Panathenaic_Stadium_-_panoramio_(1).jpg"},{"name":"Tottenham Hotspur Stadium","sport":"Football","city":"London","a":["tottenham hotspur stadium","spurs stadium","tottenham stadium"],"s":["UK"],"d":"m","src":"img/v59.jpg","by":"Arne Müseler","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:London_Tottenham_Hotspur_Stadium.jpg"}],"athletes":[{"name":"Lionel Messi","a":["messi","leo messi"],"s":["G"],"src":"img/a0.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Leo_Messi_Argentina_v_Egypt_7_July_2026-1.jpg"},{"name":"Cristiano Ronaldo","a":["ronaldo","cr7","cristiano"],"s":["G"],"src":"img/a1.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg"},{"name":"Serena Williams","a":["serena"],"s":["G","US"],"src":"img/a2.jpg","by":"AndrewHenkelman","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Serena-Smiling-2020.png"},{"name":"Roger Federer","a":["federer","fed"],"s":["G"],"src":"img/a3.jpg","by":"Tatiana from Moscow, Russia","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Roger_Federer_2015_(cropped).jpg"},{"name":"Rafael Nadal","a":["nadal","rafa"],"s":["G"],"src":"img/a4.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Rafael_Nadal_en_2024_(cropped).jpg"},{"name":"Novak Djokovic","a":["djokovic","nole","novak"],"s":["G"],"src":"img/a5.jpg","by":"Andymiah","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Novak_Djokovic_Paris_2024_Olympic_Games_(cropped).jpg"},{"name":"Usain Bolt","a":["bolt"],"s":["G"],"src":"img/a6.jpg","by":"Erik van Leeuwen","lic":"GFDL","page":"https://commons.wikimedia.org/wiki/File:Usain_Bolt_smiling_Berlin_2009.JPG"},{"name":"Michael Phelps","a":[],"s":["G","US"],"src":"img/a7.jpg","by":"Agência Brasil Fotografias","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Michael_Phelps_Rio_Olympics_2016.jpg"},{"name":"Simone Biles","a":[],"s":["G","US"],"src":"img/a8.jpg","by":"Ocoudis","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Simone_Biles_National_Team_2024.jpg"},{"name":"LeBron James","a":["lebron","king james"],"s":["G","US"],"src":"img/a9.jpg","by":"Erik Drost","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:LeBron_James_(51959977144)_(cropped2).jpg"},{"name":"Stephen Curry","a":["steph curry","curry","steph"],"s":["G","US"],"src":"img/a10.jpg","by":"Clément Bardot","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Stephen_Curry,_Olympic_Games_2024_(cropped).jpg"},{"name":"Max Verstappen","a":["verstappen","max"],"s":["G"],"src":"img/a11.jpg","by":"Steffen Prößdorf","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg"},{"name":"Sachin Tendulkar","a":["sachin","tendulkar","little master"],"s":["G","IN"],"src":"img/a12.jpg","by":"British High Commission, New Delhi","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:The_cricket_legend_Sachin_Tendulkar_at_the_Oval_Maidan_in_Mumbai_During_the_Duke_and_Duchess_of_Cambridge_Visit(26271019082).jpg"},{"name":"Virat Kohli","a":["kohli","virat"],"s":["G","IN"],"src":"img/a13.jpg","by":"Prime Minister's Office","lic":"GODL-India","page":"https://commons.wikimedia.org/wiki/File:Virat_Kohli_during_the_India_vs_Aus_4th_Test_match_at_Narendra_Modi_Stadium_on_09_March_2023.jpg"},{"name":"Shohei Ohtani","a":["ohtani","shohei"],"s":["G"],"src":"img/a14.jpg","by":"All-Pro Reels from District of Columbia, USA","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Dodgers_at_Nationals_(53677192000)_(cropped).jpg"},{"name":"Kylian Mbappé","a":["mbappe"],"s":["G"],"src":"img/a15.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_France_v_Senegal_16_June_2026-391_(cropped).jpg"},{"name":"Erling Haaland","a":["haaland"],"s":["G"],"src":"img/a16.jpg","by":"Jahrenvisuals","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Erling_Braut_Haaland_Norway.jpg"},{"name":"Mohamed Salah","a":["salah","mo salah"],"s":["G"],"src":"img/a17.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg"},{"name":"Harry Kane","a":[],"s":["G","UK"],"src":"img/a18.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Harry_Kane_England_v_Ghana_23_June_2026-219_(cropped).jpg"},{"name":"David Beckham","a":["becks","beckham"],"s":["G","UK"],"src":"img/a19.jpg","by":"Soccer Aid for Unicef","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:David_Beckham_UNICEF_(cropped2).jpg"},{"name":"Zinedine Zidane","a":["zidane","zizou"],"s":["G"],"src":"img/a20.jpg","by":"Hadi Abyar","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg"},{"name":"Eliud Kipchoge","a":[],"s":["G"],"src":"img/a21.jpg","by":"Denis Barthel","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Eliud_Kipchoge_in_Berlin_-_2015_(cropped).jpg"},{"name":"Naomi Osaka","a":[],"s":["G"],"src":"img/a22.jpg","by":"Hameltion","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Naomi_Osaka_(2025_DC_Open)_01_(cropped).jpg"},{"name":"Iga Świątek","a":["swiatek","iga swiatek","iga"],"s":["G"],"src":"img/a23.jpg","by":"Hameltion","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Iga_Swiatek_2023_Cropped_%2B_Retouched.jpg"},{"name":"Aryna Sabalenka","a":[],"s":["G"],"src":"img/a24.jpg","by":"Rick Munroe","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Aryna_Sabalenka_Miami_Open_Final.jpg"},{"name":"Coco Gauff","a":[],"s":["G","US"],"src":"img/a25.jpg","by":"Rick Munroe","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Coco_Gauff_Miami_Open.jpg"},{"name":"Carlos Alcaraz","a":[],"s":["G"],"src":"img/a26.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Carlos_Alcaraz_-_240422_192324_(cropped).jpg"},{"name":"Jannik Sinner","a":[],"s":["G"],"src":"img/a27.jpg","by":"The White House","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Jannik_Sinner_2025_US_Open.jpg"},{"name":"Andy Murray","a":[],"s":["G","UK"],"src":"img/a28.jpg","by":"Brendan Dennis","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2015_Australian_Open_-_Andy_Murray_12_(cropped).jpg"},{"name":"Pelé","a":["pele"],"s":["G"],"src":"img/a29.jpg","by":"Unknown authorUnknown author","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Pele_con_brasil_(cropped).jpg"},{"name":"Kobe Bryant","a":["kobe"],"s":["G","US"],"src":"img/a30.jpg","by":"Keith Allison","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Dec_2014.jpg"},{"name":"Tom Brady","a":["brady","tb12"],"s":["G","US"],"src":"img/a31.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Tom_Brady_-_240422_191334_(cropped)_(cropped).jpg"},{"name":"Rory McIlroy","a":["mcilroy","rory"],"s":["G","UK"],"src":"img/a32.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Rory_McIlroy_Ryder_Cup_2025-195_(cropped).jpg"},{"name":"Scottie Scheffler","a":[],"s":["G","US"],"src":"img/a33.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Scottie_Scheffler_Ryder_Cup_2025_(cropped).jpg"},{"name":"Wayne Gretzky","a":["gretzky","the great one"],"s":["G"],"src":"img/a34.jpg","by":"Andre Forget - Andrew Scheer","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Andrew_Scheer_with_Wayne_Gretzky_(48055697168)_(cropped).jpg"},{"name":"Sidney Crosby","a":[],"s":["G"],"src":"img/a35.jpg","by":"Michael Miller","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Sidney_Crosby_2019-01-06_1.jpg"},{"name":"Kelly Slater","a":["slater"],"s":["G"],"src":"img/a36.jpg","by":"US Embassy in Fiji","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Kelly_Slater_2017.jpg"},{"name":"Dan Carter","a":["carter","dc"],"s":["G"],"src":"img/a37.jpg","by":"New Zealand Government, Office of the Governor-General","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Dan_Carter_ONZM_(cropped).jpg"},{"name":"Richie McCaw","a":["mccaw"],"s":["G"],"src":"img/a38.jpg","by":"New Zealand Government, Office of the Governor-General","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Richie_McCaw_ONZ_(cropped).jpg"},{"name":"Siya Kolisi","a":["kolisi"],"s":["G"],"src":"img/a39.jpg","by":"Stefano Delfrate","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Siya_Kolisi_2022.jpg"},{"name":"Michael Jordan","a":["mj","jordan"],"s":["G","US"],"src":"img/a40.jpg","by":"DOD photo by D. Myles Cullen","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Michael_Jordan_in_2014.jpg"},{"name":"Muhammad Ali","a":["ali","cassius clay"],"s":["G","US"],"src":"img/a41.jpg","by":"Ira Rosenberg","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg"},{"name":"Luka Modrić","a":["modric"],"s":["G"],"src":"img/a42.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Luka_Modric_Croatia_v_Portugal_2_July_2026-055.jpg"},{"name":"Neymar","a":["neymar jr","neymar junior"],"s":["G"],"src":"img/a43.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg"},{"name":"Kevin De Bruyne","a":["de bruyne","kdb"],"s":["G"],"src":"img/a44.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg"},{"name":"Robert Lewandowski","a":["lewandowski","lewy"],"s":["G"],"src":"img/a45.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Robert_Lewandowski_NYCFC_v_Chicago_25_July_2026-383.jpg"},{"name":"Andrés Iniesta","a":["iniesta"],"s":["G"],"src":"img/a46.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Andr%C3%A9s_Iniesta_Argentina_v_Spain_19_July_2026-034_(cropped).jpg"},{"name":"Antoine Dupont","a":["dupont"],"s":["G"],"src":"img/a47.jpg","by":"stede64","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Antoine_Dupont_February_2023.jpg"},{"name":"Armand Duplantis","a":["mondo duplantis","mondo","duplantis"],"s":["G"],"src":"img/a48.jpg","by":"Quejaytee","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Armand_Duplantis_wins_the_Pole_Vault_at_the_2026_Wanda_Diamond_League%E2%80%99s_Weltklasse_Z%C3%BCrich_athletics_competition.jpg"},{"name":"Charles Leclerc","a":[],"s":["G"],"src":"img/a49.jpg","by":"Gabriel Hutchinson","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg"},{"name":"Fernando Alonso","a":[],"s":["G"],"src":"img/a50.jpg","by":"United Autosports","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg"},{"name":"Giannis Antetokounmpo","a":["giannis","greek freak","antetokounmpo"],"s":["G"],"src":"img/a51.jpg","by":"Erik Drost","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Giannis_Antetokounmpo_(51915153421)_(cropped).jpg"},{"name":"Nikola Jokić","a":["jokic","joker"],"s":["G"],"src":"img/a52.jpg","by":"All-Pro Reels","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg"},{"name":"Victor Wembanyama","a":["wemby","wembanyama"],"s":["G"],"src":"img/a53.jpg","by":"Frenchieinportland","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2024.jpg"},{"name":"Sebastian Vettel","a":[],"s":["G"],"src":"img/a54.jpg","by":"Andrea Diodato","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Sebastian_Vettel_at_the_2026_Italian_Grand_Prix_(cropped).jpg"},{"name":"Lando Norris","a":[],"s":["G"],"src":"img/a55.jpg","by":"Original: Steffen Prößdorf; Derivative work: Mb2437","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg"},{"name":"Valentino Rossi","a":["rossi","vale"],"s":["G"],"src":"img/a56.jpg","by":"Morio","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Valentino_Rossi_2024_WEC_Fuji_6.jpg"},{"name":"Mikaela Shiffrin","a":[],"s":["G","US"],"src":"img/a57.jpg","by":"Manfred Werner (Tsui)","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Mikaela_Shiffrin_(Portrait).jpg"},{"name":"Lindsey Vonn","a":[],"s":["G","US"],"src":"img/a58.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Lindsey_Vonn_-_240422_181204_(cropped).jpg"},{"name":"Faith Kipyegon","a":[],"s":["G"],"src":"img/a59.jpg","by":"Erik van Leeuwen, attribution: Erik van Leeuwen (bron: Wikip","lic":"GFDL","page":"https://commons.wikimedia.org/wiki/File:Faith_Kipyegon_London_2017_(cropped2).jpg"},{"name":"Tadej Pogačar","a":["pogacar"],"s":["G"],"src":"img/a60.jpg","by":"Petar Milošević","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2022_Tour_of_Slovenia_(Stage_3,_Tadej_Poga%C4%8Dar_celebrating_victory_on_Celje_Castle_v2).jpg"},{"name":"MS Dhoni","a":["dhoni","mahendra singh dhoni","ms dhoni","captain cool","mahi"],"s":["G","IN"],"src":"img/a61.jpg","by":"RIGI","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:MS_Dhoni_(Prabhav_%2723_-_RiGI_2023).jpg"},{"name":"Katie Ledecky","a":[],"s":["G","US"],"src":"img/a62.jpg","by":"Mledecky","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Katie_Ledecky_at_the_2023_Golden_Goggle_Awards_(cropped).jpg"},{"name":"Patrick Mahomes","a":[],"s":["G","US"],"src":"img/a63.jpg","by":"All-Pro Reels from District of Columbia, USA","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Patrick_Mahomes_(51615475056).jpg"},{"name":"Ash Barty","a":["ash barty","barty"],"s":["G","AU"],"src":"img/a64.jpg","by":"Rob Keating from Canberra, Australia, Australia","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Sydney_International_WTA_Players_Cruise_(31974227527)_(cropped_2).jpg"},{"name":"Oscar Piastri","a":[],"s":["G","AU"],"src":"img/a65.jpg","by":"Liauzh","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg"},{"name":"Cathy Freeman","a":[],"s":["G","AU"],"src":"img/a66.jpg","by":"Jason Pini/AusAID","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Cathy_Freeman_(cropped).jpg"},{"name":"Shane Warne","a":[],"s":["G","AU"],"src":"img/a67.jpg","by":"Tourism Victoria from Australia","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Shane_Warne_February_2015.jpg"},{"name":"Jessica Ennis-Hill","a":["jessica ennis","jess ennis","ennis","ennis hill"],"s":["UK"],"src":"img/a68.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Jessica_Ennis-Hill_-_240422_175644_(cropped).jpg"},{"name":"Jonny Wilkinson","a":[],"s":["UK"],"src":"img/a69.jpg","by":"Stefano Delfrate","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Guinness_6_Nazioni_2026-_Italia_vs_Inghilterra-5_(cropped).jpg"},{"name":"Chris Hoy","a":["hoy"],"s":["UK"],"src":"img/a70.jpg","by":"Scottish Government","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Prostate_Cancer_Roundtable_with_Sir_Chris_Hoy_(cropped).jpg"},{"name":"Tom Daley","a":[],"s":["UK"],"src":"img/a71.jpg","by":"Jim Thurston","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Tom_Daley_London_(cropped).jpg"},{"name":"Emma Raducanu","a":[],"s":["UK"],"src":"img/a72.jpg","by":"Nuță Lucian from Cluj-Napoca, Romania","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Transylvania_Open_2026_-_Emma_Raducanu_vs_Greet_Minnen_6-0,_6-4_-_01.02.2026_(55076013277)_(cropped).jpg"},{"name":"Jude Bellingham","a":["bellingham"],"s":["UK"],"src":"img/a73.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Ghana_23_June_2026-061_(cropped).jpg"},{"name":"Bukayo Saka","a":["saka"],"s":["UK"],"src":"img/a74.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Bukayo_Saka_England_v_Ghana_23_June_2026-057_(cropped).jpg"},{"name":"Joe Root","a":[],"s":["UK"],"src":"img/a75.jpg","by":"Dave Morton","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:2_05_Root_hundred.jpg"},{"name":"Ben Stokes","a":[],"s":["UK"],"src":"img/a76.jpg","by":"Dave Morton","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:3_14_Captain_Ben_(cropped)_(cropped).jpg"},{"name":"Ronnie O'Sullivan","a":["ronnie","the rocket","osullivan"],"s":["UK"],"src":"img/a77.jpg","by":"DerHexer","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Ronnie_O%E2%80%99Sullivan_at_Snooker_German_Masters_(DerHexer)_2015-02-06_07.jpg"},{"name":"Mo Farah","a":["farah","mo"],"s":["UK"],"src":"img/a78.jpg","by":"Katie Chan","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2023_London_Marathon_-_Sir_Mo_Farah_(2)_(cropped).jpg"},{"name":"Wayne Rooney","a":[],"s":["UK"],"src":"img/a79.jpg","by":"All-Pro Reels from District of Columbia, USA","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Wayne_Rooney_(50121495731)_(cropped).jpg"},{"name":"Steven Gerrard","a":[],"s":["UK"],"src":"img/a80.jpg","by":"Эдгар Брещанов","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Steven_Gerrard_2018.jpg"},{"name":"Venus Williams","a":["venus"],"s":["US"],"src":"img/a81.jpg","by":"Hameltion","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Venus_Williams_(2025_DC_Open)_crop.jpg"},{"name":"Megan Rapinoe","a":["rapinoe","pinoe"],"s":["US"],"src":"img/a82.jpg","by":"Lorie Shaull from St Paul, United States","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Megan_Rapinoe_(48675274817)_(cropped).jpg"},{"name":"Alex Morgan","a":[],"s":["US"],"src":"img/a83.jpg","by":"Jamie Smed","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Alex_Morgan_May19.jpg"},{"name":"Caitlin Clark","a":["clark"],"s":["US"],"src":"img/a84.jpg","by":"User:Zafer","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Caitlin_Clark_12_United_States_20260913_(6)_(cropped).JPG"},{"name":"Derek Jeter","a":["jeter"],"s":["US"],"src":"img/a85.jpg","by":"D. Benjamin Miller","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Derek_Jeter_during_MLB_on_Fox_pre-game_show,_October_16,_2024_-_001_(cropped).jpg"},{"name":"Jordan Spieth","a":[],"s":["US"],"src":"img/a86.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Jordan_Spieth_Travelers-092_(cropped).jpg"},{"name":"Sydney McLaughlin-Levrone","a":["mclaughlin","sydney mclaughlin","mclaughlin levrone"],"s":["US"],"src":"img/a87.jpg","by":"Erik van Leeuwen (bron: Wikipedia)","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Sydney_McLaughlin_Oregon_2022(2).jpg"},{"name":"Neeraj Chopra","a":["neeraj"],"s":["IN"],"src":"img/a88.jpg","by":"DD News (Ministry of Information & Broadcasting, Government ","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Neeraj_Chopra_Olympic_gold_medalist.jpg"},{"name":"PV Sindhu","a":["sindhu","pv sindhu","p v sindhu","pusarla venkata sindhu"],"s":["IN"],"src":"img/a89.jpg","by":"https://silverscreen.in","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:NAC_Jewellers_Honors_Olympic_Silver_Medalist_PV_Sindhu.jpg"},{"name":"Smriti Mandhana","a":["mandhana","smriti"],"s":["IN"],"src":"img/a90.jpg","by":"Prime Minister's Office","lic":"GODL-India","page":"https://commons.wikimedia.org/wiki/File:Smriti_Mandhana.jpg"},{"name":"Harmanpreet Kaur","a":["harmanpreet"],"s":["IN"],"src":"img/a91.jpg","by":"Prime Minister's Office","lic":"GODL-India","page":"https://commons.wikimedia.org/wiki/File:Harmanpreet_Kaur_with_2025_Women%27s_Cricket_World_Cup_trophy.jpg"},{"name":"Kapil Dev","a":["kapil"],"s":["IN"],"src":"img/a92.jpg","by":"Bollywood Hungama","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:Kapil_Dev_at_Equation_sports_auction_(3x4_cropped).jpg"},{"name":"Lleyton Hewitt","a":["rusty"],"s":["AU"],"src":"img/a93.jpg","by":"si.robi","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Hewitt_WM16_(12)_(28385918786).jpg"},{"name":"Ian Thorpe","a":["thorpedo"],"s":["AU"],"src":"img/a94.jpg","by":"Doha Stadium Plus Qatar from Doha, Qatar","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Ian_Thorpe_2012.jpg"},{"name":"Ricky Ponting","a":["punter"],"s":["AU"],"src":"img/a95.jpg","by":"Tourism Victoria","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Ricky_Ponting_2015.jpg"},{"name":"Ellyse Perry","a":[],"s":["AU"],"src":"img/a96.jpg","by":"Bahnfrend","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:2017%E2%80%9318_W_Ashes_A_v_E_Test_17-11-09_Perry_portrait_(02).jpg"},{"name":"Daniel Ricciardo","a":["danny ric"],"s":["AU"],"src":"img/a97.jpg","by":"DaHuzyBru","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Daniel_Ricciardo_January_2024.jpg"},{"name":"Patty Mills","a":[],"s":["AU"],"src":"img/a98.jpg","by":"User:Zafer","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Patty_Mills_20261117_(1).JPG"},{"name":"Pat Cummins","a":[],"s":["AU"],"src":"img/a99.jpg","by":"EGilham","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1-47_(cropped).jpg"},{"name":"Tim Cahill","a":[],"s":["AU"],"src":"img/a100.jpg","by":"Web Summit Qatar","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Tim_Cahill_(53557484101).jpg"},{"name":"Lance Franklin","a":["buddy","buddy franklin"],"s":["AU"],"src":"img/a101.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Lance_Franklin_2017.4.jpg"},{"name":"Johnathan Thurston","a":["jt","jonathan thurston"],"s":["AU"],"src":"img/a102.jpg","by":"https://www.flickr.com/photos/citylibrariestownsville/","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Johnathan_Thurston.jpg"},{"name":"Darren Lockyer","a":["locky"],"s":["AU"],"src":"img/a103.jpg","by":"NAPARAZZI","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:2013_Darren_Lockyer.jpg"},{"name":"Adam Gilchrist","a":["gilly"],"s":["AU"],"src":"img/a104.jpg","by":"Luton Anderson","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Adam_Gilchrist_of_Australia_(cropped).jpg"},{"name":"Adam Scott","a":[],"s":["AU"],"src":"img/a105.jpg","by":"SgurrAlas","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Adam_Scott_AAMSO_2017.jpg"},{"name":"Alex de Minaur","a":["demon","de minaur","deminaur"],"s":["AU"],"src":"img/a106.jpg","by":"Barcex","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Alex_de_Minaur_2024.jpg"},{"name":"Allan Border","a":["ab"],"s":["AU"],"src":"img/a107.jpg","by":"Australian Embassy in India","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Allan_Border,_Ricky_Ponting_and_Steve_Waugh_October_2014_(Border_cropped).jpg"},{"name":"Andrew Johns","a":["joey"],"s":["AU"],"src":"img/a108.jpg","by":"https://www.flickr.com/photos/reepy_au/","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Andrew_Johns.jpg"},{"name":"Dylan Alcott","a":[],"s":["AU"],"src":"img/a109.jpg","by":"Dylan.alcott","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Dylan_Alcott_AO.jpg"},{"name":"Glenn McGrath","a":["pigeon"],"s":["AU"],"src":"img/a110.jpg","by":"jjron","lic":"GFDL 1.2","page":"https://commons.wikimedia.org/wiki/File:Glenn_McGrath_Portrait,_2011,_jjron.jpg"},{"name":"Greg Norman","a":["the shark","shark"],"s":["AU"],"src":"img/a111.jpg","by":"Sgt. Samuel Qin","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Mr._Greg_Norman_attends_Evening_Parade_as_Guest_of_Honor_(3x4_cropped).jpg"},{"name":"Jessica Fox","a":["jess fox"],"s":["AU"],"src":"img/a112.jpg","by":"Stefan Brending (2eight)","lic":"CC BY-SA 3.0 de","page":"https://commons.wikimedia.org/wiki/File:Jessica_Fox_(AUS)_2022.jpg"},{"name":"Mal Meninga","a":["big mal"],"s":["AU"],"src":"img/a113.jpg","by":"https://www.flickr.com/photos/reepy_au/","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Mal_Meninga.jpg"},{"name":"Mary Fowler","a":[],"s":["AU"],"src":"img/a114.jpg","by":"LittleBlinky","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Adelaide_United_v_Canberra_United_W-League_Rd_6_2019-12-22_Fowler_(49258071411)_(cropped).jpg"},{"name":"Mitchell Starc","a":["starcy","mitch starc"],"s":["AU"],"src":"img/a115.jpg","by":"EGilham","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg"},{"name":"Sally Pearson","a":[],"s":["AU"],"src":"img/a116.jpg","by":"Vinod Divakaran, Doha Stadium Plus Qatar","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Sally_Pearson_2015.jpg"},{"name":"Steve Waugh","a":["tugga"],"s":["AU"],"src":"img/a117.jpg","by":"John P Darcy","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:SRWaugh.png"},{"name":"Wally Lewis","a":["the king"],"s":["AU"],"src":"img/a118.jpg","by":"https://www.flickr.com/photos/naparazzi/","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Wally_Lewis_Australia.jpg"},{"name":"Jason Day","a":[],"s":["AU"],"src":"img/a119.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Jason_Day_Travelers-057_(cropped).jpg"},{"name":"Andrew Bogut","a":[],"s":["AU"],"src":"img/a120.jpg","by":"Frenchieinportland","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Andrew_Bogut_(cropped).jpg"},{"name":"Ben Simmons","a":[],"s":["AU"],"src":"img/a121.jpg","by":"Leaf8613","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Ben_Simmons_for_the_Brooklyn_Nets_(cropped).jpg"},{"name":"Cyril Rioli","a":[],"s":["AU"],"src":"img/a122.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Cyril_Rioli_2017.1.jpg"},{"name":"Dustin Martin","a":["dusty"],"s":["AU"],"src":"img/a123.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Dustin_Martin_2017.3.jpg"},{"name":"Evonne Goolagong Cawley","a":["evonne goolagong","goolagong","cawley"],"s":["AU"],"src":"img/a124.jpg","by":"Australian Information Service","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:Evonne_Cawley_1973.jpg"},{"name":"Josh Giddey","a":[],"s":["AU"],"src":"img/a125.jpg","by":"Erik Drost","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Josh_Giddey_2022.jpg"},{"name":"Kalyn Ponga","a":[],"s":["AU"],"src":"img/a126.jpg","by":"https://www.flickr.com/photos/naparazzi/","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Kalyn_Ponga.jpg"},{"name":"Layne Beachley","a":[],"s":["AU"],"src":"img/a127.jpg","by":"Eva Rinaldi","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:LayneBeachleyAug2011.jpg"},{"name":"Leisel Jones","a":[],"s":["AU"],"src":"img/a128.jpg","by":"Sebastian Reategui","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Leisel_Jones_at_the_Queen%27s_Baton_Relay,_Sydney,_Australia,_2018-02-03.jpg"},{"name":"Mick Fanning","a":[],"s":["AU"],"src":"img/a129.jpg","by":"kanaka","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Mick_Fanning.jpg"},{"name":"Nathan Buckley","a":["bucks"],"s":["AU"],"src":"img/a130.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Nathan_Buckley_2017.jpg"},{"name":"Nathan Cleary","a":[],"s":["AU"],"src":"img/a131.jpg","by":"Fleets","lic":"CC0","page":"https://commons.wikimedia.org/wiki/File:Nathan_Cleary_post_game_at_Wembley.jpg"},{"name":"Pat Rafter","a":["rafter"],"s":["AU"],"src":"img/a132.jpg","by":"Tourism Victoria from Australia","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Pat_Rafter_AO_party_15.png"},{"name":"Patrick Dangerfield","a":["danger"],"s":["AU"],"src":"img/a133.jpg","by":"Allied45","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Patrick_Dangerfield_May_2019.jpg"},{"name":"Rod Laver","a":["rocket"],"s":["AU"],"src":"img/a134.jpg","by":"Brisbane City Council","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Tennis_%27great%27,_Rod_Laver_(cropped).jpg"},{"name":"Alyssa Healy","a":["midge"],"s":["AU"],"src":"img/a135.jpg","by":"Joeyjackets","lic":"CC BY 4.0","page":"https://commons.wikimedia.org/wiki/File:Alyssa_Healy_playing_for_the_Sydney_Sixers.jpg"},{"name":"Anna Meares","a":[],"s":["AU"],"src":"img/a136.jpg","by":"Barry Langley","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:Anna_Meares_UCI_WC_2012.JPG"},{"name":"Cadel Evans","a":[],"s":["AU"],"src":"img/a137.jpg","by":"English : This photo has been taken by Matthieu Riegler (Use","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:Cadel_Evans_-_Criterium_du_Dauphin%C3%A9_2012_-_1ere_%C3%A9tape_(cropped).jpg"},{"name":"Caitlin Foord","a":[],"s":["AU"],"src":"img/a138.jpg","by":"Katie Chan","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:20260927-Caitlin_Foord.jpg"},{"name":"Casey Stoner","a":[],"s":["AU"],"src":"img/a139.jpg","by":"And_I_was_there!.jpg: Andrew Napier derivative work: F1fans ","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Casey_Stoner_-_2011_MotoGP_World_Champion.jpg"},{"name":"Ellie Cole","a":[],"s":["AU"],"src":"img/a140.jpg","by":"Sport the Library","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:XXXX15_-_Ellie_Cole_-_3b_-_2016_Team_processing.jpg"},{"name":"Harry Kewell","a":[],"s":["AU"],"src":"img/a141.jpg","by":"Kevin Airs","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:HarryKewell.jpg"},{"name":"Jack Miller","a":["jackass"],"s":["AU"],"src":"img/a142.jpg","by":"Denkmit","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Jack_Miller_at_the_2025_Malaysian_Grand_Prix.jpg"},{"name":"Jordan Mailata","a":[],"s":["AU"],"src":"img/a143.jpg","by":"Arlington National Cemetery","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:2025_Philadelphia_Eagles_Visit_ANC_-_Jordan_Mailata_(cropped).jpg"},{"name":"Kurt Fearnley","a":[],"s":["AU"],"src":"img/a144.jpg","by":"Sport the library","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:150611_-_Kurt_Fearnley_-_3b_-_2012_Team_processing.jpg"},{"name":"Mackenzie Arnold","a":["mack arnold"],"s":["AU"],"src":"img/a145.jpg","by":"Bryan Berlin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Mackenzie_Arnold_Gotham_Portland_26_Sep_2025-006_(cropped).jpg"},{"name":"Mark Viduka","a":["dukes"],"s":["AU"],"src":"img/a146.jpg","by":"David Luu from Sydney, Australia","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Mark_Viduka_2005_WCQ.jpg"},{"name":"Matthew Hayden","a":["haydos"],"s":["AU"],"src":"img/a147.jpg","by":"Indian yogi and author Sadhguru, on Youtube","lic":"CC BY 3.0","page":"https://commons.wikimedia.org/wiki/File:Matthew_Hayden_Image.jpg"},{"name":"Meg Lanning","a":[],"s":["AU"],"src":"img/a148.jpg","by":"Yu Chu Chin","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Meg_Lanning_playing_at_the_2025%E2%80%9326_WBBL_Melbourne_Stars_v_Perth_Scorchers.jpg"},{"name":"Nina Kennedy","a":[],"s":["AU"],"src":"img/a149.jpg","by":"alainalele1","lic":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Pole_Vault_Women_MEETING_STANISLAS_TOMBLAINE_2018_Stade_Raymond_Petit_(43082789941).jpg"},{"name":"Steve Hooker","a":[],"s":["AU"],"src":"img/a150.jpg","by":"2008_Australian_Olympic_team_Steve_Hooker_-_Sarah_Ewart.jpg:","lic":"CC BY-SA 3.0","page":"https://commons.wikimedia.org/wiki/File:2008_Australian_Olympic_team_Steve_Hooker_-_Sarah_Ewart_cropped.jpg"},{"name":"Sam Stosur","a":["samantha stosur"],"s":["AU"],"src":"img/a151.jpg","by":"si.robi","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:Stosur_WM19_(1)_(48521876427).jpg"},{"name":"David Pocock","a":[],"s":["AU"],"src":"img/a152.jpg","by":"Magee425","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:David_Pocock_park_(1).jpg"},{"name":"James Tedesco","a":["teddy"],"s":["AU"],"src":"img/a153.jpg","by":"Fleets","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Tedesco_pre-game_2021_RLWC_Final.jpg"},{"name":"Gary Ablett Jr","a":["gary ablett","ablett","gazza"],"s":["AU"],"src":"img/a154.jpg","by":"Flickerd","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Gary_Ablett_2019.1.jpg"},{"name":"Steve Smith","a":["smudge"],"s":["AU"],"src":"img/a155.jpg","by":"NAPARAZZI","lic":"CC BY-SA 2.0","page":"https://commons.wikimedia.org/wiki/File:STEVE_SMITH_(11705303043).jpg"}]};
+/* ============================ MERGE BANKS ============================ */
+const tagAU=(arr,dArr,decArr)=>arr.map((x,i)=>Object.assign(x,{s:"AU",d:(dArr&&dArr[i])||x.d||"m"},decArr?{dec:decArr[i]}:{}));
+const OPEN=[...G_OPEN,...tagAU(AU_OPEN,AU_OPEN_D,AU_OPEN_DEC),...UK_OPEN,...US_OPEN,...IN_OPEN];
+const PLAYERS=[...G_PLAYERS,...tagAU(AU_PLAYERS,AU_PLAYER_D),...UK_PLAYERS,...US_PLAYERS,...IN_PLAYERS];
+const FACTS=[...G_FACTS,...tagAU(AU_FACTS),...UK_FACTS,...US_FACTS,...IN_FACTS];
+const TIMELINES=[...G_TL,...tagAU(AU_TL),...UK_TL,...US_TL,...IN_TL];
+AU_BLITZ.forEach(b=>{b.s=(b.sport==="Football"||b.sport==="Tennis")?"G":"AU";b.d=b.d||"m";});
+const BLITZ=[...G_BLITZ,...AU_BLITZ,...UK_BLITZ,...US_BLITZ,...IN_BLITZ,...OPEN.filter(o=>o.a.length>=8)];
+const HOMES={AU:"Australia",UK:"UK & Ireland",US:"USA",IN:"India"};
+const scopes=x=>Array.isArray(x.s)?x.s:[x.s];
+
+/* ============================ ENGINE ============================ */
+const TIER_PTS={1:40,2:70,3:100}, TIER_NAME={1:"Common",2:"Deeper",3:"Rare"};
+const PLAYER_PTS=[100,70,40], FACT_PTS=[100,60,30], PHOTO_PTS=[100,70,40], MASH_PTS=[25,18,10], TL_PTS=[100,60,30], MC_PTS=20, CHANCES=3;
+const PHOTO_ZOOM=[3.2,1.8,1], MASH_ZOOM=[3,1.9,1], BLITZ_SECS=60;
+const KIND_LABEL={blitz:"Blitz",open:"Open call",player:"Who am I",fact:"Exact fact",photo:"Where is this",mashup:"Mashup",timeline:"Timeline"};
+const PIP={blitz:"Blitz",open:"Open",player:"Who",fact:"Fact",photo:"Where",mashup:"Mashup",timeline:"Order"};
+const SLOT_D=["e","m","m","h"];
+const DAYS=[
+ {name:"Sunday Session",p:["blitz","player","photo","timeline"]},
+ {name:"Mixed Bag",p:["open","player","fact","blitz"]},
+ {name:"Where Is This?",p:["photo","photo","open","photo"]},
+ {name:"Mixed Bag",p:["open","player","timeline","fact"]},
+ {name:"Theme Day",theme:true},
+ {name:"Mashup Friday",p:["mashup","open","player","mashup"]},
+ {name:"Grand Final Day",p:["photo","open","mashup","blitz"]}];
+const THEMES=[
+ {name:"Football",s:["Football"]},
+ {name:"Tennis and Golf",s:["Tennis","Golf"]},
+ {name:"Olympics",s:["Athletics","Swimming","Gymnastics","Olympics"]},
+ {name:"Fast and Physical",s:["Motorsport","Boxing","Ice hockey","Basketball","Baseball"]},
+ {name:"Rugby and Cricket",s:["Rugby","Cricket"]}];
+const HOME_KINDS=["open","player","photo","fact","blitz","timeline","mashup"];
+const EPOCH=Date.UTC(2026,11,8), EPOCH_DOW=2;
+
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`]/g,"").replace(/&/g," and ").replace(/[^a-z0-9.]+/g," ").replace(/\s+/g," ").trim().replace(/^the /,"");}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function close(g,alias){if(g===alias)return true;const L=alias.length;if(L<5)return false;return lev(g,alias)<=(L>=10?2:1);}
+function hit(al,g){return al.includes(g)||al.some(a=>close(g,a));}
+
+const ANSWER_SETS=[...OPEN,...BLITZ];
+ANSWER_SETS.forEach(o=>o.a.forEach(x=>{if(x.al)return;const al=new Set(x.extra.map(norm));const f=norm(x.name);al.add(f);if(x.person)al.add(f.split(" ").pop());x.al=[...al];}));
+PLAYERS.forEach(p=>p.al=[...new Set([norm(p.name),...p.a.map(norm)])]);
+MEDIA.venues.forEach(v=>v.al=[...new Set([norm(v.name),...v.a.map(norm)])]);
+MEDIA.athletes.forEach(a=>{const f=norm(a.name).replace(/ jr$/,"");a.al=[...new Set([norm(a.name),f,f.split(" ").pop(),...a.a.map(norm)])];});
+function matchIn(list,g){g=norm(g);if(!g)return null;for(const x of list)if(x.al.includes(g))return x;for(const x of list)if(x.al.some(a=>close(g,a)))return x;return null;}
+
+/* autocomplete dictionary: every name in every bank plus decoys */
+const DICT=(()=>{const m=new Map();const add=n=>{const k=norm(n);if(k&&!m.has(k))m.set(k,n);};
+  ANSWER_SETS.forEach(o=>{o.a.forEach(x=>add(x.name));(o.dec||[]).forEach(add);});
+  PLAYERS.forEach(p=>add(p.name));MEDIA.athletes.forEach(a=>add(a.name));MEDIA.venues.forEach(v=>add(v.name));EXTRA_NAMES.forEach(add);
+  return [...m].map(([k,n])=>({k,n,w:k.split(" ")}));})();
+function suggest(v){const q=norm(v);if(q.length<2)return[];const out=[];
+  for(const e of DICT){let s=-1;if(e.k.startsWith(q))s=0;else if(e.w.some(w=>w.startsWith(q)))s=1;else if(q.length>=4&&e.k.includes(q))s=2;if(s>=0)out.push([s,e.n.length,e.n]);}
+  return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,6).map(x=>x[2]);}
+
+/* seeded helpers */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function hash(s){let h=7;for(const c of s)h=Math.imul(h,31)+c.charCodeAt(0)|0;return h>>>0;}
+function bank(k){return {blitz:BLITZ,open:OPEN,player:PLAYERS,fact:FACTS,timeline:TIMELINES,photo:MEDIA.venues,athlete:MEDIA.athletes}[k];}
+function pool(kind,scope,diff){const b=bank(kind);let p=b.map((x,i)=>scopes(x).includes(scope)&&(diff==="any"||(x.d||"m")===diff)?i:-1).filter(i=>i>=0);
+  if(p.length<5&&diff!=="any")p=pool(kind,scope,"any");return p;}
+function pickFrom(p,key,pos){const n=p.length,cyc=Math.floor(pos/n);return p[perm(n,hash(key)+cyc*7919)[pos%n]];}
+
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dayNum(key){const [y,m,d]=key.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5)+1;}
+function dow(dn){return ((EPOCH_DOW+dn)%7+7)%7;}
+function homeKind(dn,home){const k=HOME_KINDS[((dn*3+1)%7+7)%7];if(!home)return k==="mashup"?"open":k;return pool(k==="mashup"?"athlete":k,home,"any").length>=(k==="mashup"?4:1)?k:"open";}
+
+/* Day-by-day simulation: every slot takes the least-recently-used prompt of its kind,
+   preferring the slot's difficulty, so nothing repeats until its pool runs out. */
+function lruPick(kind,scope,diff,d,last,salt){const all=pool(kind,scope,"any");const age=i=>last[kind+"|"+i]===undefined?1e9:d-last[kind+"|"+i];
+  const rank=i=>hash(kind+"|"+i+"|"+salt+"|"+Math.floor(d/Math.max(all.length,1)));
+  const best=list=>list.slice().sort((x,y)=>age(y)-age(x)||rank(x)-rank(y))[0];
+  const pref=diff==="any"?all:all.filter(i=>(bank(kind)[i].d||"m")===diff);
+  let i=pref.length?best(pref):undefined;if(i===undefined||age(i)<14){const j=best(all);if(j!==undefined&&age(j)>(i===undefined?-1:age(i)))i=j;}
+  last[kind+"|"+i]=d;return i;}
+function lruMash(scope,d,last,salt){const ids=[];for(let n=0;n<4;n++){const all=pool("athlete",scope,"any").filter(i=>!ids.includes(i));
+  const age=i=>last["athlete|"+i]===undefined?1e9:d-last["athlete|"+i];const i=all.sort((x,y)=>age(y)-age(x)||hash(x+"|"+salt+d)-hash(y+"|"+salt+d))[0];last["athlete|"+i]=d;ids.push(i);}return ids;}
+function themeItems(dn,last){const week=Math.floor(dn/7),T=THEMES[week%THEMES.length],r=rng(9000+week),out=[];
+  const kinds=["open","player","fact","timeline","blitz","photo"].sort(()=>r()-.5);
+  const fits=(k,i)=>scopes(bank(k)[i]).includes("G")&&T.s.some(t=>bank(k)[i].sport.includes(t));
+  for(let round=0;out.length<4&&round<6;round++)for(const k of kinds){if(out.length>=4)break;
+    const c=pool(k,"G","any").filter(i=>fits(k,i)&&!out.some(o=>o.kind===k&&o.i===i));if(!c.length)continue;
+    const age=i=>last[k+"|"+i]===undefined?1e9:dn-last[k+"|"+i];const i=c.sort((x,y)=>age(y)-age(x)||hash(k+x+week)-hash(k+y+week))[0];
+    if(round===0||age(i)>=14){last[k+"|"+i]=dn;out.push({kind:k,i});}}
+  while(out.length<4)out.push({kind:"open",i:lruPick("open","G","any",dn,last,"t")});
+  return {name:"Theme Day: "+T.name,items:out};}
+function dayItems(d,home,last){const D=DAYS[dow(d)];
+  const g=D.theme?themeItems(d,last):{name:D.name,items:D.p.map((k,j)=>k==="mashup"?{kind:k,ids:lruMash("G",d,last,"g"+j)}:{kind:k,i:lruPick(k,"G",SLOT_D[j],d,last,"g"+j)})};
+  const hk=homeKind(d,home),sc=home||"G";
+  const hi=hk==="mashup"?{kind:hk,ids:lruMash(sc,d,last,"h")}:{kind:hk,i:lruPick(hk,sc,home?"any":"h",d,last,"h")};hi.home=home||"bonus";
+  return {name:g.name,items:[...g.items,hi]};}
+const simCache={};
+function dailySet(key,home){const dn=Math.max(0,dayNum(key)-1),ck=String(home);let c=simCache[ck];
+  if(!c||c.d>dn)c=simCache[ck]={d:-1,last:{},out:null};
+  while(c.d<dn){c.d++;c.out=dayItems(c.d,home,c.last);}
+  return JSON.parse(JSON.stringify(c.out));}
+/* storage, guarded, with in-memory fallback */
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);if(v)return JSON.parse(v);}catch(e){}return k in mem?JSON.parse(mem[k]):d;},set(k,v){mem[k]=JSON.stringify(v);try{localStorage.setItem(k,mem[k]);}catch(e){}}};
+
+/* ============================ LIVE RARITY (when hosted with a shared database) ============================ */
+const LIVE={db:null,uid:null,counts:{},mine:{},on:false,MIN:10};
+const okey=o=>"o-"+hash(norm(o.q)).toString(36);
+function liveShare(o,name){const c=LIVE.counts[okey(o)];if(!c)return null;const tot=Object.values(c).reduce((a,b)=>a+b,0);if(tot<LIVE.MIN)return null;return {share:(c[name]||0)/tot,tot};}
+function liveTier(o,name){const s=liveShare(o,name);if(!s)return null;return s.share>=.25?1:s.share>=.08?2:3;}
+(async()=>{try{
+  if(!window.claude||typeof window.claude.use!=="function")return;
+  const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;LIVE.db=db;LIVE.uid=uid;
+  const snap=await Promise.race([db.collection("picks").limit(1000).get(),new Promise((_,j)=>setTimeout(()=>j("timeout"),10000))]);
+  snap.docs.forEach(d=>{const p=(d.data()||{}).p||{};if(d.id===uid)LIVE.mine={...p};for(const k in p){const v=String(p[k]);(LIVE.counts[k]=LIVE.counts[k]||{})[v]=(LIVE.counts[k][v]||0)+1;}});
+  LIVE.on=true;render();
+}catch(e){}})();
+let liveQ=Promise.resolve();
+function liveRecord(o,name){if(!LIVE.on)return;const k=okey(o);if(LIVE.mine[k])return;LIVE.mine[k]=name;(LIVE.counts[k]=LIVE.counts[k]||{})[name]=(LIVE.counts[k][name]||0)+1;
+  const body={p:{...LIVE.mine}};liveQ=liveQ.then(()=>LIVE.db.doc("picks/"+LIVE.uid).set(body)).catch(()=>{LIVE.on=false;});}
+
+/* ============================ STATE ============================ */
+let mode="daily";
+const KEY=todayKey(), DAY=dayNum(KEY);
+let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
+function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
+const touched=st=>st.done||st.guesses.length||st.started||st.got.length||st.sel.length||st.mc||st.clues>1;
+let daily=store.get("mw-day-"+KEY,null);
+if(!daily){const s=dailySet(KEY,HOME||null);daily={key:KEY,name:s.name,home:HOME||null,cur:0,items:s.items.map(x=>({...x,st:fresh()}))};}
+let unl=store.get("mw-unl",{total:0,played:0,cur:null});
+function save(){store.set("mw-day-"+KEY,daily);store.set("mw-unl",unl);}
+function setHome(h){HOME=h;store.set("mw-home",h);
+  const last=daily.items[daily.items.length-1];
+  if(!touched(last.st)&&daily.home!==h){const s=dailySet(KEY,h);daily.items[daily.items.length-1]={...s.items[s.items.length-1],st:fresh()};daily.home=h;}
+  save();closeModal();render();}
+function newUnl(){const kinds=["open","player","fact","photo","mashup","timeline","blitz"],k=kinds[Math.floor(Math.random()*kinds.length)];
+  const sc=Math.random()<.6||!HOME?"G":HOME;
+  if(k==="mashup"){const p=pool("athlete",sc,"any"),ids=[];while(ids.length<4){const i=p[Math.floor(Math.random()*p.length)];if(!ids.includes(i))ids.push(i);}unl.cur={kind:k,ids,st:fresh(),home:sc==="G"?null:sc};return;}
+  const p=pool(k,sc,"any");let i;do{i=p[Math.floor(Math.random()*p.length)];}while(unl.cur&&unl.cur.kind===k&&unl.cur.i===i&&p.length>1);
+  unl.cur={kind:k,i,st:fresh(),home:sc==="G"?null:sc};}
+if(!unl.cur)newUnl();
+function curItem(){return mode==="daily"?daily.items[daily.cur]:unl.cur;}
+
+/* ============================ RENDER ============================ */
+const $=s=>document.querySelector(s), app=$("#app");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function credit(m){return `<div class="credit">Photo: ${esc(m.by)}, ${esc(m.lic)}, <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>`;}
+function img(m,z){return `<img src="${esc(m.src)}" alt="Mystery photo" style="transform:scale(${z})" referrerpolicy="no-referrer" onerror="imgFail()">`;}
+let blitzTimer=null;
+function homeLabel(it){return it.home==="bonus"?"Bonus round":it.home?"Home Round · "+HOMES[it.home]:"";}
+
+function render(){
+  clearInterval(blitzTimer);
+  $("#dateline").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+" · Day "+DAY+(mode==="daily"?" · "+daily.name:"");
+  $("#homeBtn").textContent=HOME?"Home: "+HOMES[HOME]:"Pick a home";
+  $("#tabDaily").classList.toggle("on",mode==="daily");$("#tabUnl").classList.toggle("on",mode==="unl");
+  $("#liveNote").hidden=!LIVE.on;
+  if(mode==="daily"){
+    const total=daily.items.reduce((s,x)=>s+x.st.pts,0);
+    let h='<div class="track">'+daily.items.map((x,n)=>{const c=x.st.done?(x.st.pts>0?"ok":"miss"):(n===daily.cur?"cur":"");return `<div class="pip ${c} ${x.home?"homepip":""}">${x.st.done?"<b>"+x.st.pts+"</b>":"<b>&middot;</b>"}${x.home?(x.home==="bonus"?"Bonus":"Home"):PIP[x.kind]}</div>`;}).join("")+'</div>';
+    h+=`<div class="total"><span>Today's total</span><b>${total} <small>/ 500</small></b></div>`;
+    if(daily.cur>=daily.items.length){app.innerHTML=h+endCard(total);bindEnd(total);return;}
+    app.innerHTML=h+promptCard(daily.items[daily.cur],true);bindPrompt(daily.items[daily.cur]);
+  }else{
+    app.innerHTML=`<div class="total" style="margin-top:14px"><span>Unlimited &middot; ${unl.played} played</span><b>${unl.total}</b></div>`+promptCard(unl.cur,false);bindPrompt(unl.cur);
+  }
+}
+
+function dots(st){return `<span class="chances">${[0,1,2].map(n=>`<i class="${n<st.guesses.length?"used":""}"></i>`).join("")} ${CHANCES-st.guesses.length} left</span>`;}
+function guessForm(ph,numeric){return `<form id="f" autocomplete="off"><div class="acwrap"><input type="text" id="g" placeholder="${ph}" ${numeric?'inputmode="decimal"':'autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="acl" aria-expanded="false"'}><ul id="acl" class="acl" role="listbox" hidden></ul></div><button class="btn" type="submit">Guess</button></form>`;}
+function controls(st,extra){const life=st.guesses.length>=2&&!st.mc?`<button class="btn ghost life" id="life">Show 4 options (${MC_PTS} pts)</button>`:"";
+  return `<div class="row">${extra||""}${life}<button class="btn ghost" id="pass">${st.got&&st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`;}
+function mcBlock(st){return st.mc?`<div class="mc">${st.mc.opts.map((o,n)=>`<button class="btn ghost" data-mc="${n}">${esc(o)}</button>`).join("")}</div>`:"";}
+function fb(st){let h=`<div class="fb ${st.hint?(st.hintGood?"good":"bad"):""}" id="fb" aria-live="polite">${esc(st.hint||"")}</div>`;if(st.guesses.length)h+=`<div class="guesses">${st.guesses.map(g=>`<span>${esc(g)}</span>`).join("")}</div>`;return h;}
+function nextBtn(isDaily){return `<div class="row"><button class="btn" id="next">${isDaily?(daily.cur>=daily.items.length-1?"See today's score":"Next moment"):"Next"}</button></div>`;}
+
+function promptCard(item,isDaily){
+  const st=item.st,k=item.kind;
+  const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
+  let h=`<div class="card ${item.home?"homecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}<span class="kind">${KIND_LABEL[k]}</span><span class="sport">${esc(sport)}</span>`;
+  const live=!st.done;
+  if(k==="player"){const b=PLAYERS[item.i];
+    h+=`<div class="q">Who am I?</div><ol class="clues">`;
+    for(let c=0;c<3;c++)h+=(c<st.clues||st.done)?`<li><small>Clue ${c+1} &middot; ${PLAYER_PTS[c]} pts</small>${esc(b.clues[c])}</li>`:`<li class="locked"><small>Clue ${c+1} &middot; ${PLAYER_PTS[c]} pts</small>Locked</li>`;
+    h+=`</ol>`;
+    if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type a name"))+controls(st,st.mc?"":`<button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Next clue (${PLAYER_PTS[Math.min(st.clues,2)]} pts)</button>`)+fb(st);
+  }else if(k==="open"){const b=OPEN[item.i];
+    h+=`<div class="q">${esc(b.q)}</div><p class="hint">Any correct answer scores. Rarer picks score more${LIVE.on?", based on what other players say":""}.</p>`;
+    if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type an answer"))+controls(st)+fb(st);
+  }else if(k==="fact"){const b=FACTS[item.i];
+    h+=`<div class="q">${esc(b.q)}</div><p class="hint">First go 100, second 60, third 30.</p>`;
+    if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Your answer",true))+controls(st)+fb(st);
+  }else if(k==="photo"){const v=MEDIA.venues[item.i],s=st.done?3:st.clues;
+    h+=`<div class="q">Where is this? Name the venue.</div><p class="hint">It starts zoomed in. Zooming out costs points.</p>`;
+    h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}</div>${credit(v)}`;
+    if(s>=2)h+=`<ol class="clues"><li><small>Hint</small>${esc(v.sport)}</li>${s>=3?`<li><small>Hint</small>${esc(v.city)}</li>`:""}</ol>`;
+    if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Name the venue"))+controls(st,st.mc?"":`<button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out (${PHOTO_PTS[Math.min(st.clues,2)]} pts)</button>`)+fb(st);
+  }else if(k==="mashup"){const s=st.done?3:st.clues;
+    h+=`<div class="q">Name all four athletes.</div><p class="hint">25 each while zoomed in, then 18, then 10. A wrong guess zooms everyone out.</p><div class="grid4" id="ph">`;
+    item.ids.forEach((id,n)=>{const a=MEDIA.athletes[id],g=st.got.find(x=>x.id===id),show=g||st.done;
+      h+=`<div class="tile ${g?"got":""}">${img(a,show?1:MASH_ZOOM[s-1])}<span class="n">${n+1}</span>${show?`<span class="tag">${esc(a.name)}${g?" +"+g.pts:""}</span>`:""}</div>`;});
+    h+=`</div><div class="credit">Photos: ${item.ids.map(id=>{const a=MEDIA.athletes[id];return `${esc(a.by)} (${esc(a.lic)})`;}).join(", ")}, via Wikimedia Commons</div>`;
+    if(live)h+=guessForm("Name any of them")+`<div class="row"><button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out</button><button class="btn ghost" id="pass">${st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`+fb(st);
+  }else if(k==="timeline"){const t=TIMELINES[item.i],order=st.done?[0,1,2,3].sort((a,b)=>t.e[a][1]-t.e[b][1]):perm(4,500+item.i);
+    h+=`<div class="q">Put these in order, earliest first.</div><p class="hint">Tap them in order. Tap again to undo.</p><ol class="tl">`;
+    order.forEach(ei=>{const pos=st.sel.indexOf(ei),ev=t.e[ei];
+      h+=`<li><button data-e="${ei}" class="${pos>=0?"set":""}" ${st.done?"disabled":""}><span class="num">${st.done?"":(pos>=0?pos+1:"")}</span><span>${esc(ev[0])}</span>${st.done?`<span class="yr">${ev[1]}</span>`:""}</button></li>`;});
+    h+=`</ol>`;
+    if(live)h+=`<div class="row"><button class="btn" id="lock" ${st.sel.length<4?"disabled":""}>Lock it in</button><button class="btn ghost" id="pass">Pass</button>${dots(st)}</div><div class="fb ${st.hint?"bad":""}" id="fb">${esc(st.hint||"")}</div>`;
+  }else if(k==="blitz"){const b=BLITZ[item.i],per=100/Math.min(b.a.length,10);
+    h+=`<div class="q">${esc(b.q)}</div><p class="hint">${BLITZ_SECS} seconds. Name as many as you can, ${+per.toFixed(1)} pts each, up to 100. There are ${b.a.length} in total.</p>`;
+    if(live){
+      if(!st.started)h+=`<div class="row"><button class="btn gold" id="go">Start the clock</button><button class="btn ghost" id="pass">Pass</button></div>`;
+      else h+=`<div class="blitzbar"><div class="timer" id="timer">${BLITZ_SECS}</div><div class="count" id="bcount">${st.found.length} / ${b.a.length}</div></div><div class="bar"><i id="barfill"></i></div>`
+        +`<form id="f" autocomplete="off"><div class="acwrap"><input type="text" id="g" placeholder="Keep typing..." autocapitalize="off" autocorrect="off" spellcheck="false"><ul id="acl" class="acl" hidden></ul></div><button class="btn" type="submit">Enter</button></form>`
+        +`<div class="fb" id="fb"></div><div class="ans" id="bfound">${st.found.map(n=>`<span class="you">${esc(n)}</span>`).join("")}</div><div class="row"><button class="btn ghost" id="stop">I'm done</button></div>`;
+    }
+  }
+  if(st.done)h+=resultBox(item)+nextBtn(isDaily);
+  return h+`</div>`;
+}
+
+function resultBox(item){
+  const st=item.st,k=item.kind;
+  let h=`<div class="result ${st.pts>0?"ok":"miss"}"><div class="pts">+${st.pts}</div>`;
+  if(st.viaMc)h+=`<p>From the four options.</p>`;
+  if(k==="open"){const b=OPEN[item.i];
+    if(st.ok){const x=b.a.find(x=>x.name===st.match),sh=liveShare(b,st.match);
+      h+=`<h3>${esc(st.match)} &middot; ${TIER_NAME[st.tier||x.t]}</h3>`;
+      if(sh)h+=`<p>${Math.round(sh.share*100)}% of ${sh.tot} players gave this answer.</p>`;}
+    else h+=`<h3>No points this time</h3>`;
+    h+=`<div class="ans">${[...b.a].sort((x,y)=>(liveTier(b,y.name)||y.t)-(liveTier(b,x.name)||x.t)).map(x=>`<span class="t${liveTier(b,x.name)||x.t} ${x.name===st.match?"you":""}">${esc(x.name)}</span>`).join("")}</div>`;
+    h+=`<div class="legend"><span><em class="lg3"></em>Rare (100)</span><span><em></em>Common 40 / Deeper 70</span></div>`;
+  }else if(k==="player"){const b=PLAYERS[item.i];h+=`<h3>${esc(b.name)}</h3>${st.viaMc?"":`<p>${st.ok?"Got it on clue "+st.clues+".":"Better luck next time."}</p>`}`;
+  }else if(k==="fact"){const b=FACTS[item.i];h+=`<h3>Answer: ${b.n}</h3>${b.info?`<p>${esc(b.info)}</p>`:""}`;
+  }else if(k==="photo"){const v=MEDIA.venues[item.i];h+=`<h3>${esc(v.name)}</h3><p>${esc(v.city)} &middot; ${esc(v.sport)}</p>`;
+  }else if(k==="mashup"){h+=`<h3>${st.got.length} of 4 named</h3>`;
+  }else if(k==="timeline"){h+=`<h3>${st.ok?"Spot on":"No points this time"}</h3><p>The right order is shown above.</p>`;
+  }else if(k==="blitz"){const b=BLITZ[item.i];h+=`<h3>${st.found.length} of ${b.a.length} named</h3><div class="ans">${b.a.map(x=>`<span class="${st.found.includes(x.name)?"you":"miss"}">${esc(x.name)}</span>`).join("")}</div>`;}
+  return h+`</div>`;
+}
+
+/* ---------- multiple-choice lifeline ---------- */
+function makeMC(item){const k=item.kind,r=rng(hash(k+(item.i||0)+":"+DAY)),pick=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);};
+  let ans,wrong=[];
+  if(k==="player"){const b=PLAYERS[item.i];ans=b.name;const same=PLAYERS.filter(p=>p!==b&&p.sport===b.sport),any=PLAYERS.filter(p=>p!==b);wrong=pick(same.length>=3?same:any,3).map(p=>p.name);}
+  else if(k==="photo"){const v=MEDIA.venues[item.i];ans=v.name;wrong=pick(MEDIA.venues.filter(x=>x!==v&&scopes(x).some(s=>scopes(v).includes(s))),3).map(x=>x.name);}
+  else if(k==="open"){const b=OPEN[item.i];if(!b.dec)return null;ans=[...b.a].sort((x,y)=>x.t-y.t)[0].name;wrong=pick(b.dec,3);}
+  else if(k==="fact"){const n=FACTS[item.i].n,dec=(String(n).split(".")[1]||"").length;ans=String(n);
+    let offs=n>=1800&&n<=2100&&!dec?[-9,-6,-4,-3,-2,2,3,4,5,8]:dec?[-.06,-.03,.02,.05,.11,-.11].map(f=>f*n):[-3,-2,-1,1,2,3,4];
+    const cand=[...new Set(offs.map(o=>dec?(n+o).toFixed(dec):String(Math.round(n+o))).filter(v=>v!==ans&&+v>0&&!(n>=1800&&+v>2026)))];wrong=pick(cand,3);}
+  else return null;
+  return {ans,opts:pick([ans,...wrong],4)};}
+
+function bindPrompt(item){
+  const st=item.st,k=item.kind;
+  if(st.done){$("#next").onclick=()=>{if(mode==="daily")daily.cur++;else newUnl();save();render();window.scrollTo(0,0);};return;}
+  if(k==="blitz"){bindBlitz(item);return;}
+  if(k==="timeline"){
+    document.querySelectorAll(".tl button").forEach(b=>b.onclick=()=>{const e=+b.dataset.e,p=st.sel.indexOf(e);if(p>=0)st.sel.splice(p,1);else st.sel.push(e);st.hint="";save();render();});
+    $("#lock").onclick=()=>{const t=TIMELINES[item.i];let right=0;st.sel.forEach((e,p)=>{if(t.e.filter(x=>x[1]<t.e[e][1]).length===p)right++;});
+      if(right===4){finish(item,true,TL_PTS[st.guesses.length]);return;}
+      st.guesses.push(right+"/4");st.hint=`${right} of 4 in the right spot.`;if(st.guesses.length>=CHANCES){finish(item,false,0);return;}save();render();};
+    $("#pass").onclick=()=>finish(item,false,0);return;
+  }
+  if($("#life"))$("#life").onclick=()=>{const m=makeMC(item);if(!m){$("#life").remove();return;}st.mc=m;save();render();};
+  document.querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>{const v=st.mc.opts[+b.dataset.mc],ok=v===st.mc.ans;st.viaMc=true;
+    if(k==="open"){const o=OPEN[item.i];if(ok){const x=o.a.find(x=>x.name===v);finish(item,true,MC_PTS,x.name);}else finish(item,false,0);}
+    else finish(item,ok,ok?MC_PTS:0);});
+  if(st.mc){$("#pass").onclick=()=>finish(item,false,0);return;}
+  const g=$("#g");
+  const submit=v=>{v=v.trim();if(!v)return;const n=norm(v);st.hintGood=false;
+    if(k==="open"){const o=OPEN[item.i],m=matchIn(o.a,v);
+      if(m){const lt=liveTier(o,m.name);liveRecord(o,m.name);st.tier=lt||m.t;finish(item,true,TIER_PTS[lt||m.t],m.name);return;}miss(item,v,"Not on the list.");}
+    else if(k==="player"){if(hit(PLAYERS[item.i].al,n)){finish(item,true,PLAYER_PTS[st.clues-1]);return;}miss(item,v,"Not them.");if(!st.done&&st.clues<3)st.clues++;}
+    else if(k==="photo"){if(hit(MEDIA.venues[item.i].al,n)){finish(item,true,PHOTO_PTS[st.clues-1]);return;}miss(item,v,"Not this one.");if(!st.done&&st.clues<3)st.clues++;}
+    else if(k==="mashup"){const open=item.ids.filter(id=>!st.got.some(x=>x.id===id));
+      const id=open.find(id=>MEDIA.athletes[id].al.includes(n))??open.find(id=>hit(MEDIA.athletes[id].al,n));
+      if(id!==undefined){const p=MASH_PTS[st.clues-1];st.got.push({id,pts:p});st.pts+=p;st.hint=MEDIA.athletes[id].name+", +"+p;st.hintGood=true;if(st.got.length===4){finish(item,true,st.pts);return;}}
+      else if(item.ids.some(id=>hit(MEDIA.athletes[id].al,n)))st.hint="Already got them.";
+      else{miss(item,v,"None of these four.");if(!st.done&&st.clues<3)st.clues++;}}
+    else{const num=parseFloat(v.replace(/[^0-9.\-]/g,""));if(isNaN(num)){$("#fb").textContent="Numbers only for this one.";$("#fb").className="fb bad";return;}
+      const b=FACTS[item.i];if(Math.abs(num-b.n)<1e-9){finish(item,true,FACT_PTS[st.guesses.length]);return;}miss(item,v,num<b.n?"Higher.":"Lower.");}
+    if(!st.done){save();render();setTimeout(()=>{const x=$("#g");x&&x.focus();},20);}};
+  $("#f").onsubmit=e=>{e.preventDefault();submit(g.value);};
+  if(k!=="fact")autocomplete(g,v=>submit(v));
+  if($("#more"))$("#more").onclick=()=>{if(st.clues<3){st.clues++;save();render();}};
+  $("#pass").onclick=()=>finish(item,k==="mashup"&&st.got.length>0,k==="mashup"?st.pts:0);
+  if(matchMedia("(pointer:fine)").matches)setTimeout(()=>g&&g.focus(),30);
+}
+
+/* ---------- autocomplete ---------- */
+function autocomplete(input,onPick){const list=$("#acl");if(!list)return;let items=[],hi=-1;
+  const close=()=>{list.hidden=true;input.setAttribute("aria-expanded","false");hi=-1;};
+  const draw=()=>{list.innerHTML=items.map((n,i)=>`<li role="option" data-i="${i}" class="${i===hi?"hi":""}" aria-selected="${i===hi}">${esc(n)}</li>`).join("");list.hidden=!items.length;input.setAttribute("aria-expanded",String(!!items.length));};
+  input.addEventListener("input",()=>{items=suggest(input.value);hi=-1;draw();});
+  input.addEventListener("keydown",e=>{if(list.hidden)return;
+    if(e.key==="ArrowDown"){hi=(hi+1)%items.length;draw();e.preventDefault();}
+    else if(e.key==="ArrowUp"){hi=(hi-1+items.length)%items.length;draw();e.preventDefault();}
+    else if((e.key==="Enter"||e.key==="Tab")&&hi>=0){e.preventDefault();const v=items[hi];close();input.value="";onPick(v);}
+    else if(e.key==="Escape")close();});
+  list.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(!li)return;e.preventDefault();const v=items[+li.dataset.i];close();input.value="";onPick(v);});
+  input.addEventListener("blur",()=>setTimeout(close,120));}
+
+function bindBlitz(item){
+  const st=item.st,b=BLITZ[item.i],per=100/Math.min(b.a.length,10);
+  if(!st.started){$("#go").onclick=()=>{st.started=Date.now();save();render();};$("#pass").onclick=()=>finish(item,false,0);return;}
+  const g=$("#g"),fbx=$("#fb");
+  const end=()=>{clearInterval(blitzTimer);if(!st.done)finish(item,st.found.length>0,Math.min(100,Math.round(st.found.length*per)));};
+  const tick=()=>{const ms=st.started+BLITZ_SECS*1000-Date.now(),left=Math.max(0,Math.ceil(ms/1000)),t=$("#timer");if(!t){clearInterval(blitzTimer);return;}
+    t.textContent=left;t.classList.toggle("low",left<=10);$("#barfill").style.width=Math.max(0,ms/(BLITZ_SECS*10))+"%";if(ms<=0)end();};
+  const remaining=()=>b.a.filter(x=>!st.found.includes(x.name));
+  const accept=x=>{st.found.push(x.name);save();g.value="";fbx.textContent=x.name;fbx.className="fb good";
+    $("#bcount").textContent=st.found.length+" / "+b.a.length;$("#bfound").insertAdjacentHTML("beforeend",`<span class="you">${esc(x.name)}</span>`);if(st.found.length===b.a.length)end();};
+  const tryV=v=>{const n=norm(v);if(!n)return;const x=matchIn(remaining(),v);if(x){accept(x);return;}
+    fbx.textContent=b.a.some(y=>hit(y.al,n))?"Already got that one.":"Not on the list.";fbx.className="fb bad";g.select();};
+  g.addEventListener("input",()=>{const n=norm(g.value);if(n.length<3)return;const x=remaining().find(x=>norm(x.name)===n);
+    if(x&&!b.a.some(y=>y!==x&&!st.found.includes(y.name)&&y.al.some(a=>a.startsWith(n+" "))))accept(x);});
+  $("#f").onsubmit=e=>{e.preventDefault();tryV(g.value);};
+  autocomplete(g,v=>{tryV(v);setTimeout(()=>g.focus(),10);});
+  $("#stop").onclick=end;
+  blitzTimer=setInterval(tick,200);tick();setTimeout(()=>g.focus(),20);
+}
+function miss(item,v,msg){const st=item.st;st.guesses.push(v);st.hint=msg;if(st.guesses.length>=CHANCES)finish(item,item.kind==="mashup"&&st.got.length>0,item.kind==="mashup"?st.pts:0,null,true);}
+function finish(item,ok,pts,match,noRender){const st=item.st;st.done=true;st.ok=ok;st.pts=pts;st.match=match||null;st.hint="";
+  if(mode==="unl"){unl.total+=pts;unl.played++;}
+  if(mode==="daily"&&daily.items.every(x=>x.st.done))recordDay();
+  save();if(!noRender)render();}
+
+window.imgFail=function(){const ph=$("#ph");if(!ph||ph.dataset.failed)return;ph.dataset.failed=1;
+  ph.outerHTML=`<div class="offline" id="ph">This photo couldn't load.<div class="row" style="justify-content:center"><button class="btn" id="swap">Swap for a text question</button></div></div>`;
+  $("#swap").onclick=()=>{const it=curItem(),sc=it.home&&it.home!=="bonus"?it.home:"G",p=pool("fact",sc,"any");
+    const repl={kind:"fact",i:p[Math.floor(rng(DAY*31+(mode==="daily"?daily.cur:Date.now()))()*p.length)],st:fresh(),home:it.home};
+    if(mode==="daily")daily.items[daily.cur]=repl;else unl.cur=repl;save();render();};};
+
+function recordDay(){const s=store.get("mw-stats",{played:0,best:0,streak:0,last:null,hist:{}});if(s.hist[KEY]!=null)return;
+  const total=daily.items.reduce((a,x)=>a+x.st.pts,0);s.hist[KEY]=total;s.played++;s.best=Math.max(s.best,total);
+  const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  s.streak=(s.last===yk)?s.streak+1:1;s.last=KEY;store.set("mw-stats",s);}
+function verdict(t){if(t>=420)return"Hall of Fame stuff.";if(t>=320)return"Deep memory. Quiz captain.";if(t>=220)return"Solid day out.";if(t>=120)return"Got a few on the board.";return"Tough one. New set tomorrow.";}
+function label(x){if(x.kind==="blitz")return x.st.found.length+" of "+BLITZ[x.i].a.length;if(x.kind==="player")return PLAYERS[x.i].name;if(x.kind==="photo")return MEDIA.venues[x.i].name;if(x.kind==="mashup")return x.st.got.length+" of 4";if(x.kind==="timeline")return TIMELINES[x.i].sport;if(x.kind==="open")return x.st.match||OPEN[x.i].q;return FACTS[x.i].q;}
+function tomorrowName(){const dn=Math.max(0,DAY-1)+1,D=DAYS[dow(dn)];return D.theme?"Theme Day: "+THEMES[Math.floor(dn/7)%THEMES.length].name:D.name;}
+function endCard(total){const s=store.get("mw-stats",{played:0,best:0,streak:0});
+  let h=`<div class="card end"><span class="kind">Day ${DAY} &middot; ${esc(daily.name)}</span><div class="big">${total}<small> / 500</small></div><h2>${verdict(total)}</h2>`;
+  h+=`<div class="breakdown">${daily.items.map(x=>`<div><span>${x.home?esc(homeLabel(x))+": ":""}${KIND_LABEL[x.kind]}: ${esc(label(x))}</span><b>${x.st.pts}</b></div>`).join("")}</div>`;
+  h+=`<div class="stats"><div><b>${s.played}</b><span>Played</span></div><div><b>${s.best}</b><span>Best</span></div><div><b>${s.streak}</b><span>Streak</span></div></div>`;
+  h+=`<p class="hint" style="margin:0">Tomorrow: ${esc(tomorrowName())}</p>`;
+  h+=`<div class="row"><button class="btn gold" id="share">Copy score</button><button class="btn" id="goUnl">Keep playing (Unlimited)</button></div><div class="fb" id="sfb"></div></div>`;return h;}
+function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};
+  $("#share").onclick=()=>{const txt=`Moments, Day ${DAY} (${daily.name})\n${total} / 500${daily.home?"\nHome: "+HOMES[daily.home]:""}\n`+daily.items.map(x=>(x.home?(x.home==="bonus"?"Bonus":"Home")+" ":"")+KIND_LABEL[x.kind]+": "+x.st.pts).join("\n");
+    const done=()=>{$("#sfb").textContent="Copied. Paste it in the group chat.";$("#sfb").className="fb good";};
+    try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done));}catch(e){fallback(txt,done);}};}
+function fallback(t,cb){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");cb();}catch(e){}a.remove();}
+
+/* ---------- home picker ---------- */
+function openModal(){$("#modal").hidden=false;$("#modal button").focus();}
+function closeModal(){$("#modal").hidden=true;}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>setHome(b.dataset.home==="none"?null:b.dataset.home));
+$("#homeBtn").onclick=openModal;
+$("#modalClose").onclick=()=>{if(HOME===undefined)setHome(null);else closeModal();};
+$("#tabDaily").onclick=()=>{mode="daily";render();};
+$("#tabUnl").onclick=()=>{mode="unl";render();};
+render();
+if(HOME===undefined)openModal();
+window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,scopes,MEDIA,suggest,OPEN,PLAYERS,FACTS,TIMELINES,BLITZ,matchIn,fresh,render,makeMC,setMode:m=>{mode=m;},setUnl:c=>{unl.cur=c;}};
+
+}
+</script>
+</body>
+</html>
