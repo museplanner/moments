@@ -192,7 +192,7 @@ h1{font:400 30px/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em
 .wrap{padding:12px 16px 64px}
 header{margin-bottom:12px;align-items:center;gap:12px}
 .brand{gap:8px}
-.brand svg{width:28px;height:28px;flex:none}
+.brand>svg{width:28px;height:28px;flex:none}
 h1{font-size:28px}
 .sub,#homeBtn{display:none}
 .headbtns{flex-direction:row;align-items:center;gap:0}
@@ -247,7 +247,7 @@ form{margin-top:12px}
  .wrap{max-width:1140px;padding:24px 40px 96px}
  header{margin-bottom:24px}
  h1{font-size:40px}
- .brand svg{width:40px;height:40px}
+ .brand>svg{width:40px;height:40px}
  .tabs button{font-size:12px;padding:10px 16px;min-height:42px}
  .gamegrid{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"board card" "track card";column-gap:40px;align-items:start}
  .gamegrid>.board{grid-area:board}
@@ -297,7 +297,7 @@ form{margin-top:12px}
 
 /* ---- ball as the O ---- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.tball{display:inline-block;width:.66em;height:.66em;margin:0 .03em;vertical-align:-.02em}
+.tball{display:inline-block;width:.86em;height:.86em;margin:0 .02em;vertical-align:0}
 .title .tball{filter:drop-shadow(.045em .045em 0 var(--cream))}
 /* ---- home page: one evenly spaced column at every width ---- */
 .homegrid{row-gap:24px}
@@ -1110,7 +1110,7 @@ async function drawShare(total){
   ["#d99a5b","#cf8e4f","#d6955a"].forEach((col,i)=>{g.fillStyle=col;for(let x=i*26;x<W;x+=78)g.fillRect(x,0,26,H);});
   g.fillStyle=paint;g.fillRect(100,250,160,110);g.fillStyle="#fff7ea";g.fillRect(96,246,168,4);g.fillRect(96,246,4,114);g.fillRect(260,246,4,114);
   const ink="#2b1a0e";g.fillStyle=ink;g.fillRect(16,16,W-32,128);g.fillStyle="#1b120b";g.fillRect(20,20,W-40,120);
-  g.fillStyle="#fff7ea";g.font="30px Anton, Impact, sans-serif";g.textBaseline="top";{let x=34;g.fillText("M",x,24);x+=g.measureText("M").width+2;const k=2;(SPRITES.basketball).forEach(([col,d])=>{g.fillStyle=col;for(const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))g.fillRect(x+m[1]*k,29+m[2]*k,m[3]*k,m[4]*k);});x+=12*k+2;g.fillStyle="#fff7ea";g.fillText("MENTS",x,24);}
+  g.fillStyle="#fff7ea";g.font="30px Anton, Impact, sans-serif";g.textBaseline="alphabetic";{let x=34;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("M",x,base);x+=g.measureText("M").width+1;const k=cap/12;(SPRITES.basketball).forEach(([col,d])=>{g.fillStyle=col;for(const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))g.fillRect(x+m[1]*k,base-cap+m[2]*k,m[3]*k,m[4]*k);});x+=12*k+1;g.fillStyle="#fff7ea";g.fillText("MENTS",x,base);}g.textBaseline="top";
   g.fillStyle="#c9b08f";g.font="11px Silkscreen, monospace";g.fillText(("DAY "+DAY+" · "+daily.name).toUpperCase().slice(0,34),34,60);
   g.fillStyle="#ff3b2f";g.font="900 58px Doto, monospace";g.fillText(String(total),32,78);
   const tw=g.measureText(String(total)).width;g.fillStyle="#8d7458";g.font="900 22px Doto, monospace";g.fillText("/500",40+tw,108);
