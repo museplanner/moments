@@ -238,6 +238,62 @@ form{margin-top:12px}
 .homebtns{gap:8px}
 .weekhead{margin:24px 0 8px}
 @media (max-width:420px){h1{font-size:24px}.card{padding:14px}.homeband{margin:-14px -14px 12px}.tabs button{padding:8px 7px}}
+
+/* ---- layout grids ---- */
+.gamegrid.unl>.card{margin-top:16px}
+.homegrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "today" "stats" "btns" "week"}
+.homegrid>.hero{grid-area:hero}.homegrid>.today{grid-area:today}.homegrid>.homestats{grid-area:stats}.homegrid>.homebtns{grid-area:btns}.homegrid>.weekwrap{grid-area:week}
+@media (min-width:900px){
+ .wrap{max-width:1140px;padding:24px 40px 96px}
+ header{margin-bottom:24px}
+ h1{font-size:40px}
+ .brand svg{width:40px;height:40px}
+ .tabs button{font-size:12px;padding:10px 16px;min-height:42px}
+ .gamegrid{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"board card" "track card";column-gap:40px;align-items:start}
+ .gamegrid>.board{grid-area:board}
+ .gamegrid>.track{grid-area:track;grid-template-columns:minmax(0,1fr);margin:16px 0 0;gap:10px}
+ .gamegrid>.track .pip{flex-direction:row;justify-content:space-between;align-items:center;padding:12px 16px;font-size:12px}
+ .gamegrid>.track .pip b{font-size:20px}
+ .gamegrid>.card{grid-area:card;padding:28px 32px}
+ .gamegrid.unl>.card{margin-top:0}
+ .gamegrid .homeband{margin:-28px -32px 20px;padding:10px 32px;font-size:12px}
+ .board{padding:12px 16px 14px}
+ .board .big{font-size:40px}
+ .board .mid .big{font-size:28px}
+ .q{font-size:28px;margin:16px 0 6px}
+ .hint{font-size:15px}
+ .clues{gap:10px}
+ .clues li{font-size:18px;padding:12px 16px}
+ .kind{font-size:13px}
+ .sport{font-size:12px}
+ input[type=text]{height:54px;font-size:19px}
+ .btn{min-height:54px;font-size:14px;padding:0 20px}
+ .btn.ghost{min-height:44px;font-size:12px}
+ .grid4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .mc .btn{font-size:17px}
+ .tl button{font-size:17px;padding:12px 16px}
+ .end .big{font-size:104px}
+ .breakdown div{font-size:16px}
+ .homegrid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"hero today" "stats today" "btns week";column-gap:56px;row-gap:24px;align-items:start;padding-top:24px}
+ .homegrid>.hero{text-align:left;padding:8px 0 0}
+ .homegrid .heroball{justify-content:flex-start}
+ .homegrid .title{font-size:clamp(84px,7.2vw,116px);margin:12px 0 20px}
+ .homegrid .tag{margin:0;max-width:32ch;font-size:19px;padding:12px 16px}
+ .homegrid>.homestats,.homegrid>.homebtns{margin:0}
+ .homegrid>.today{padding:28px 32px}
+ .homegrid .today .dayname{font-size:44px}
+ .homegrid .qs{gap:12px;margin:20px 0 12px}
+ .homegrid .qchip{padding:12px 0 10px}
+ .homegrid .qchip svg{width:30px;height:30px}
+ .homegrid .weekhead{margin:0 0 10px}
+ .homegrid .week div{padding:10px 4px;font-size:10px}
+ .homegrid .week div b{font-size:13px}
+ .how,.foot,.livenote{max-width:none}
+}
+@media (min-width:600px) and (max-width:899px){
+ .wrap{max-width:640px;padding:20px 24px 80px}
+ .grid4{gap:12px}
+}
 </style>
 </head>
 <body>
@@ -1071,7 +1127,7 @@ function homeHTML(){
     return `<div class="qchip ${x.st.done?"done":""} ${x.home?"home":""}"><span>${QTR[n]}</span>${sportSprite(sp)}<b>${x.home?(x.home==="bonus"?"Bonus":"Home"):PIP[x.kind]}</b>${x.st.done?`<em>${x.st.pts}</em>`:""}</div>`;}).join("");
   const week=Array.from({length:7},(_,k)=>{const d=dn+k,w=dow(d),D=DAYS[w];const nm=D.theme?"Theme":WEEK_SHORT[w];
     return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
-  return `<section class="hero">
+  return `<div class="homegrid"><section class="hero">
     <div class="heroball">${spr("basketball",56)}</div>
     <h1 class="title">MOMENTS</h1>
     <p class="tag">The daily sport memory game. Five moments a day, four for everyone and one from home.</p>
@@ -1089,8 +1145,8 @@ function homeHTML(){
     <button class="btn ghost" id="hHome">${HOME?"Home: "+esc(HOMES[HOME]):"Pick a home"}</button>
     <button class="btn ghost" id="hHow">How to play</button>
   </div>
-  <h3 class="weekhead">The week ahead</h3>
-  <div class="week">${week}</div>`;}
+  <div class="weekwrap"><h3 class="weekhead">The week ahead</h3>
+  <div class="week">${week}</div></div></div>`;}
 function bindHome(){
   $("#playBtn").onclick=()=>{mode="daily";render();window.scrollTo(0,0);};
   $("#hUnl").onclick=()=>{mode="unl";render();window.scrollTo(0,0);};
@@ -1119,10 +1175,10 @@ function render(){
     const total=daily.items.reduce((s,x)=>s+x.st.pts,0);
     let h='<div class="track">'+daily.items.map((x,n)=>{const c=x.st.done?(x.st.pts>0?"ok":"miss"):(n===daily.cur?"cur":"");return `<div class="pip ${c} ${x.home?"homepip":""}" title="${KIND_LABEL[x.kind]}${x.home?" · "+esc(homeLabel(x)):""}">${QTR[n]}${x.st.done?"<b>"+x.st.pts+"</b>":(n===daily.cur?"<b>LIVE</b>":"<b>-</b>")}</div>`;}).join("")+'</div>';
     h=boardHTML()+h;
-    if(daily.cur>=daily.items.length){app.innerHTML=h+endCard(total);bindEnd(total);return;}
-    app.innerHTML=h+promptCard(daily.items[daily.cur],true);bindPrompt(daily.items[daily.cur]);
+    if(daily.cur>=daily.items.length){app.innerHTML='<div class="gamegrid">'+h+endCard(total)+'</div>';bindEnd(total);return;}
+    app.innerHTML='<div class="gamegrid">'+h+promptCard(daily.items[daily.cur],true)+'</div>';bindPrompt(daily.items[daily.cur]);
   }else{
-    app.innerHTML=boardHTML()+'<div style="height:16px"></div>'+promptCard(unl.cur,false);bindPrompt(unl.cur);
+    app.innerHTML='<div class="gamegrid unl">'+boardHTML()+promptCard(unl.cur,false)+'</div>';bindPrompt(unl.cur);
   }
 }
 
