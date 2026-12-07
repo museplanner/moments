@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Moments is a daily sport memory game with five prompts a day: open calls where rarer answers score more, Who am I clue ladders, exact facts, zoomed-in venue photos, athlete mashups, timelines and a 60-second blitz. Four prompts are shared worldwide and one Home Round comes from the player's chosen country. A trivia quiz in the style of a daily puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Doto:wght@900&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>/*
 VOICE: game-night arena, playful but readable
 IDEA: the app is a basketball court at night; the header is the arena scoreboard
@@ -27,7 +27,7 @@ button,input{font:inherit}
 .led{font-family:"Doto",ui-monospace,monospace;font-weight:900}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:8px}
-h1{margin:0;font:400 26px/1 "Silkscreen",monospace;color:var(--ink)}
+h1{margin:0;color:var(--ink)}
 .sub{font:11px/1.3 "Silkscreen",monospace;color:var(--ink);opacity:.85;margin-top:3px}
 .headbtns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tabs{display:flex;background:var(--ink);padding:3px;gap:3px}
@@ -159,6 +159,32 @@ input[type=text]:focus{box-shadow:inset 0 0 0 3px var(--paint)}
 @keyframes wave{50%{transform:translateY(-16px)}}
 .conf{position:absolute;top:-12px;width:10px;height:10px;animation:fall 2.2s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+h1{font:400 30px/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em}
+.onhome header{display:none}
+.hero{text-align:center;padding:24px 8px 18px}
+.heroball{display:flex;justify-content:center}
+.title{margin:8px 0 10px;font:400 clamp(56px,18vw,112px)/.9 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-shadow:5px 5px 0 var(--cream)}
+.tag{margin:0 auto;max-width:30ch;font-size:17px;line-height:1.4;color:var(--ink);background:var(--cream);box-shadow:0 0 0 3px var(--ink);padding:8px 12px}
+.today .dayname{margin:12px 0 0;font:400 30px/1.05 "Anton",Impact,sans-serif;letter-spacing:.02em;color:var(--paint)}
+.qs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.qchip{position:relative;background:#fff;box-shadow:0 0 0 2px var(--ink);padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font:10px/1 "Silkscreen",monospace}
+.qchip b{font:600 12px/1 "Pixelify Sans",sans-serif}
+.qchip em{font:900 14px/1 "Doto",monospace;font-style:normal;color:var(--paint)}
+.qchip.done{background:var(--cream2)}
+.qchip.home{box-shadow:0 0 0 2px var(--ink),inset 0 -4px 0 var(--amber)}
+.status{margin:6px 0 12px;font:12px/1.4 "Silkscreen",monospace;color:var(--muted)}
+.btn.big{width:100%;min-height:58px;font-size:16px}
+.homestats{margin:18px 0 14px}
+.homebtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.homebtns .btn{min-height:46px;padding:0 6px;line-height:1.2}
+.weekhead{margin:22px 0 8px;font:12px/1 "Silkscreen",monospace;color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{background:var(--cream);box-shadow:0 0 0 2px var(--ink);padding:6px 2px;text-align:center;font:9px/1.3 "Silkscreen",monospace;color:var(--muted)}
+.week div b{display:block;margin-top:2px;font:600 10px/1.2 "Pixelify Sans",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.week div.now{background:var(--ink);color:var(--amber)}
+.week div.now b{color:var(--cream)}
+@media (max-width:340px){.homebtns{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pop,.shot,.crowd i,.conf{animation-duration:.01ms!important;animation-iteration-count:1!important}.ph img,.tile img,.bar i{transition:none}}
 @media (max-width:420px){.q{font-size:19px}.card{padding:14px}.homeband{margin:-14px -14px 12px}h1{font-size:22px}.board .big{font-size:28px}.mc{grid-template-columns:1fr}}
 </style>
@@ -174,7 +200,7 @@ input[type=text]:focus{box-shadow:inset 0 0 0 3px var(--paint)}
       </div>
     </div>
     <div class="headbtns">
-      <div class="tabs" role="tablist"><button id="tabDaily" class="on">Daily</button><button id="tabUnl">Unlimited</button></div>
+      <div class="tabs"><button id="tabHome">Home</button><button id="tabDaily">Daily</button><button id="tabUnl">Unlimited</button></div>
       <button class="homebtn" id="homeBtn">Pick a home</button>
     </div>
   </header>
@@ -871,7 +897,7 @@ function liveRecord(o,name){if(!LIVE.on)return;const k=okey(o);if(LIVE.mine[k])r
   const body={p:{...LIVE.mine}};liveQ=liveQ.then(()=>LIVE.db.doc("picks/"+LIVE.uid).set(body)).catch(()=>{LIVE.on=false;});}
 
 /* ============================ STATE ============================ */
-let mode="daily";
+let mode="home";
 const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
 function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
@@ -954,13 +980,13 @@ function hoopSVG(){return `<svg width="56" height="48" viewBox="0 0 14 12" shape
 /* pixel share card */
 async function drawShare(total){
   const img=document.getElementById("shareimg");if(!img)return;
-  try{await Promise.all(["900 40px Doto","20px Silkscreen","16px 'Pixelify Sans'"].map(f=>document.fonts.load(f)));}catch(e){}
+  try{await Promise.all(["900 40px Doto","20px Silkscreen","16px 'Pixelify Sans'","30px Anton"].map(f=>document.fonts.load(f)));}catch(e){}
   const c=document.createElement("canvas"),W=360,H=360;c.width=W;c.height=H;const g=c.getContext("2d");g.imageSmoothingEnabled=false;
   const paint=getComputedStyle(document.documentElement).getPropertyValue("--paint").trim()||"#c4441a";
   ["#d99a5b","#cf8e4f","#d6955a"].forEach((col,i)=>{g.fillStyle=col;for(let x=i*26;x<W;x+=78)g.fillRect(x,0,26,H);});
   g.fillStyle=paint;g.fillRect(100,250,160,110);g.fillStyle="#fff7ea";g.fillRect(96,246,168,4);g.fillRect(96,246,4,114);g.fillRect(260,246,4,114);
   const ink="#2b1a0e";g.fillStyle=ink;g.fillRect(16,16,W-32,128);g.fillStyle="#1b120b";g.fillRect(20,20,W-40,120);
-  g.fillStyle="#fff7ea";g.font="22px Silkscreen, monospace";g.textBaseline="top";g.fillText("MOMENTS",34,32);
+  g.fillStyle="#fff7ea";g.font="30px Anton, Impact, sans-serif";g.textBaseline="top";g.fillText("MOMENTS",34,24);
   g.fillStyle="#c9b08f";g.font="11px Silkscreen, monospace";g.fillText(("DAY "+DAY+" · "+daily.name).toUpperCase().slice(0,34),34,60);
   g.fillStyle="#ff3b2f";g.font="900 58px Doto, monospace";g.fillText(String(total),32,78);
   const tw=g.measureText(String(total)).width;g.fillStyle="#8d7458";g.font="900 22px Doto, monospace";g.fillText("/500",40+tw,108);
@@ -980,6 +1006,46 @@ async function copyShareImage(){const c=window.__shareCanvas,fbx=document.getEle
   try{const blob=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);fbx.textContent="Image copied. Paste it in the group chat.";fbx.className="fb good";}
   catch(e){fbx.textContent="Your browser won't copy images here. Long-press or right-click the card to save it.";fbx.className="fb bad";}}
 
+
+/* ============================ HOME PAGE ============================ */
+const WEEK_SHORT=["Sunday","Mixed","Where?","Mixed","Theme","Mashup","Final"];
+const DOW_NAME=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+function dayState(){const total=daily.items.reduce((s,x)=>s+x.st.pts,0),done=daily.items.every(x=>x.st.done),started=daily.items.some(x=>touched(x.st));
+  return {total,done,started};}
+function homeHTML(){
+  const s=store.get("mw-stats",{played:0,best:0,streak:0}),ds=dayState(),dn=Math.max(0,DAY-1);
+  const status=ds.done?`Final score: ${ds.total} / 500`:ds.started?`In progress: ${QTR[Math.min(daily.cur,4)]}, ${ds.total} points so far`:"Not played yet";
+  const cta=ds.done?"See today's results":ds.started?"Continue today":"Play today";
+  const chips=daily.items.map((x,n)=>{const sp=x.kind==="mashup"?"Four athletes":x.kind==="photo"?"Venues":bank(x.kind)[x.i].sport;
+    return `<div class="qchip ${x.st.done?"done":""} ${x.home?"home":""}"><span>${QTR[n]}</span>${sportSprite(sp)}<b>${x.home?(x.home==="bonus"?"Bonus":"Home"):PIP[x.kind]}</b>${x.st.done?`<em>${x.st.pts}</em>`:""}</div>`;}).join("");
+  const week=Array.from({length:7},(_,k)=>{const d=dn+k,w=dow(d),D=DAYS[w];const nm=D.theme?"Theme":WEEK_SHORT[w];
+    return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
+  return `<section class="hero">
+    <div class="heroball">${spr("basketball",56)}</div>
+    <h1 class="title">MOMENTS</h1>
+    <p class="tag">The daily sport memory game. Five moments a day, four for everyone and one from home.</p>
+  </section>
+  <div class="card today">
+    <div class="cardtop"><span class="kind">Day ${DAY}</span><span class="sport">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</span></div>
+    <h2 class="dayname">${esc(daily.name)}</h2>
+    <div class="qs">${chips}</div>
+    <p class="status">${esc(status)}</p>
+    <button class="btn big" id="playBtn">${cta}</button>
+  </div>
+  <div class="stats homestats"><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.best||0}</b><span>Best</span></div><div><b>${s.played||0}</b><span>Played</span></div></div>
+  <div class="homebtns">
+    <button class="btn ghost" id="hUnl">Unlimited</button>
+    <button class="btn ghost" id="hHome">${HOME?"Home: "+esc(HOMES[HOME]):"Pick a home"}</button>
+    <button class="btn ghost" id="hHow">How to play</button>
+  </div>
+  <h3 class="weekhead">The week ahead</h3>
+  <div class="week">${week}</div>`;}
+function bindHome(){
+  $("#playBtn").onclick=()=>{mode="daily";render();window.scrollTo(0,0);};
+  $("#hUnl").onclick=()=>{mode="unl";render();window.scrollTo(0,0);};
+  $("#hHome").onclick=openModal;
+  $("#hHow").onclick=()=>{const d=document.querySelector(".how");d.open=true;d.scrollIntoView({behavior:reduceMotion?"auto":"smooth"});};}
+
 /* ============================ RENDER ============================ */
 const $=s=>document.querySelector(s), app=$("#app");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -990,11 +1056,14 @@ function homeLabel(it){return it.home==="bonus"?"Bonus round":it.home?"Home Roun
 
 function render(){
   clearInterval(blitzTimer);
-  $("#dateline").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+" · Day "+DAY+(mode==="daily"?" · "+daily.name:"");
+  $("#dateline").textContent="Day "+DAY+(mode==="daily"?" · "+daily.name:mode==="unl"?" · Unlimited":"");
   $("#homeBtn").textContent=HOME?"Home: "+HOMES[HOME]:"Pick a home";
   $("#tabDaily").classList.toggle("on",mode==="daily");$("#tabUnl").classList.toggle("on",mode==="unl");
   $("#liveNote").hidden=!LIVE.on;
-  applySkin(mode==="daily"?daily.name:"Mixed Bag");
+  applySkin(mode==="unl"?"Mixed Bag":daily.name);
+  document.body.classList.toggle("onhome",mode==="home");
+  $("#tabHome").classList.toggle("on",mode==="home");
+  if(mode==="home"){app.innerHTML=homeHTML();bindHome();return;}
   if(mode==="daily"){
     const total=daily.items.reduce((s,x)=>s+x.st.pts,0);
     let h='<div class="track">'+daily.items.map((x,n)=>{const c=x.st.done?(x.st.pts>0?"ok":"miss"):(n===daily.cur?"cur":"");return `<div class="pip ${c} ${x.home?"homepip":""}" title="${KIND_LABEL[x.kind]}${x.home?" · "+esc(homeLabel(x)):""}">${QTR[n]}${x.st.done?"<b>"+x.st.pts+"</b>":(n===daily.cur?"<b>LIVE</b>":"<b>-</b>")}</div>`;}).join("")+'</div>';
@@ -1203,6 +1272,7 @@ document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>setHome(b.data
 $("#homeBtn").onclick=openModal;
 $("#modalClose").onclick=()=>{if(HOME===undefined)setHome(null);else closeModal();};
 $("#tabDaily").onclick=()=>{mode="daily";render();};
+$("#tabHome").onclick=()=>{mode="home";render();window.scrollTo(0,0);};
 $("#tabUnl").onclick=()=>{mode="unl";render();};
 render();
 if(HOME===undefined)openModal();
