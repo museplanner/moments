@@ -876,6 +876,8 @@ const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
 function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
 const touched=st=>st.done||st.guesses.length||st.started||st.got.length||st.sel.length||st.mc||st.clues>1;
+if(location.hash==="#reset"){try{localStorage.removeItem("mw-day-"+KEY);}catch(e){}delete mem["mw-day-"+KEY];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+window.addEventListener("hashchange",()=>{if(location.hash==="#reset")location.reload();});
 let daily=store.get("mw-day-"+KEY,null);
 if(!daily){const s=dailySet(KEY,HOME||null);daily={key:KEY,name:s.name,home:HOME||null,cur:0,items:s.items.map(x=>({...x,st:fresh()}))};}
 let unl=store.get("mw-unl",{total:0,played:0,cur:null});
