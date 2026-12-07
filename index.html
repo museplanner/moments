@@ -1146,7 +1146,7 @@ function homeHTML(){
     return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
   return `<div class="homegrid"><section class="hero">
     <h1 class="title"><span aria-hidden="true">M<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>MENTS</span><span class="sr">Moments</span></h1>
-    <p class="tag">The daily sport memory game. Five moments a day, four for everyone and one from home.</p>
+    <p class="tag">The daily sport game that tests your knowledge of the greatest moments in sport.</p>
   </section>
   <div class="card today">
     <div class="cardtop"><span class="kind">Day ${DAY}</span><span class="sport">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</span></div>
