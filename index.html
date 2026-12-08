@@ -539,6 +539,12 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .archtitle{margin:12px 0 4px}.archempty{margin:14px 0 4px;font-weight:600}
 .archive .cardtop .btn{min-height:36px}
 .result .timeout{color:var(--bad);font-weight:700}
+.rpgal{display:grid;gap:16px;margin-top:12px}
+@media (min-width:700px){.rpgal{grid-template-columns:1fr 1fr}}
+.rpg .tv canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.rpgmeta{display:flex;gap:10px;align-items:center;margin-top:8px}
+.rpgmeta b{display:block;font-size:14px}.rpgmeta small{display:block;font-size:12px;opacity:.8}
+.topicband{margin:-16px -16px 14px;padding:8px 16px;background:#c8102e;color:#fff;font:700 11px/1.3 var(--sans,system-ui);letter-spacing:.1em;text-transform:uppercase}
 
 /* ===================== PIXEL PITCH SKIN (test copy) ===================== */
 :root{--ink:#05070f;--cream:#101736;--cream2:#1f2852;--muted:#aab2d8;--amber:#ffd23f;--good:#3cd06a;--bad:#ff5a4a;--led:#ff4d3d;--text:#f3f6ff;color-scheme:dark}
@@ -679,6 +685,8 @@ a{color:var(--amber)}
 .result .timeout{color:#ff8a7a!important;font:700 14px/1.3 Silkscreen,monospace!important;letter-spacing:.04em}
 .chances{color:#aab2d8}
 .chances i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070f' d='M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z'/%3E%3Cpath fill='%23f3f6ff' d='M4 1h4v1H4zM2 2h8v1H2zM1 3h10v6H1zM2 9h8v1H2zM4 10h4v1H4z'/%3E%3Cpath fill='%2305070f' d='M5 1h2v1H5zM5 4h2v2H5zM2 6h2v2H2zM8 6h2v2H8zM4 9h1v1H4zM7 9h1v1H7z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+.topicband{margin:-16px -16px 12px;background:#ff4d3d;color:#05070f;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.topicalcard{box-shadow:0 0 0 4px #05070f,inset 0 0 0 2px #ff4d3d}
 </style>
 </head>
 <body>
@@ -1366,10 +1374,28 @@ function dayItems(d,home,last){const D=DAYS[dow(d)];
   const hi=hk==="mashup"?{kind:hk,ids:lruMash(sc,d,last,"h")}:{kind:hk,i:lruPick(hk,sc,home?"any":"h",d,last,"h")};hi.home=home||"bonus";
   return {name:g.name,items:[...g.items,hi]};}
 const simCache={};
+/* ============================ THIS WEEK: dated topical questions ============================ */
+// Each entry runs on one date and replaces the Q2 slot. kind is open, player or fact; item uses that bank's format.
+const TOPICAL=[
+ {date:"2026-12-08",kind:"open",label:"Tomorrow: Aus v NZ Tests begin",item:{sport:"Cricket",q:"Name a New Zealand bowler who has taken 300 or more Test wickets.",dec:["Shane Bond","Chris Cairns","Neil Wagner","Kyle Jamieson","Matt Henry"],
+   a:[P("Richard Hadlee",1,["sir richard hadlee","hadlee"]),P("Tim Southee",1,["southee"]),P("Trent Boult",2,["boult"]),P("Daniel Vettori",2,["vettori","dan vettori"])]}},
+ {date:"2026-12-09",kind:"fact",label:"Today: 1st Test, Aus v NZ in Perth",item:{sport:"Cricket",q:"At the WACA in 2015, New Zealand's Ross Taylor made the highest Test score by a visiting batter in Australia. How many runs did he make?",n:290,info:"Ross Taylor made 290 in Perth in November 2015."}},
+ {date:"2026-12-10",kind:"open",label:"This week: Arsenal v Real Madrid",item:{sport:"Football",q:"Name a club that has won the European Cup or Champions League at least five times.",dec:["Ajax","Inter Milan","Manchester United","Juventus","Chelsea","Benfica"],
+   a:[P("Real Madrid",1,["real","madrid"]),P("AC Milan",1,["milan"]),P("Liverpool",1,["liverpool fc","lfc"]),P("Bayern Munich",2,["bayern","bayern munchen","fc bayern"]),P("Barcelona",2,["barca","fc barcelona"])]}},
+ {date:"2026-12-11",kind:"open",label:"This week: NBA Cup final",item:{sport:"Basketball",q:"Name a team that has won the NBA Cup, the in-season tournament first played in 2023.",dec:["Boston Celtics","Indiana Pacers","Oklahoma City Thunder","Golden State Warriors","San Antonio Spurs"],
+   a:[P("Los Angeles Lakers",1,["lakers","la lakers"]),P("New York Knicks",1,["knicks","ny knicks"]),P("Milwaukee Bucks",2,["bucks"])]}},
+ {date:"2026-12-12",kind:"fact",label:"Today: BBL|16 opener",item:{sport:"Cricket",q:"How many Big Bash League titles had the Perth Scorchers won up to the end of BBL|14 (2024-25)?",n:5,info:"Champions in BBL|03, |04, |06, |11 and |12."}},
+ {date:"2026-12-13",kind:"player",label:"This week: Man City v Chelsea",item:{sport:"Football",name:"Frank Lampard",a:["lampard","frank lampard","super frank"],
+   clues:["In September 2014, playing for Manchester City, I scored against my old club and ended their perfect start to the season.","I managed that old club from 2019 to 2021, then returned as caretaker manager in 2023.","I am Chelsea's all-time leading goalscorer with 211 goals."]}}
+];
+const TOPIC_IDX={};
+TOPICAL.forEach((t,n)=>{const b=({open:OPEN,player:PLAYERS,fact:FACTS})[t.kind];b.push({...t.item,s:"T",d:"m",sport:t.item.sport});TOPIC_IDX[t.date]={kind:t.kind,i:b.length-1,label:t.label};});
+function withTopical(key,out){const tp=TOPIC_IDX[key];if(!tp||!out||!out.items||out.items.length<2)return out;
+  out.items[1]={kind:tp.kind,i:tp.i,topical:tp.label};return out;}
 function dailySet(key,home){const dn=Math.max(0,dayNum(key)-1),ck=String(home);let c=simCache[ck];
   if(!c||c.d>dn)c=simCache[ck]={d:-1,last:{},out:null};
   while(c.d<dn){c.d++;c.out=dayItems(c.d,home,c.last);}
-  return JSON.parse(JSON.stringify(c.out));}
+  return withTopical(key,JSON.parse(JSON.stringify(c.out)));}
 /* storage, guarded, with in-memory fallback */
 const mem={};
 const store={get(k,d){try{const v=localStorage.getItem(k);if(v)return JSON.parse(v);}catch(e){}return k in mem?JSON.parse(mem[k]):d;},set(k,v){mem[k]=JSON.stringify(v);try{localStorage.setItem(k,mem[k]);}catch(e){}}};
@@ -1467,6 +1493,17 @@ function makeTrial(){const og=pool("open","G","e"),ph=MEDIA.venues.findIndex(v=>
     {kind:"replay",i:0},{kind:"open",i:og[0]},{kind:"replay",i:1},{kind:"photo",i:ph>=0?ph:0},{kind:"replay",i:2,home:HOME==="AU"?"AU":"bonus"}].map(x=>({...x,st:fresh()}))};}
 function enterTrial(){if(!TRIAL){realDaily=daily;daily=store.get(trialKey(),null)||makeTrial();TRIAL=true;}mode="daily";render();window.scrollTo(0,0);}
 function leaveTrial(){if(TRIAL){daily=realDaily;TRIAL=false;ARCH=null;}}
+/* ============================ REPLAY GALLERY (#replays): every bonus replay with its answer ============================ */
+let galleryRaf=0;
+function replayGallery(){return `<div class="card"><div class="cardtop"><span class="kind">Bonus replays</span><span class="sport">${REPLAYS.length} trophies</span></div>
+  <p class="hint">Every Bonus Shot replay, looping with the scoreboard on. One plays each day in this order.</p><div class="row"><button class="btn ghost" id="galBack">Back to trophy cabinet</button></div>
+  <div class="rpgal">${REPLAYS.map((r,i)=>{const t=TROPHIES.find(x=>x.id===REPLAY_TROPHY[r.scene])||TROPHIES[0];
+    return `<div class="rpg"><div class="tv"><canvas class="rpgcv" data-i="${i}" width="${RP.W}" height="${RP.H}" role="img" aria-label="${esc(r.answer)}"></canvas></div>
+    <div class="rpgmeta">${spr(t.sprite,28)}<div><b>${i+1}. ${esc(t.name)}</b><small>${esc(r.answer)}</small></div></div></div>`;}).join("")}</div></div>`;}
+function runGallery(){cancelAnimationFrame(galleryRaf);const cvs=[...document.querySelectorAll(".rpgcv")],t0=performance.now();
+  const step=now=>{if(!document.querySelector(".rpgcv"))return;cvs.forEach(cv=>{const r=REPLAYS[+cv.dataset.i],g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+    const t=((now-t0)/1000)%(r.len+1.2);g.clearRect(0,0,RP.W,RP.H);REPLAY_SCENES[r.scene](g,Math.min(t,r.len),2);});galleryRaf=requestAnimationFrame(step);};
+  galleryRaf=requestAnimationFrame(step);}
 /* ============================ ARCHIVE: replay past days ============================ */
 function keyOf(dn){const d=new Date(EPOCH+(dn-1)*864e5);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
 function archDay(key){return store.get("mw-day-"+key,null);}
@@ -1486,7 +1523,7 @@ function bindArchive(){$("#archBack").onclick=()=>{mode="home";render();window.s
 function trialSummary(){const t=store.get(trialKey(),null);if(!t)return "Not played yet";const tot=t.items.reduce((a,x)=>a+x.st.pts,0);return t.items.every(x=>x.st.done)?`Played: ${tot} / 500`:`In progress: ${tot} points so far`;}
 
 /* ============================ STATE ============================ */
-let mode=location.hash==="#cabinet"?"cabinet":"home";
+let mode=location.hash==="#cabinet"?"cabinet":location.hash==="#replays"?"replays":"home";
 const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
 function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
@@ -1684,6 +1721,142 @@ const TROPHIES=[
  {id:"claret",name:"Claret Jug",sprite:"claret",sport:"Golf"},{id:"jacket",name:"Green Jacket",sprite:"jacket",sport:"Golf"},{id:"melbcup",name:"Melbourne Cup",sprite:"melbcup",sport:"Racing"},
  {id:"americas",name:"America's Cup",sprite:"americas",sport:"Sailing"},{id:"belt",name:"World Title Belt",sprite:"belt",sport:"Boxing"},{id:"chequer",name:"Peter Brock Trophy",sprite:"chequer",sport:"Motorsport"}];
 const REPLAY_TROPHY={bolt:"medal",wilko:"webbellis",freeman:"torch"};
+
+/* ============================ MORE BONUS REPLAYS (one per championship trophy) ============================ */
+Object.assign(REPLAY_SCENES,{
+ // Ice hockey: Bobby Orr's flying goal, 1970 Stanley Cup Final, overtime
+ orr(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#e8f1f8",0,22,RP.W,RP.H-22);crowd(t,t>2.4);
+  R("#c8102e",160,22,2,RP.H-22);R("#1d5fa8",100,22,3,RP.H-22);R("#1d5fa8",220,22,3,RP.H-22);
+  R("#c8102e",290,80,2,40);R("#ffffff",292,82,18,36);R("#9aa6bd",294,84,14,32);R("#c8102e",292,80,18,2);R("#c8102e",292,118,18,2);
+  runner(278,100,"#1d3f8a",0,{legs:"#1d3f8a",skin:"#e0b48a"});
+  const f=Math.floor(t*10);let px=Math.min(60+t*95,262),py=106;
+  if(t>1.9){const p=Math.min((t-1.9)/0.7,1);px=262+p*14;py=106-Math.sin(p*Math.PI)*22;}
+  for(let i=0;i<2;i++)runner(150+i*40-t*10,96+i*16,"#1d3f8a",f+i,{legs:"#1d3f8a",skin:"#e0b48a"});
+  runner(px,py,"#ffcc33",t>1.9?0:f,{legs:"#1b120b",skin:"#e0b48a",arms:t>1.9});
+  let kx,ky;if(t<1.8){kx=px+7;ky=116;}else if(t<2.1){const p=(t-1.8)/.3;kx=262+p*30;ky=116-p*12;}else{kx=300;ky=104;}R("#111",kx,ky,3,2);
+  if(stage>=2)board([["FINAL  GAME 4","#fff7ea"],[t>2.2?"BOS 4  STL 3  OT":"BOS 3  STL 3  OT","#ff3b2f"]]);},
+ // Basketball: Michael Jordan's last shot, 1998 NBA Finals Game 6
+ jordan(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#c98a4a",0,22,RP.W,RP.H-22);for(let x=0;x<RP.W;x+=24)R("#c4844a",x,22,12,RP.H-22);crowd(t,t>3);
+  R("#4a2a6b",210,60,110,120);R("#ffffff",210,60,2,120);
+  R("#ffffff",300,74,2,40);R("#ffffff",296,74,10,14);R("#e0571f",282,96,16,2);for(let i=0;i<4;i++)R("#ffffff",284+i*4,98,1,8);
+  const f=Math.floor(t*8);runner(240+(t>1.2?-14:0),110,"#3fa0a8",f,{legs:"#3fa0a8",skin:"#e0b48a"});
+  let jx=Math.min(150+t*60,232),jy=110;if(t>1.2&&t<1.6)jx=232-((t-1.2)/.4)*10;if(t>=1.6){jx=222;jy=110-Math.max(0,Math.sin(Math.min((t-1.6)/.5,1)*Math.PI))*14;}
+  runner(jx,jy,"#ce1141",t>1.6?0:f,{legs:"#1b120b",skin:"#6b3f22",arms:t>1.6&&t<2.2});
+  let bx,by;if(t<1.7){bx=jx+6;by=jy+6+(f%2)*4;}else if(t<2.6){const p=(t-1.7)/.9;bx=jx+6+(290-jx-6)*p;by=jy-Math.sin(p*Math.PI)*42+(96-jy)*p;}else{bx=289;by=Math.min(96+(t-2.6)*30,108);}
+  R("#e0571f",bx,by,4,4);
+  if(stage>=2)board([["FINALS  GAME 6","#fff7ea"],[t>2.6?"CHI 87  UTA 86":"CHI 85  UTA 86","#ff3b2f"],[t>2.6?"0:05.2":"0:"+String(Math.max(6,Math.floor(19-t*5))).padStart(2,"0")+".0","#ffcc33"]]);},
+ // NFL: the Helmet Catch, Super Bowl XLII
+ helmet(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#2e7d32",0,22,RP.W,RP.H-22);for(let x=0;x<RP.W;x+=32)R("#ffffff",x,22,1,RP.H-22);crowd(t,t>3.2);
+  const f=Math.floor(t*10);
+  let qx=120,qy=120;if(t<1.4){qx=120+Math.sin(t*9)*8;qy=120+Math.cos(t*7)*6;}
+  for(let i=0;i<3;i++)runner(qx-14+i*14+(t<1.4?Math.sin(t*12+i)*4:0),qy-4+(i%2)*10,"#ffffff",f+i,{legs:"#c8102e",skin:"#e0b48a"});
+  runner(qx,qy,"#0b2265",t<1.4?f:0,{legs:"#9aa6bd",skin:"#e0b48a",arms:t>1.3&&t<1.6});
+  const rx=230,ry=96-(t>2.2&&t<2.9?Math.sin((t-2.2)/.7*Math.PI)*16:0);
+  runner(rx,ry,"#0b2265",t>2.2?0:f,{legs:"#9aa6bd",skin:"#6b3f22",arms:t>2.2});runner(rx+3,ry+2,"#ffffff",t>2.2?0:f+1,{legs:"#c8102e",skin:"#e0b48a",arms:t>2.2});
+  let bx,by;if(t<1.5){bx=qx+6;by=qy+4;}else if(t<2.5){const p=(t-1.5);bx=qx+6+(rx-qx)*p;by=qy+4-Math.sin(p*Math.PI)*60+(ry-2-qy-4)*p;}else{bx=rx+3;by=ry-2;}
+  R("#7a3e1d",bx,by,4,3);
+  if(stage>=2)board([["THE BIG GAME","#fff7ea"],["NYG 10  NE 14","#ff3b2f"],["4TH QTR  1:15","#ffcc33"]]);},
+ // Football: Tim Cahill's volley against the Netherlands, 2014 World Cup
+ cahill(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#2e7d32",0,22,RP.W,RP.H-22);for(let x=0;x<RP.W;x+=40)R("#2a742e",x,22,20,RP.H-22);crowd(t,t>2.6);
+  R("#ffffff",230,60,1,110);R("#ffffff",230,60,90,1);R("#ffffff",300,80,2,60);R("#ffffff",300,80,18,2);R("#dfe6f0",304,82,14,58);
+  const f=Math.floor(t*10);runner(296,110,"#ff7a00",0,{legs:"#ff7a00",skin:"#e0b48a",arms:t>2.1});
+  for(let i=0;i<3;i++)runner(200+i*24,100+i*14,"#ff7a00",f+i,{legs:"#ffffff",skin:"#e0b48a"});
+  const cx=Math.min(150+t*30,214);runner(cx,118,"#ffcc33",t>1.6&&t<1.9?1:f,{legs:"#13743f",skin:"#c98a5a",arms:t>2.4});
+  let bx,by;if(t<1.7){const p=t/1.7;bx=20+p*(cx+4-20);by=60+p*(122-60)-Math.sin(p*Math.PI)*40;}else if(t<2.1){const p=(t-1.7)/.4;bx=cx+4+(302-cx-4)*p;by=122-p*30;}else{bx=304;by=94;}
+  R("#ffffff",bx,by,3,3);R("#111",bx+1,by+1,1,1);
+  if(stage>=2)board([["GROUP B","#fff7ea"],[t>2.1?"AUS 1  NED 1":"AUS 0  NED 1","#ff3b2f"]]);},
+ // Cricket: Shane Warne's Ball of the Century, Old Trafford 1993
+ warne(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#2e7d32",0,22,RP.W,RP.H-22);crowd(t,t>2.6);R("#d9c28a",60,100,200,22);
+  R("#ffffff",250,96,1,30);R("#ffffff",253,96,1,30);R("#ffffff",256,96,1,30);const bailOff=t>2.3;if(!bailOff)R("#ffffff",250,95,7,1);else{R("#ffffff",262,88-Math.min((t-2.3)*20,10),3,1);}
+  R("#ffffff",66,96,1,30);R("#ffffff",69,96,1,30);R("#ffffff",72,96,1,30);
+  const f=Math.floor(t*8);runner(Math.min(40+t*30,70),102,"#ffffff",t<1?f:0,{legs:"#ffffff",skin:"#f0c09a",arms:t>0.9&&t<1.2});
+  runner(238,100,"#ffffff",0,{legs:"#ffffff",skin:"#f0c09a"});R("#d9a066",243,100,2,10);
+  let bx,by;if(t<1.1){bx=-10;by=0;}else if(t<2.0){const p=(t-1.1)/.9;bx=74+p*(222-74);by=104-Math.sin(p*Math.PI)*26+p*8;}else if(t<2.3){const p=(t-2)/.3;bx=222+p*30;by=112-p*6;}else{bx=-10;}
+  if(bx>0)R("#b01010",bx,by,3,3);
+  if(stage>=2)board([["1ST TEST  DAY 2","#fff7ea"],["FIRST BALL","#ffcc33"]]);},
+ // Tennis: Ash Barty wins Wimbledon 2021
+ barty(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#4f8f3a",0,22,RP.W,RP.H-22);crowd(t,t>2.8);
+  R("#ffffff",30,40,260,1);R("#ffffff",30,170,260,1);R("#ffffff",30,40,1,130);R("#ffffff",290,40,1,130);R("#ffffff",30,105,260,1);R("#ffffff",160,40,1,130);
+  R("#1b120b",158,40,3,130);for(let y=40;y<170;y+=4)R("#9aa6bd",157,y,5,1);
+  const f=Math.floor(t*10);const bx0=60+Math.sin(t*3)*8;runner(bx0,100,"#ffffff",t>2.6?0:f,{legs:"#ffffff",skin:"#c98a5a",arms:t>2.6});
+  runner(250-Math.sin(t*2)*16,96,"#ffffff",f+2,{legs:"#ffffff",skin:"#f0c09a"});
+  let bx,by;if(t<2.4){const p=(t%1.2)/1.2,dir=Math.floor(t/1.2)%2;bx=dir?250-p*180:70+p*180;by=96-Math.sin(p*Math.PI)*30;}else{bx=-10;by=0;}
+  if(bx>0)R("#e8f04a",bx,by,3,3);
+  if(t>2.6){R("#ffffff",bx0-2,90-((Math.floor(t*6)%2)*3),9,2);}
+  if(stage>=2)board([["LADIES' FINAL","#fff7ea"],["6-3  6-7  6-3","#ff3b2f"]]);},
+ // Golf: Cameron Smith wins the 150th Open at St Andrews, 2022
+ smith(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#6aa84f",0,22,RP.W,RP.H-22);crowd(t,t>3);
+  R("#b8a07a",0,22,RP.W,26);for(let x=0;x<RP.W;x+=30)R("#9a8466",x+4,26,22,18);R("#4f8f3a",120,70,180,90);
+  R("#111",252,112,4,2);R("#ffffff",253,82,1,30);R("#ffcc33",254,82,8,5);
+  const f=Math.floor(t*8);runner(130,104,"#1d3f8a",t>3?0:0,{legs:"#1b120b",skin:"#e0b48a",arms:t>3});R("#9aa6bd",138,106,1,10);
+  let bx;if(t<0.6)bx=142;else if(t<2.8){const p=(t-0.6)/2.2;bx=142+p*(252-142)*(1-0.12*Math.sin(p*3));}else bx=-10;
+  if(bx>0)R("#ffffff",bx,112,2,2);
+  if(stage>=2)board([["THE 150TH","#fff7ea"],["SMITH  -20","#ff3b2f"],["18TH GREEN","#ffcc33"]]);},
+ // Golf: Adam Scott wins the 2013 Masters
+ scott(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#3f8f3a",0,22,RP.W,RP.H-22);
+  for(let x=0;x<RP.W;x+=10){R("#1f4a22",x,22,10,30);R("#2a5f2c",x+3,28,4,26);}R("#5aa84a",80,80,220,80);
+  R("#111",240,118,4,2);R("#ffffff",241,88,1,30);R("#ffcc33",242,88,8,5);
+  runner(110,110,"#ffffff",0,{legs:"#1b120b",skin:"#e0b48a",arms:t>2.8});R("#9aa6bd",118,112,1,10);
+  let bx;if(t<0.5)bx=122;else if(t<2.6){const p=(t-0.5)/2.1;bx=122+p*(240-122);}else bx=-10;if(bx>0)R("#ffffff",bx,118+Math.sin((t-0.5)*4)*2,2,2);
+  if(t>2.7){for(let i=0;i<12;i++){const k=Math.floor(t*10)+i*31;R(["#ffcc33","#ffffff","#13743f"][i%3],(k*41)%RP.W,22+(k*17)%40,2,2);}}
+  if(stage>=2)board([["AUGUSTA  PLAYOFF","#fff7ea"],["SCOTT  -9","#ff3b2f"],["10TH GREEN","#ffcc33"]]);},
+ // Racing: Makybe Diva's third straight Melbourne Cup, 2005
+ diva(g,t,stage){const {R,ease,crowd,board}=rpCtx(g);R("#3f8f3a",0,22,RP.W,RP.H-22);crowd(t,t>3.2);R("#ffffff",0,40,RP.W,2);R("#ffffff",0,168,RP.W,2);R("#c8102e",292,40,3,130);
+  const horse=(x,y,silk,f)=>{R("#5a3214",x,y+4,14,5);R("#5a3214",x+12,y+1,4,5);const s=f%2;R("#3a2010",x+1+s,y+9,1,4);R("#3a2010",x+11-s,y+9,1,4);R("#3a2010",x+4-s,y+9,1,4);R("#3a2010",x+8+s,y+9,1,4);R(silk,x+5,y,5,4);R("#f0c09a",x+6,y-2,3,2);};
+  const silks=["#1d5fa8","#ffcc33","#c8102e","#ffffff","#13743f","#ff7a00"],T=3.4;
+  silks.forEach((c,i)=>{const hero=i===4,sp=hero?1:0.9-((i*7)%5)*0.02;let x=10+ease(Math.min(t/T,1))*270*sp;if(hero)x=Math.min(x+ (t>2?(t-2)*12:0),296);horse(x,50+i*19,c,Math.floor(t*10)+i);});
+  if(stage>=2)board([["FLEMINGTON 3200M","#fff7ea"],["THE RACE THAT","#ffcc33"],["STOPS A NATION","#ffcc33"]]);},
+ // Sailing: Australia II wins the America's Cup, 1983
+ aus2(g,t,stage){const {R,board}=rpCtx(g);R("#8fcbfc",0,0,RP.W,70);R("#1d5fa8",0,70,RP.W,RP.H-70);for(let y=76;y<RP.H;y+=8)for(let x=(y%16);x<RP.W;x+=24)R("#3b7fe0",x+Math.floor(t*10)%8,y,8,1);
+  const yacht=(x,y,hull,sail,flag)=>{R(hull,x,y,34,6);R(hull,x+3,y+6,28,2);R("#4a4f6b",x+16,y-44,2,44);R(sail,x+18,y-42,14,38);R(sail,x+4,y-34,11,30);if(flag){R("#13743f",x+18,y-52,10,7);R("#ffcc33",x+21,y-50,4,3);}};
+  const ax=40+t*60,ux=70+t*48;yacht(ux,98,"#ffffff","#f3f6ff",false);yacht(ax,120,"#ffcc33","#f3f6ff",true);
+  R("#ff7a00",290,104,3,8);
+  if(stage>=2)board([["RACE 7  NEWPORT","#fff7ea"],[t>2.4?"AUS II LEADS":"LIBERTY LEADS","#ff3b2f"]]);},
+ // Boxing: the Rumble in the Jungle, 1974
+ rumble(g,t,stage){const {R,crowd,board}=rpCtx(g);R("#1b120b",0,22,RP.W,RP.H-22);crowd(t,t>2.8);R("#d9dde8",40,80,240,70);
+  for(let i=0;i<3;i++)R(["#c8102e","#ffffff","#1d5fa8"][i],40,70+i*5,240,2);R("#5a3214",36,64,6,90);R("#5a3214",278,64,6,90);
+  const boxer=(x,y,trunks,f,down)=>{if(down){R("#6b3f22",x-6,y+20,18,5);R(trunks,x,y+20,6,5);return;}R("#6b3f22",x+2,y,6,6);R("#6b3f22",x+1,y+6,8,10);R(trunks,x+1,y+16,8,6);R("#6b3f22",x+2,y+22,2,8);R("#6b3f22",x+6,y+22,2,8);R("#c8102e",x+(f?10:8),y+7,4,4);R("#c8102e",x-3,y+8,4,4);};
+  const p=Math.floor(t*6)%2,down=t>2.6;
+  const ax=down?150:130+(t<1.6?-20+t*6:0);boxer(ax,96,"#ffffff",t>2.1&&t<2.6?1:p,false);
+  boxer(down?176:170-(t<1.6?Math.sin(t*6)*6:0),96,"#c8102e",p,down);
+  if(stage>=2)board([["KINSHASA","#fff7ea"],["ROUND 8","#ff3b2f"]]);},
+ // Motorsport: Peter Brock wins Bathurst by six laps, 1979
+ brock(g,t,stage){const {R,crowd,board}=rpCtx(g);R("#6aa84f",0,22,RP.W,RP.H-22);crowd(t,t>2.8);
+  R("#4a4f6b",0,100,RP.W,40);for(let x=0;x<RP.W;x+=20)R(x%40?"#c8102e":"#ffffff",x,98,20,2);for(let x=0;x<RP.W;x+=20)R(x%40?"#ffffff":"#c8102e",x,140,20,2);
+  R("#ffffff",260,100,4,40);for(let y=100;y<140;y+=4)R("#111",260+(y%8?0:2),y,2,4);
+  const car=(x,y,body,stripe)=>{R(body,x,y,26,9);R("#1b120b",x+4,y+9,5,3);R("#1b120b",x+17,y+9,5,3);R("#8fcbfc",x+12,y+1,7,3);R(stripe,x,y+5,26,1);};
+  const hx=Math.min(-30+t*110,300);car(hx,112,"#ffffff","#c8102e");
+  if(t>2.8){const k=Math.floor(t*6)%2;R(k?"#111":"#ffffff",262,40,12,8);R(k?"#ffffff":"#111",262,48,12,8);R("#4a4f6b",262,40,1,58);}
+  if(stage>=2)board([["MOUNT PANORAMA","#fff7ea"],["WON BY 6 LAPS","#ff3b2f"]]);}
+});
+REPLAYS.push(
+ {s:"G",d:"m",sport:"Ice hockey",scene:"orr",len:3.2,hint:"Overtime in the 1970 Final. Watch the Boston defenceman flying through the air.",answer:"Bobby Orr's flying goal, 1970 Stanley Cup Final",
+  opts:["Bobby Orr's flying goal, 1970 Stanley Cup Final","Sidney Crosby's golden goal, Vancouver 2010","Wayne Gretzky's 802nd goal, 1994","Mario Lemieux's dazzling goal, 1991 Stanley Cup Final"]},
+ {s:"G",d:"m",sport:"Basketball",scene:"jordan",len:3.2,hint:"Utah, Game 6 of the Finals. One last shot from the Bulls' number 23.",answer:"Michael Jordan's last shot, 1998 NBA Finals",
+  opts:["Ray Allen's corner three, 2013 NBA Finals","Michael Jordan's last shot, 1998 NBA Finals","Kyrie Irving's three over Curry, 2016 NBA Finals","Kawhi Leonard's four-bounce buzzer beater, 2019 playoffs"]},
+ {s:"G",d:"m",sport:"NFL",scene:"helmet",len:3.4,hint:"The undefeated Patriots are nearly done. Eli Manning escapes and throws deep.",answer:"David Tyree's Helmet Catch, Super Bowl XLII",
+  opts:["Santonio Holmes' toe-tap catch, Super Bowl XLIII","Malcolm Butler's goal-line interception, Super Bowl XLIX","David Tyree's Helmet Catch, Super Bowl XLII","Julian Edelman's diving catch, Super Bowl LI"]},
+ {s:"G",d:"m",sport:"Football",scene:"cahill",len:3.0,hint:"A World Cup in Brazil. A long ball meets a first-time left-foot volley for Australia.",answer:"Tim Cahill's volley against the Netherlands, 2014 World Cup",
+  opts:["Tim Cahill's volley against the Netherlands, 2014 World Cup","John Aloisi's penalty against Uruguay, 2005","Harry Kewell's equaliser against Croatia, 2006 World Cup","Mile Jedinak's penalty against Denmark, 2018 World Cup"]},
+ {s:"G",d:"m",sport:"Cricket",scene:"warne",len:3.2,hint:"Old Trafford, 1993. A young leg-spinner's first ball in an Ashes Test.",answer:"Shane Warne's Ball of the Century to Mike Gatting, 1993",
+  opts:["Glenn McGrath's 500th Test wicket, Lord's 2005","Shane Warne's Ball of the Century to Mike Gatting, 1993","Mitchell Johnson's 7 for 40, Adelaide 2013","Shane Warne's 700th Test wicket, MCG 2006"]},
+ {s:"G",d:"m",sport:"Tennis",scene:"barty",len:3.4,hint:"Centre Court, 2021. An Australian wins 50 years after her hero's first title there.",answer:"Ash Barty wins Wimbledon, 2021",
+  opts:["Evonne Goolagong Cawley wins Wimbledon, 1980","Sam Stosur wins the US Open, 2011","Ash Barty wins Wimbledon, 2021","Ash Barty wins the Australian Open, 2022"]},
+ {s:"G",d:"m",sport:"Golf",scene:"smith",len:3.4,hint:"St Andrews, the 150th Open. An Australian with a mullet signs for a final-round 64.",answer:"Cameron Smith wins the 150th Open, St Andrews 2022",
+  opts:["Greg Norman wins The Open, Royal St George's 1993","Cameron Smith wins the 150th Open, St Andrews 2022","Ian Baker-Finch wins The Open, Royal Birkdale 1991","Adam Scott's runner-up finish, Royal Lytham 2012"]},
+ {s:"G",d:"m",sport:"Golf",scene:"scott",len:3.4,hint:"Augusta in the rain, 2013. The first Australian to win the Masters.",answer:"Adam Scott wins the Masters in a playoff, 2013",
+  opts:["Tiger Woods' chip-in on 16, Masters 2005","Jack Nicklaus wins at 46, Masters 1986","Adam Scott wins the Masters in a playoff, 2013","Bubba Watson's hooked wedge, Masters 2012"]},
+ {s:"AU",d:"m",sport:"Racing",scene:"diva",len:3.6,hint:"Flemington, 2005. The mare goes for three Melbourne Cups in a row.",answer:"Makybe Diva's third Melbourne Cup, 2005",
+  opts:["Phar Lap wins the Melbourne Cup, 1930","Makybe Diva's third Melbourne Cup, 2005","Prince of Penzance and Michelle Payne, 2015","Vintage Crop wins for Ireland, 1993"]},
+ {s:"AU",d:"m",sport:"Sailing",scene:"aus2",len:3.4,hint:"Newport, 1983. A winged keel and a boxing kangaroo flag end a 132-year streak.",answer:"Australia II wins the America's Cup, 1983",
+  opts:["Black Magic wins for New Zealand, 1995","Oracle's comeback from 8-1 down, 2013","Australia II wins the America's Cup, 1983","Alinghi wins for Switzerland, 2003"]},
+ {s:"G",d:"m",sport:"Boxing",scene:"rumble",len:3.4,hint:"Zaire, 1974. Rope-a-dope, then a knockout in the eighth round.",answer:"Muhammad Ali beats George Foreman, the Rumble in the Jungle 1974",
+  opts:["The Thrilla in Manila, 1975","Muhammad Ali beats George Foreman, the Rumble in the Jungle 1974","Jeff Horn beats Manny Pacquiao, Brisbane 2017","Mike Tyson beats Michael Spinks, 1988"]},
+ {s:"AU",d:"m",sport:"Motorsport",scene:"brock",len:3.4,hint:"Bathurst, 1979. Peter Brock and Jim Richards win by a record margin.",answer:"Peter Brock wins Bathurst by six laps, 1979",
+  opts:["Peter Brock wins Bathurst by six laps, 1979","Allan Moffat's one-two formation finish, 1977","Shane van Gisbergen's first Bathurst win, 2022","Craig Lowndes' first Bathurst win, 1996"]}
+);
+Object.assign(REPLAY_TROPHY,{orr:"stanley",jordan:"obrien",helmet:"lombardi",cahill:"boot",warne:"ashes",barty:"rosewater",smith:"claret",scott:"jacket",diva:"melbcup",aus2:"americas",rumble:"belt",brock:"chequer"});
+
 function sprMono(name,size,col){const s=SPRITES[name]||SPRITES.trophy;return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${s.map(([,d])=>`<path fill="${col}" d="${d}"/>`).join("")}</svg>`;}
 function bonusInfo(){if(!daily||daily.trial||daily.archive)return null;const dn=Math.max(0,dayNum(daily.key)-1);
   if(!daily.bonus)daily.bonus={slot:hash("bonus:"+daily.key)%daily.items.length,i:dn%REPLAYS.length,st:fresh(),earned:false,done:false,won:false};
@@ -1712,7 +1885,7 @@ function cabinetPage(){const c=cabinet(),won=TROPHIES.filter(t=>c[t.id]).length;
   return `<div class="cabpage"><div class="card"><div class="cabhead"><h2 class="cabtitle">Trophy cabinet</h2><span class="cabcount">${won} / ${TROPHIES.length}</span></div>
   <p class="hint">Score 100 on the day's &#9733; Bonus Shot to unlock a bonus replay. Name the moment to win a trophy from that sport.</p>
   <div class="shelf">${TROPHIES.map(t=>{const e=c[t.id];return e?`<div class="tro won" title="${esc(e.moment||"")}">${spr(t.sprite,56)}${e.count>1?`<i>&times;${e.count}</i>`:""}<b>${esc(t.name)}</b><small>${esc(t.sport)}</small></div>`:`<div class="tro locked">${sprMono(t.sprite,56,"#5b3a28")}<b>${esc(t.name)}</b><small>${esc(t.sport)}</small></div>`;}).join("")}</div>
-  <div class="row"><button class="btn" id="cabBack">Back to home</button></div></div></div>`;}
+  <div class="row"><button class="btn" id="cabBack">Back to home</button><button class="btn ghost" id="cabReplays">Watch all replays</button></div></div></div>`;}
 /* ============================ HOME PAGE ============================ */
 const WEEK_SHORT=["Sunday","Mixed","Tour","Mixed","Theme","Faces","Final"];
 const DOW_NAME=["SUN","MON","TUE","WED","THU","FRI","SAT"];
@@ -1723,7 +1896,7 @@ function homeHTML(){
   const status=ds.done?`Final score: ${ds.total} / 500`:ds.started?`In progress: ${QTR[Math.min(daily.cur,4)]}, ${ds.total} points so far`:"Not played yet";
   const cta=ds.done?"See today's results":ds.started?"Continue today":"Play today";
   const chips=daily.items.map((x,n)=>{const sp=x.kind==="mashup"?"Four athletes":x.kind==="photo"?"Venues":bank(x.kind)[x.i].sport;
-    const bsh=bonusInfo(),isB=bsh&&bsh.slot===n;return `<div class="qchip ${x.st.done?"done":""} ${x.home?"home":""} ${isB?"bonus":""}"><span>${isB?"&#9733; ":""}${QTR[n]}</span>${sportSprite(sp)}<b>${x.home?(x.home==="bonus"?"Bonus":"Home"):PIP[x.kind]}</b>${x.st.done?`<em>${x.st.pts}</em>`:""}</div>`;}).join("");
+    const bsh=bonusInfo(),isB=bsh&&bsh.slot===n;return `<div class="qchip ${x.st.done?"done":""} ${x.home?"home":""} ${isB?"bonus":""}"><span>${isB?"&#9733; ":""}${QTR[n]}</span>${sportSprite(sp)}<b>${x.home?(x.home==="bonus"?"Bonus":"Home"):x.topical?"This Week":PIP[x.kind]}</b>${x.st.done?`<em>${x.st.pts}</em>`:""}</div>`;}).join("");
   const week=Array.from({length:7},(_,k)=>{const d=dn+k,w=dow(d),D=DAYS[w];const nm=D.theme?"Theme":WEEK_SHORT[w];
     return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
   return `<div class="homegrid"><section class="hero">
@@ -1797,7 +1970,8 @@ function render(){
   $("#tabHome").classList.toggle("on",mode==="home");
   if(mode==="home"){app.innerHTML=homeHTML();bindHome();return;}
   if(mode==="archive"){app.innerHTML=archivePage();bindArchive();return;}
-  if(mode==="cabinet"){app.innerHTML=cabinetPage();$("#cabBack").onclick=()=>{mode="home";render();window.scrollTo(0,0);};return;}
+  if(mode==="replays"){app.innerHTML=replayGallery();runGallery();$("#galBack").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};return;}
+  if(mode==="cabinet"){app.innerHTML=cabinetPage();$("#cabBack").onclick=()=>{mode="home";render();window.scrollTo(0,0);};if($("#cabReplays"))$("#cabReplays").onclick=()=>{mode="replays";render();window.scrollTo(0,0);};return;}
   if(mode==="daily"){
     const total=daily.items.reduce((s,x)=>s+x.st.pts,0);
     let h='<div class="track">'+daily.items.map((x,n)=>{const c=x.st.done?(x.st.pts>0?"ok":"miss"):(n===daily.cur?"cur":"");const bs=bonusInfo(),isB=bs&&bs.slot===n;return `<div class="pip ${c} ${x.home?"homepip":""} ${isB?"bonuspip":""}" title="${KIND_LABEL[x.kind]}${x.home?" · "+esc(homeLabel(x)):""}${isB?" · Bonus Shot":""}">${isB?"&#9733; ":""}${QTR[n]}${x.st.done?"<b>"+x.st.pts+"</b>":(n===daily.cur?"<b>LIVE</b>":"<b>-</b>")}</div>`;}).join("")+'</div>';
@@ -1822,7 +1996,7 @@ function promptCard(item,isDaily){
   const st=item.st,k=item.kind;
   const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
   const bsi=mode==="daily"&&bonusInfo(),isGate=bsi&&daily.items[bsi.slot]===item;
-  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div><p class="rulebar">${KIND_RULE[k]}</p>`;
+  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""} ${item.topical?"topicalcard":""}">${item.topical?`<div class="topicband">${esc(item.topical)}</div>`:""}${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div><p class="rulebar">${KIND_RULE[k]}</p>`;
   const live=!st.done;
   if(k==="player"){const b=PLAYERS[item.i];
     h+=`<div class="q">Who am I?</div><ol class="clues">`;
@@ -2136,6 +2310,8 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
       toggle(){on=!on;try{localStorage.setItem("pg-sound",on?"on":"off");}catch(e){}init();if(master)master.gain.setTargetAtTime(on?0.9:0,now(),0.05);if(on){ctx.resume();startAmb();api.blip();}return on;},
       wake(){if(!on)return;if(!init())return;ctx.resume();startAmb();},
       blip(){if(!on||!ctx)return;tone(880,now(),0.05,"square",0.05);},
+      thud(){if(!on||!ctx)return;tone(160,now(),0.16,"sine",0.3,45);tone(90,now(),0.1,"square",0.04);},
+      clang(){if(!on||!ctx)return;const t=now();tone(1760,t,0.35,"triangle",0.07);tone(2350,t,0.25,"triangle",0.035);},
       kick(){if(!on||!ctx)return;whistle([0.6]);crowd("cheer");},
       score(pts){if(!on||!ctx)return;const t=now(),notes=pts>=100?[523,659,784,1047]:pts>=60?[523,659,784]:[523,659];
         notes.forEach((f,i)=>tone(f,t+i*0.07,0.16,"square",0.07));
@@ -2164,9 +2340,93 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   function groan(){if(reduceMotion)return;B.classList.add("pg-groan");clearTimeout(groanT);groanT=setTimeout(()=>B.classList.remove("pg-groan"),1200);}
   window.__pgCheer=cheer;
 
+  /* ---------- tiered goal celebrations on the big screen ---------- */
+  const GL_CSS=`
+  #fx .gl{position:absolute;left:50%;top:max(64px,16vh);width:min(88vw,360px);transform:translateX(-50%);animation:glIn .25s steps(3) both, glOut .3s steps(3) forwards var(--out)}
+  #fx .gl svg{display:block;width:100%;height:auto;shape-rendering:crispEdges;background:#05070f;box-shadow:0 0 0 3px #05070f,0 0 0 6px #2a3366,8px 10px 0 6px rgba(0,0,0,.45)}
+  #fx .gl .cap{margin:14px auto 0;width:max-content;max-width:100%;text-align:center;font:700 clamp(26px,8.5vw,40px)/1 "Pixelify Sans",sans-serif;color:#ffd23f;background:#05070f;padding:8px 14px 10px;box-shadow:0 0 0 3px #f3f6ff;opacity:0;animation:glCap .4s steps(4) forwards var(--hit)}
+  #fx .gl .cap b{display:block;margin-top:4px;font-size:.55em;color:#f3f6ff;letter-spacing:.04em}
+  #fx .gl.t1 .cap{font-size:clamp(22px,7vw,32px)}
+  #fx .gl .live{animation:glBlink .5s steps(1) infinite}
+  #fx .gl g{transform-box:fill-box;transform-origin:50% 50%}
+  #fx .gl .ball{transform-box:view-box;transform-origin:0 0}
+  #fx .gl .net{transform-origin:0 50%}
+  #fx .gl .cf{transform-box:view-box;transform-origin:0 0;opacity:0;animation:glConf 1.1s linear forwards var(--hit)}
+  @keyframes glIn{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+  @keyframes glOut{to{opacity:0;transform:translateX(-50%) scale(.9)}}
+  @keyframes glCap{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+  @keyframes glBlink{50%{opacity:0}}
+  @keyframes glConf{0%{opacity:1;transform:translate(var(--x),-4px)}100%{opacity:1;transform:translate(calc(var(--x) + var(--dx)),76px) rotate(300deg)}}
+  @keyframes glNet{0%,100%{transform:none}30%{transform:translateX(2px) scaleX(1.06)}60%{transform:translateX(-1px)}}
+
+  /* 100: bicycle kick */
+  #fx .t4 .pl{animation:gl4p 2.4s linear forwards}
+  #fx .t4 .ball{animation:gl4b 2.4s linear forwards}
+  #fx .t4 .gk{animation:gl4k 2.4s linear forwards}
+  #fx .t4 .net{animation:glNet .4s steps(4) 1.3s}
+  @keyframes gl4p{0%,24%{transform:none}32%{transform:translate(0,-12px) rotate(-90deg)}40%{transform:translate(1px,-16px) rotate(-190deg)}50%{transform:translate(2px,-7px) rotate(-320deg)}56%{transform:translate(3px,0) rotate(-360deg)}74%{transform:translate(28px,0) rotate(-360deg)}100%{transform:translate(31px,-2px) rotate(-360deg)}}
+  @keyframes gl4b{0%{transform:translate(6px,10px)}18%{transform:translate(24px,20px)}30%{transform:translate(38px,28px)}40%{transform:translate(45px,31px)}47%{transform:translate(78px,33px)}54%{transform:translate(118px,35px)}58%{transform:translate(123px,40px)}72%{transform:translate(120px,61px)}100%{transform:translate(119px,61px)}}
+  @keyframes gl4k{0%,44%{transform:none}52%{transform:translate(-5px,4px) rotate(-70deg)}62%,100%{transform:translate(-8px,9px) rotate(-90deg)}}
+
+  /* 60-99: curler into the top corner */
+  #fx .t3 .pl{animation:gl3p 2.1s linear forwards}
+  #fx .t3 .ball{animation:gl3b 2.1s linear forwards}
+  #fx .t3 .gk{animation:gl3k 2.1s linear forwards}
+  #fx .t3 .net{animation:glNet .4s steps(4) 1.15s}
+  @keyframes gl3p{0%{transform:none}26%{transform:translate(14px,0)}30%{transform:translate(16px,0) rotate(-12deg)}36%{transform:translate(16px,0)}62%{transform:translate(16px,0)}82%,100%{transform:translate(30px,-3px)}}
+  @keyframes gl3b{0%,29%{transform:translate(61px,62px)}36%{transform:translate(74px,50px)}42%{transform:translate(88px,40px)}48%{transform:translate(102px,35px)}54%{transform:translate(117px,35px)}58%{transform:translate(123px,40px)}74%,100%{transform:translate(121px,61px)}}
+  @keyframes gl3k{0%,44%{transform:none}54%{transform:translate(5px,-6px) rotate(55deg)}66%,100%{transform:translate(9px,6px) rotate(90deg)}}
+
+  /* 30-59: diving header */
+  #fx .t2 .pl{animation:gl2p 2.1s linear forwards}
+  #fx .t2 .ball{animation:gl2b 2.1s linear forwards}
+  #fx .t2 .gk{animation:gl2k 2.1s linear forwards}
+  #fx .t2 .net{animation:glNet .4s steps(4) 1.3s}
+  @keyframes gl2p{0%{transform:none}28%{transform:translate(14px,0)}38%{transform:translate(18px,-8px)}46%{transform:translate(20px,-6px)}54%{transform:translate(21px,0)}80%,100%{transform:translate(28px,-3px)}}
+  @keyframes gl2b{0%{transform:translate(4px,10px)}20%{transform:translate(30px,24px)}38%{transform:translate(61px,38px)}48%{transform:translate(80px,50px)}58%{transform:translate(97px,60px)}64%{transform:translate(103px,62px)}80%,100%{transform:translate(106px,62px)}}
+  @keyframes gl2k{0%,48%{transform:none}62%,100%{transform:translate(8px,7px) rotate(85deg)}}
+
+  /* under 30: scuffed in off the post */
+  #fx .t1 .pl{animation:gl1p 2.3s linear forwards}
+  #fx .t1 .ball{animation:gl1b 2.3s linear forwards}
+  #fx .t1 .gk{animation:gl1k 2.3s linear forwards}
+  @keyframes gl1p{0%{transform:none}18%{transform:translate(6px,0)}22%{transform:translate(7px,0) rotate(-10deg)}28%,62%{transform:translate(7px,0)}70%{transform:translate(7px,-3px)}76%{transform:translate(7px,0)}84%{transform:translate(7px,-3px)}92%,100%{transform:translate(7px,0)}}
+  @keyframes gl1b{0%,21%{transform:translate(54px,62px)}38%{transform:translate(95px,47px)}46%{transform:translate(89px,54px)}54%{transform:translate(91px,62px)}68%{transform:translate(96px,62px)}82%{transform:translate(100px,62px)}100%{transform:translate(102px,62px)}}
+  @keyframes gl1k{0%,26%{transform:none}38%,100%{transform:translate(8px,6px) rotate(88deg)}}
+  `;
+  const glst=document.createElement("style");glst.textContent=GL_CSS;document.head.appendChild(glst);
+
+  const R_=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  function man(shirt,shorts,skin,hair){ // 8x16 pixel footballer, top-left at 0,0
+    return R_(2,0,4,4,skin)+R_(2,0,4,1,hair)+R_(1,4,6,5,shirt)+R_(0,4,1,4,shirt)+R_(7,4,1,4,shirt)+R_(0,8,1,1,skin)+R_(7,8,1,1,skin)
+      +R_(1,9,6,2,shorts)+R_(1,11,2,4,"#f3f6ff")+R_(5,11,2,4,"#f3f6ff")+R_(1,15,2,1,"#05070f")+R_(5,15,2,1,"#05070f");}
+  function goalScene(t){
+    let s=`<svg viewBox="0 10 128 62" xmlns="http://www.w3.org/2000/svg">`;
+    s+=R_(0,0,128,24,"#2f6fe0")+R_(0,24,128,20,"#141b3d");
+    const fans=["#e23b3b","#ffd23f","#f3f6ff","#2fbf71","#e23b3b","#aab2d8"];
+    for(let y=27;y<43;y+=4)for(let x=(y%8?1:3);x<128;x+=4)s+=R_(x,y,2,2,fans[(x*7+y*3)%fans.length]);
+    s+=R_(0,44,128,28,"#3fa34d");for(let x=0;x<128;x+=16)s+=R_(x,44,8,28,"#369043");
+    s+=R_(0,63,128,1,"#cfe8c9");
+    // goal + net
+    s+=`<g class="net">`;for(let x=99;x<126;x+=3)s+=R_(x,32,1,32,"rgba(243,246,255,.35)");for(let y=34;y<64;y+=3)s+=R_(98,y,28,1,"rgba(243,246,255,.35)");s+=`</g>`;
+    s+=`<g transform="translate(106 48)"><g class="gk">${man("#2fbf71","#05070f","#e0a878","#3a2414")}</g></g>`;
+    s+=`<g transform="translate(40 48)"><g class="pl">${man("#e23b3b","#f3f6ff","#c98b5e","#1a1008")}</g></g>`;
+    s+=R_(96,30,2,34,"#f3f6ff")+R_(96,30,32,2,"#f3f6ff");
+    s+=`<g class="ball">${R_(-1,-2,3,1,"#f3f6ff")+R_(-2,-1,5,3,"#f3f6ff")+R_(-1,2,3,1,"#f3f6ff")+R_(0,0,1,1,"#05070f")}</g>`;
+    if(t>=3){const cc=["#ffd23f","#e23b3b","#f3f6ff","#2f6fe0"];for(let i=0;i<22;i++)s+=`<rect class="cf" x="0" y="0" width="2" height="2" fill="${cc[i%4]}" style="--x:${(i*37)%124+2}px;--dx:${(i%5-2)*5}px;animation-delay:calc(var(--hit) + ${(i%6)*70}ms)"/>`;}
+    s+=R_(3,13,18,7,"#05070f")+`<g class="live">${R_(5,15,3,3,"#e23b3b")}</g>`+`<text x="10" y="19" font-size="5" font-family="Pixelify Sans,monospace" fill="#f3f6ff">LIVE</text>`;
+    return s+`</svg>`;}
+  const GL={4:{dur:2400,hit:.54,kick:.40,word:"BICYCLE KICK!"},3:{dur:2100,hit:.54,kick:.30,word:"TOP BINS!"},
+            2:{dur:2100,hit:.62,kick:.38,word:"HEADER!"},1:{dur:2300,hit:.9,kick:.21,word:"IN OFF THE POST!",post:.38}};
   celebrate=function(pts){
-    const word=pts>=100?"GOAL!":pts>=60?"ON TARGET":pts>=30?"GOOD":"ON THE BOARD";
-    fxAdd(`<div class="pop">${word} +${pts}</div>`,1500);cheer(pts>=100?2600:1500);SND.score(pts);};
+    const t=pts>=100?4:pts>=60?3:pts>=30?2:1,g=GL[t];
+    if(reduceMotion){fxAdd(`<div class="pop">${g.word} +${pts}</div>`,1500);SND.score(pts);return;}
+    const hit=Math.round(g.dur*g.hit),hold=hit+1300;
+    fxAdd(`<div class="gl t${t}" style="--hit:${hit}ms;--out:${hold}ms">${goalScene(t)}<div class="cap">${g.word}<b>+${pts}</b></div></div>`,hold+400);
+    setTimeout(()=>SND.thud(),Math.round(g.dur*g.kick));
+    if(g.post)setTimeout(()=>SND.clang(),Math.round(g.dur*g.post));
+    setTimeout(()=>{cheer(t===4?2600:1500);SND.score(pts);},hit);};
+  window.__pgGoal=p=>celebrate(p);
   brick=function(){fxAdd(`<div class="pop" style="color:#ff8a7a;font-size:clamp(22px,7vw,32px)">WIDE!</div>`,1500);groan();SND.miss();};
 
 
