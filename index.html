@@ -2503,6 +2503,11 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   /* ---------- OPENING: lights snap on, the crowd card-stunts the title in a wave, camera sweeps into the stadium ---------- */
   (function intro(){
     if(reduceMotion||mode!=="home"||location.hash)return;
+    // first visit: wait until the player has picked where they're from, so the opening isn't hidden behind that box
+    const hm=document.getElementById("modal");
+    if(hm&&!hm.hidden){new MutationObserver((_,o)=>{if(hm.hidden){o.disconnect();if(mode==="home")setTimeout(play,150);}}).observe(hm,{attributes:true,attributeFilter:["hidden"]});return;}
+    play();
+    function play(){
     const ist=document.createElement("style");ist.textContent=`
     body.pg-intro #arena .cam{transform:translateY(30vh) scale(1.55);transition:none}
     body.pg-pull #arena .cam{transition:transform .9s cubic-bezier(.45,0,.15,1)}
@@ -2511,6 +2516,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
     body.pg-intro #arena .lamp{animation:pgLampOn .5s steps(1,end) both}
     @keyframes pgLampOn{0%,20%{opacity:0}25%{opacity:.95}35%{opacity:.15}50%{opacity:1}100%{opacity:.6}}
     body.pg-intro .wrap,body.pg-pull .wrap,body.pg-intro #pgSnd,body.pg-pull #pgSnd{opacity:0;pointer-events:none}
+    body.pg-intro .wrap{transition:none}
     #pgIntro{position:fixed;inset:0;z-index:75;cursor:pointer;-webkit-tap-highlight-color:transparent}
     #pgIntro canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
     `;document.head.appendChild(ist);
@@ -2556,6 +2562,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
     timers.push(setTimeout(end,T_DOWN+250+950));
     addEventListener("resize",size);ov.addEventListener("click",end);
     window.__pgIntroAt=ms=>{t0=performance.now()-ms;cancelAnimationFrame(raf);timers.forEach(clearTimeout);frame(performance.now());};
+    }
   })();
 })();
 
