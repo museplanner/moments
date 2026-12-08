@@ -312,6 +312,25 @@ form{margin-top:12px}
  .homegrid .tag{margin:0 auto;max-width:34ch}
  .homegrid .weekhead{margin:0 0 10px}
 }
+
+/* ---- replay round + trial ---- */
+.tv{margin-top:12px;background:#1b120b;padding:8px;box-shadow:0 0 0 3px var(--ink)}
+.tv canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#2e7d32}
+.tvbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:10px/1 "Silkscreen",monospace;color:#c9b08f}
+.tvbar b{font-weight:400;color:var(--amber)}
+.stagepips{display:flex;gap:6px}.stagepips i{display:block;width:10px;height:10px;background:#4a3524}.stagepips i.on{background:var(--led)}
+.rpopts .btn{text-align:left;line-height:1.3;padding:10px 12px;min-height:56px;background:#fff;color:var(--ink);font:15px/1.3 "Pixelify Sans",sans-serif;box-shadow:0 0 0 3px var(--ink)}
+.rpopts .btn.right{box-shadow:0 0 0 3px var(--good);background:#e4f3e6;opacity:1}
+.rpopts .btn.wrong{box-shadow:0 0 0 3px var(--bad);background:#fbe1dc;opacity:1}
+.rpopts .btn:disabled{opacity:.6}
+.trialcard{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;border:0;cursor:pointer;background:var(--ink);color:var(--cream);padding:16px;box-shadow:0 0 0 3px var(--ink),inset 0 -5px 0 #6b3fa0,6px 8px 0 rgba(43,26,14,.3);font:inherit}
+.trialcard:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.trialtag{align-self:flex-start;font:10px/1 "Silkscreen",monospace;background:#6b3fa0;color:#fff;padding:5px 7px}
+.trialtitle{font:400 26px/1.05 "Anton",Impact,sans-serif;letter-spacing:.02em;color:var(--amber)}
+.trialsub{font-size:14px;line-height:1.4;color:#e6d3b6}
+.homegrid>.trialcard{grid-area:trial}
+.homegrid{grid-template-areas:"hero" "today" "trial" "stats" "btns" "week"}
+@media (min-width:900px){.homegrid{grid-template-areas:"hero" "today" "trial" "stats" "btns" "week"}.tv{padding:10px}}
 </style>
 </head>
 <body>
@@ -915,8 +934,8 @@ const scopes=x=>Array.isArray(x.s)?x.s:[x.s];
 const TIER_PTS={1:40,2:70,3:100}, TIER_NAME={1:"Common",2:"Deeper",3:"Rare"};
 const PLAYER_PTS=[100,70,40], FACT_PTS=[100,60,30], PHOTO_PTS=[100,70,40], MASH_PTS=[25,18,10], TL_PTS=[100,60,30], MC_PTS=20, CHANCES=3;
 const PHOTO_ZOOM=[3.2,1.8,1], MASH_ZOOM=[3,1.9,1], BLITZ_SECS=60;
-const KIND_LABEL={blitz:"Blitz",open:"Open call",player:"Who am I",fact:"Exact fact",photo:"Where is this",mashup:"Mashup",timeline:"Timeline"};
-const PIP={blitz:"Blitz",open:"Open",player:"Who",fact:"Fact",photo:"Where",mashup:"Mashup",timeline:"Order"};
+const KIND_LABEL={replay:"Replay",blitz:"Blitz",open:"Open call",player:"Who am I",fact:"Exact fact",photo:"Where is this",mashup:"Mashup",timeline:"Timeline"};
+const PIP={replay:"Replay",blitz:"Blitz",open:"Open",player:"Who",fact:"Fact",photo:"Where",mashup:"Mashup",timeline:"Order"};
 const SLOT_D=["e","m","m","h"];
 const DAYS=[
  {name:"Sunday Session",p:["blitz","player","photo","timeline"]},
@@ -960,7 +979,7 @@ function suggest(v){const q=norm(v);if(q.length<2)return[];const out=[];
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function perm(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function hash(s){let h=7;for(const c of s)h=Math.imul(h,31)+c.charCodeAt(0)|0;return h>>>0;}
-function bank(k){return {blitz:BLITZ,open:OPEN,player:PLAYERS,fact:FACTS,timeline:TIMELINES,photo:MEDIA.venues,athlete:MEDIA.athletes}[k];}
+function bank(k){return {replay:REPLAYS,blitz:BLITZ,open:OPEN,player:PLAYERS,fact:FACTS,timeline:TIMELINES,photo:MEDIA.venues,athlete:MEDIA.athletes}[k];}
 function pool(kind,scope,diff){const b=bank(kind);let p=b.map((x,i)=>scopes(x).includes(scope)&&(diff==="any"||(x.d||"m")===diff)?i:-1).filter(i=>i>=0);
   if(p.length<5&&diff!=="any")p=pool(kind,scope,"any");return p;}
 function pickFrom(p,key,pos){const n=p.length,cyc=Math.floor(pos/n);return p[perm(n,hash(key)+cyc*7919)[pos%n]];}
@@ -1020,26 +1039,104 @@ let liveQ=Promise.resolve();
 function liveRecord(o,name){if(!LIVE.on)return;const k=okey(o);if(LIVE.mine[k])return;LIVE.mine[k]=name;(LIVE.counts[k]=LIVE.counts[k]||{})[name]=(LIVE.counts[k][name]||0)+1;
   const body={p:{...LIVE.mine}};liveQ=liveQ.then(()=>LIVE.db.doc("picks/"+LIVE.uid).set(body)).catch(()=>{LIVE.on=false;});}
 
+/* ============================ REPLAY ROUND: pixel recreations of famous moments ============================ */
+const RP={W:320,H:180};
+function rpCtx(g){
+  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  const txt=(s,x,y,c,sz)=>{g.fillStyle=c;g.font=(sz||8)+"px Silkscreen, monospace";g.textAlign="left";g.textBaseline="top";g.fillText(s,Math.round(x),Math.round(y));};
+  const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+  const runner=(x,y,shirt,f,opt)=>{opt=opt||{};const skin=opt.hood?shirt:(opt.skin||"#7a4a2c"),legs=opt.legs||shirt;
+    R(skin,x+1,y,3,3);R(shirt,x,y+3,5,4);
+    if(opt.arms){R(shirt,x-3,y+3,3,1);R(shirt,x+5,y+3,3,1);}else{const a=f%2?1:-1;R(skin,x+2+a*2,y+4,1,2);}
+    const s=f%4;if(s===0||s===2){R(legs,x+1,y+7,1,3);R(legs,x+3,y+7,1,3);}else if(s===1){R(legs,x,y+7,1,3);R(legs,x+4,y+7,1,2);}else{R(legs,x+4,y+7,1,3);R(legs,x,y+7,1,2);}};
+  const crowd=(t,flash)=>{for(let x=0;x<RP.W;x+=4)for(let y=0;y<22;y+=4)R(["#5b3a28","#7a4a2c","#3a2a1c","#9a6a4a","#2b1a0e"][(x*7+y*13)%5],x,y,4,4);
+    if(flash)for(let i=0;i<14;i++){const k=Math.floor(t*12)+i*37;if(k%3===0)R("#ffffff",(k*53)%RP.W,(k*29)%20,2,2);}};
+  const board=lines=>{R("#000",RP.W-118,26,112,10+lines.length*10);R("#3a2a1c",RP.W-118,26,112,2);lines.forEach((l,i)=>txt(l[0],RP.W-112,31+i*10,l[1]||"#ffcc33",8));};
+  return {R,txt,ease,runner,crowd,board};
+}
+const REPLAY_SCENES={
+ bolt(g,t,stage){const {R,ease,runner,crowd,board}=rpCtx(g);R("#b5523a",0,22,RP.W,RP.H-22);crowd(t,true);
+  for(let i=0;i<=8;i++)R("#f4e6cf",0,30+i*17,RP.W,1);R("#ffffff",292,30,2,137);
+  const lanes=[["#d62828"],["#1d5fa8"],["#ffffff"],["#ffcc33","#13743f"],["#1d5fa8"],["#d62828"],["#ffffff"],["#13743f"]];const T=3.4;let done=false;
+  lanes.forEach((c,i)=>{const hero=i===3,sp=hero?1:0.9-((i*7)%5)*0.012;let x=12+ease(Math.min(t/T,1))*sp*300;if(hero&&x>272)x=272+(x-272)*0.55;x=Math.min(x,hero?306:300);
+    if(hero&&t/T>0.92)done=true;runner(x,32+i*17,c[0],Math.floor(t*10)+i,{legs:c[1]||"#1b120b",arms:hero&&x>262});});
+  if(stage>=2)board([["MEN'S 100M FINAL","#fff7ea"],[done?"9.69  WR":(Math.min(t,3.4)*2.85).toFixed(2),"#ff3b2f"]]);},
+ wilko(g,t,stage){const {R,runner,crowd,board}=rpCtx(g);R("#2a742e",0,22,RP.W,RP.H-22);for(let x=0;x<RP.W;x+=40)R("#2e7d32",x,22,20,RP.H-22);crowd(t,t>3.2);
+  R("#ffffff",0,150,RP.W,1);R("#ffffff",286,60,2,90);R("#ffffff",300,60,2,90);R("#ffffff",286,112,16,2);
+  const f=Math.floor(t*8);
+  for(let i=0;i<5;i++)runner(118+(i%3)*7+(f%2),136-(i>2?3:0),i%2?"#ffffff":"#e3b23c",f+i,{legs:"#1b120b",skin:"#c98a5a"});
+  runner(108,136,"#ffffff",0,{legs:"#1b120b",skin:"#c98a5a"});
+  for(let i=0;i<3;i++)runner(150+i*12-Math.max(0,t-1.4)*24,136,"#e3b23c",f+i,{legs:"#1b5a2a",skin:"#c98a5a"});
+  const kx=70;runner(kx,136,"#ffffff",t>1.9&&t<2.3?1:0,{legs:"#1b120b",skin:"#e0b48a"});
+  let bx,by;if(t<1){bx=112;by=146;}else if(t<1.6){const p=(t-1)/.6;bx=112-(112-kx-6)*p;by=146-Math.sin(p*Math.PI)*10;}
+  else if(t<2.0){const p=(t-1.6)/.4;bx=kx+6;by=140+p*8;}else if(t<3.4){const p=(t-2)/1.4;bx=kx+6+(300-kx)*p;by=146-Math.sin(p*Math.PI*0.62)*118;}else{bx=-20;by=0;}
+  if(bx>0){R("#7a3e1d",bx,by,4,3);R("#ffffff",bx+1,by+1,2,1);}
+  if(stage>=2){const s=t>3.3?"20":"17";board([["ENG "+s+"  AUS 17","#fff7ea"],["EXTRA TIME 99:"+String(Math.min(59,Math.floor(t*12+20))).padStart(2,"0"),"#ffcc33"]]);}},
+ freeman(g,t,stage){const {R,ease,runner,crowd,board}=rpCtx(g);R("#b5523a",0,22,RP.W,RP.H-22);crowd(t,true);
+  for(let i=0;i<=8;i++)R("#f4e6cf",0,30+i*17,RP.W,1);R("#ffffff",292,30,2,137);
+  const lanes=["#d62828","#ffffff","#1d5fa8","#13743f","#d62828","#e8efe6","#ffcc33","#1d5fa8"];const T=3.6;
+  lanes.forEach((c,i)=>{const hero=i===5,start=hero?40:60+((i*11)%4)*8,sp=hero?1.02:0.78-((i*5)%4)*0.02;let x=Math.min(start+ease(Math.min(t/T,1))*250*sp,hero?300:296);
+    runner(x,32+i*17,c,Math.floor(t*10)+i,{hood:hero,legs:hero?"#e8efe6":"#1b120b"});if(hero)R("#13743f",x,32+i*17+4,5,1);});
+  if(stage>=2)board([["WOMEN'S 400M FINAL","#fff7ea"],[t>3.4?"49.11  GOLD":(Math.min(t,3.6)*13.6).toFixed(2),"#ff3b2f"]]);}
+};
+const REPLAYS=[
+ {s:"G",d:"m",sport:"Athletics",scene:"bolt",len:4.6,hint:"An Olympic final in Beijing. Watch the runner in yellow and green.",answer:"Usain Bolt's 9.69 in the 100m, Beijing 2008",
+  opts:["Usain Bolt's 9.69 in the 100m, Beijing 2008","Carl Lewis wins the 100m, Seoul 1988","Usain Bolt's 9.58 world record, Berlin 2009","Linford Christie wins the 100m, Barcelona 1992"]},
+ {s:"G",d:"m",sport:"Rugby",scene:"wilko",len:4.6,hint:"A World Cup final in Sydney, deep into extra time.",answer:"Jonny Wilkinson's drop goal, 2003 World Cup final",
+  opts:["Stephen Larkham's drop goal, 1999 semi-final","Jonny Wilkinson's drop goal, 2003 World Cup final","Joel Stransky's drop goal, 1995 World Cup final","Dan Carter's drop goal, 2015 World Cup final"]},
+ {s:"AU",d:"m",sport:"Athletics",scene:"freeman",len:4.6,hint:"A home Olympics. Look for the runner in the full hooded suit.",answer:"Cathy Freeman wins the 400m, Sydney 2000",
+  opts:["Sally Pearson wins the hurdles, London 2012","Cathy Freeman wins the 400m, Sydney 2000","Betty Cuthbert wins the 400m, Tokyo 1964","Cathy Freeman wins world gold, Athens 1997"]}
+];
+const REPLAY_PTS=[100,70,40];
+let replayRaf=0;
+function playReplay(item){cancelAnimationFrame(replayRaf);const cv=document.getElementById("rpcv");if(!cv)return;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+  const r=REPLAYS[item.i],stage=item.st.done?3:item.st.clues,start=performance.now(),draw=REPLAY_SCENES[r.scene];
+  const step=now=>{const t=reduceMotion?r.len:(now-start)/1000;g.clearRect(0,0,RP.W,RP.H);draw(g,Math.min(t,r.len),stage);if(t<r.len)replayRaf=requestAnimationFrame(step);};
+  replayRaf=requestAnimationFrame(step);}
+function replayCard(item){const r=REPLAYS[item.i],st=item.st,stage=st.done?3:st.clues;
+  let h=`<div class="q">Which moment is this?</div><p class="hint">Name it from the bare replay for 100, or replay with more clues.</p>
+  <div class="tv"><canvas id="rpcv" width="${RP.W}" height="${RP.H}" role="img" aria-label="Pixel replay of a famous sporting moment"></canvas>
+  <div class="tvbar"><span><b>&#9679; REPLAY</b> ${["NO CLUES","SCOREBOARD ON","SCOREBOARD + HINT"][stage-1]}</span><span class="stagepips" aria-hidden="true"><i class="on"></i><i class="${stage>=2?"on":""}"></i><i class="${stage>=3?"on":""}"></i></span></div></div>`;
+  if(stage>=3)h+=`<ol class="clues"><li><small>Hint</small>${esc(r.hint)}</li></ol>`;
+  h+=`<div class="mc rpopts">${r.opts.map((o,n)=>{const cls=st.done?(o===r.answer?"right":(st.pick===o?"wrong":"")):"";return `<button class="btn ghost ${cls}" data-rp="${n}" ${st.done?"disabled":""}>${esc(o)}</button>`;}).join("")}</div>`;
+  if(!st.done)h+=`<div class="row"><button class="btn ghost" id="rpAgain">Watch again</button>${stage<3?`<button class="btn ghost" id="more">${stage===1?"Add scoreboard (70)":"Add a hint (40)"}</button>`:""}</div>`;
+  return h;}
+function bindReplay(item){const st=item.st,r=REPLAYS[item.i];playReplay(item);
+  if(st.done){const n=$("#next");if(n)n.onclick=()=>{cancelAnimationFrame(replayRaf);if(mode==="daily")daily.cur++;else newUnl();save();render();window.scrollTo(0,0);};return;}
+  $("#rpAgain").onclick=()=>playReplay(item);
+  if($("#more"))$("#more").onclick=()=>{if(st.clues<3){st.clues++;save();render();}};
+  document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{const o=r.opts[+b.dataset.rp];st.pick=o;const ok=o===r.answer;if(!ok)brick();finish(item,ok,ok?REPLAY_PTS[st.clues-1]:0);});}
+
+/* ============================ TRIAL: Replay Day ============================ */
+let TRIAL=false,realDaily=null;
+function trialKey(){return "mw-trial-"+KEY;}
+function makeTrial(){const og=pool("open","G","e"),ph=MEDIA.venues.findIndex(v=>v.name==="Maracanã");
+  return {key:KEY,name:"Trial: Replay Day",home:HOME||null,cur:0,trial:true,items:[
+    {kind:"replay",i:0},{kind:"open",i:og[0]},{kind:"replay",i:1},{kind:"photo",i:ph>=0?ph:0},{kind:"replay",i:2,home:HOME==="AU"?"AU":"bonus"}].map(x=>({...x,st:fresh()}))};}
+function enterTrial(){if(!TRIAL){realDaily=daily;daily=store.get(trialKey(),null)||makeTrial();TRIAL=true;}mode="daily";render();window.scrollTo(0,0);}
+function leaveTrial(){if(TRIAL){daily=realDaily;TRIAL=false;}}
+function trialSummary(){const t=store.get(trialKey(),null);if(!t)return "Not played yet";const tot=t.items.reduce((a,x)=>a+x.st.pts,0);return t.items.every(x=>x.st.done)?`Played: ${tot} / 500`:`In progress: ${tot} points so far`;}
+
 /* ============================ STATE ============================ */
 let mode="home";
 const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
 function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
 const touched=st=>st.done||st.guesses.length||st.started||st.got.length||st.sel.length||st.mc||st.clues>1;
-if(location.hash==="#reset"){try{localStorage.removeItem("mw-day-"+KEY);}catch(e){}delete mem["mw-day-"+KEY];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+if(location.hash==="#reset"){try{localStorage.removeItem("mw-day-"+KEY);localStorage.removeItem("mw-trial-"+KEY);}catch(e){}delete mem["mw-trial-"+KEY];delete mem["mw-day-"+KEY];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
 window.addEventListener("hashchange",()=>{if(location.hash==="#reset")location.reload();});
 let daily=store.get("mw-day-"+KEY,null);
 if(!daily){const s=dailySet(KEY,HOME||null);daily={key:KEY,name:s.name,home:HOME||null,cur:0,items:s.items.map(x=>({...x,st:fresh()}))};}
 let unl=store.get("mw-unl",{total:0,played:0,cur:null});
-function save(){store.set("mw-day-"+KEY,daily);store.set("mw-unl",unl);}
+function save(){store.set(TRIAL?trialKey():"mw-day-"+KEY,daily);store.set("mw-unl",unl);}
 function setHome(h){HOME=h;store.set("mw-home",h);
   const last=daily.items[daily.items.length-1];
   if(!touched(last.st)&&daily.home!==h){const s=dailySet(KEY,h);daily.items[daily.items.length-1]={...s.items[s.items.length-1],st:fresh()};daily.home=h;}
   save();closeModal();render();}
-function newUnl(){const kinds=["open","player","fact","photo","mashup","timeline","blitz"],k=kinds[Math.floor(Math.random()*kinds.length)];
+function newUnl(){const kinds=["open","player","fact","photo","mashup","timeline","blitz","replay"],k=kinds[Math.floor(Math.random()*kinds.length)];
   const sc=Math.random()<.6||!HOME?"G":HOME;
   if(k==="mashup"){const p=pool("athlete",sc,"any"),ids=[];while(ids.length<4){const i=p[Math.floor(Math.random()*p.length)];if(!ids.includes(i))ids.push(i);}unl.cur={kind:k,ids,st:fresh(),home:sc==="G"?null:sc};return;}
-  const p=pool(k,sc,"any");let i;do{i=p[Math.floor(Math.random()*p.length)];}while(unl.cur&&unl.cur.kind===k&&unl.cur.i===i&&p.length>1);
+  let p=pool(k,sc,"any");if(!p.length)p=pool(k,"G","any");let i;do{i=p[Math.floor(Math.random()*p.length)];}while(unl.cur&&unl.cur.kind===k&&unl.cur.i===i&&p.length>1);
   unl.cur={kind:k,i,st:fresh(),home:sc==="G"?null:sc};}
 if(!unl.cur)newUnl();
 function curItem(){return mode==="daily"?daily.items[daily.cur]:unl.cur;}
@@ -1071,7 +1168,7 @@ function spr(name,size){const s=SPRITES[name]||SPRITES.trophy;return `<svg width
 function sportSprite(sport){return spr(SPORT_SPRITE[sport]||"trophy");}
 
 /* each day type paints the key its own colour */
-const SKINS=[["Mixed Bag","#c4441a"],["Where Is This?","#1d5fa8"],["Theme Day","#6b3fa0"],["Mashup Friday","#13743f"],["Grand Final Day","#b3261e"],["Sunday Session","#0f6f73"]];
+const SKINS=[["Trial","#6b3fa0"],["Mixed Bag","#c4441a"],["Where Is This?","#1d5fa8"],["Theme Day","#6b3fa0"],["Mashup Friday","#13743f"],["Grand Final Day","#b3261e"],["Sunday Session","#0f6f73"]];
 function applySkin(name){const s=SKINS.find(([n])=>String(name).startsWith(n));document.documentElement.style.setProperty("--paint",s?s[1]:"#c4441a");}
 
 const QTR=["Q1","Q2","Q3","Q4","OT"];
@@ -1155,6 +1252,7 @@ function homeHTML(){
     <p class="status">${esc(status)}</p>
     <button class="btn big" id="playBtn">${cta}</button>
   </div>
+  <button class="trialcard" id="trialBtn"><span class="trialtag">New · Trial</span><span class="trialtitle">Try the Replay round</span><span class="trialsub">Watch a pixel replay of a famous moment and name it. ${esc(trialSummary())}</span></button>
   <div class="stats homestats"><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.best||0}</b><span>Best</span></div><div><b>${s.played||0}</b><span>Played</span></div></div>
   <div class="homebtns">
     <button class="btn ghost" id="hUnl">Unlimited</button>
@@ -1165,6 +1263,7 @@ function homeHTML(){
   <div class="week">${week}</div></div></div>`;}
 function bindHome(){
   $("#playBtn").onclick=()=>{mode="daily";render();window.scrollTo(0,0);};
+  $("#trialBtn").onclick=enterTrial;
   $("#hUnl").onclick=()=>{mode="unl";render();window.scrollTo(0,0);};
   $("#hHome").onclick=openModal;
   $("#hHow").onclick=()=>{const d=document.querySelector(".how");d.open=true;d.scrollIntoView({behavior:reduceMotion?"auto":"smooth"});};}
@@ -1178,7 +1277,7 @@ let blitzTimer=null;
 function homeLabel(it){return it.home==="bonus"?"Bonus round":it.home?"Home Round · "+HOMES[it.home]:"";}
 
 function render(){
-  clearInterval(blitzTimer);
+  clearInterval(blitzTimer);cancelAnimationFrame(replayRaf);
   $("#dateline").textContent="Day "+DAY+(mode==="daily"?" · "+daily.name:mode==="unl"?" · Unlimited":"");
   $("#homeBtn").textContent=HOME?"Home: "+HOMES[HOME]:"Pick a home";
   $("#tabDaily").classList.toggle("on",mode==="daily");$("#tabUnl").classList.toggle("on",mode==="unl");
@@ -1233,6 +1332,7 @@ function promptCard(item,isDaily){
       h+=`<div class="tile ${g?"got":""}">${img(a,show?1:MASH_ZOOM[s-1])}<span class="n">${n+1}</span>${show?`<span class="tag">${esc(a.name)}${g?" +"+g.pts:""}</span>`:""}</div>`;});
     h+=`</div><div class="credit">Photos: ${item.ids.map(id=>{const a=MEDIA.athletes[id];return `${esc(a.by)} (${esc(a.lic)})`;}).join(", ")}, via Wikimedia Commons</div>`;
     if(live)h+=guessForm("Name any of them")+`<div class="row"><button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out</button><button class="btn ghost" id="pass">${st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`+fb(st);
+  }else if(k==="replay"){h+=replayCard(item);
   }else if(k==="timeline"){const t=TIMELINES[item.i],order=st.done?[0,1,2,3].sort((a,b)=>t.e[a][1]-t.e[b][1]):perm(4,500+item.i);
     h+=`<div class="q">Put these in order, earliest first.</div><p class="hint">Tap them in order. Tap again to undo.</p><ol class="tl">`;
     order.forEach(ei=>{const pos=st.sel.indexOf(ei),ev=t.e[ei];
@@ -1267,6 +1367,7 @@ function resultBox(item){
   }else if(k==="fact"){const b=FACTS[item.i];h+=`<h3>Answer: ${b.n}</h3>${b.info?`<p>${esc(b.info)}</p>`:""}`;
   }else if(k==="photo"){const v=MEDIA.venues[item.i];h+=`<h3>${esc(v.name)}</h3><p>${esc(v.city)} &middot; ${esc(v.sport)}</p>`;
   }else if(k==="mashup"){h+=`<h3>${st.got.length} of 4 named</h3>`;
+  }else if(k==="replay"){const r=REPLAYS[item.i];h+=`<h3>${esc(r.answer)}</h3><p>${st.ok?(st.clues===1?"Straight from the bare replay.":"Got it with clues."):"It's replaying with every clue."}</p>`;
   }else if(k==="timeline"){h+=`<h3>${st.ok?"Spot on":"No points this time"}</h3><p>The right order is shown above.</p>`;
   }else if(k==="blitz"){const b=BLITZ[item.i];h+=`<h3>${st.found.length} of ${b.a.length} named</h3><div class="ans">${b.a.map(x=>`<span class="${st.found.includes(x.name)?"you":"miss"}">${esc(x.name)}</span>`).join("")}</div>`;}
   return h+`</div>`;
@@ -1286,6 +1387,7 @@ function makeMC(item){const k=item.kind,r=rng(hash(k+(item.i||0)+":"+DAY)),pick=
 
 function bindPrompt(item){
   const st=item.st,k=item.kind;
+  if(k==="replay"){bindReplay(item);return;}
   if(st.done){$("#next").onclick=()=>{if(mode==="daily")daily.cur++;else newUnl();save();render();window.scrollTo(0,0);};return;}
   if(k==="blitz"){bindBlitz(item);return;}
   if(k==="timeline"){
@@ -1368,12 +1470,12 @@ window.imgFail=function(){const ph=$("#ph");if(!ph||ph.dataset.failed)return;ph.
     const repl={kind:"fact",i:p[Math.floor(rng(DAY*31+(mode==="daily"?daily.cur:Date.now()))()*p.length)],st:fresh(),home:it.home};
     if(mode==="daily")daily.items[daily.cur]=repl;else unl.cur=repl;save();render();};};
 
-function recordDay(){const s=store.get("mw-stats",{played:0,best:0,streak:0,last:null,hist:{}});if(s.hist[KEY]!=null)return;
+function recordDay(){if(TRIAL)return;const s=store.get("mw-stats",{played:0,best:0,streak:0,last:null,hist:{}});if(s.hist[KEY]!=null)return;
   const total=daily.items.reduce((a,x)=>a+x.st.pts,0);s.hist[KEY]=total;s.played++;s.best=Math.max(s.best,total);
   const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
   s.streak=(s.last===yk)?s.streak+1:1;s.last=KEY;store.set("mw-stats",s);}
 function verdict(t){if(t>=420)return"Hall of Fame stuff.";if(t>=320)return"Deep memory. Quiz captain.";if(t>=220)return"Solid day out.";if(t>=120)return"Got a few on the board.";return"Tough one. New set tomorrow.";}
-function label(x){if(x.kind==="blitz")return x.st.found.length+" of "+BLITZ[x.i].a.length;if(x.kind==="player")return PLAYERS[x.i].name;if(x.kind==="photo")return MEDIA.venues[x.i].name;if(x.kind==="mashup")return x.st.got.length+" of 4";if(x.kind==="timeline")return TIMELINES[x.i].sport;if(x.kind==="open")return x.st.match||OPEN[x.i].q;return FACTS[x.i].q;}
+function label(x){if(x.kind==="replay")return REPLAYS[x.i].answer;if(x.kind==="blitz")return x.st.found.length+" of "+BLITZ[x.i].a.length;if(x.kind==="player")return PLAYERS[x.i].name;if(x.kind==="photo")return MEDIA.venues[x.i].name;if(x.kind==="mashup")return x.st.got.length+" of 4";if(x.kind==="timeline")return TIMELINES[x.i].sport;if(x.kind==="open")return x.st.match||OPEN[x.i].q;return FACTS[x.i].q;}
 function tomorrowName(){const dn=Math.max(0,DAY-1)+1,D=DAYS[dow(dn)];return D.theme?"Theme Day: "+THEMES[Math.floor(dn/7)%THEMES.length].name:D.name;}
 function endCard(total){const s=store.get("mw-stats",{played:0,best:0,streak:0});
   let h=`<div class="card end"><span class="kind">Day ${DAY} &middot; ${esc(daily.name)}</span><div class="big">${total}<small> / 500</small></div><h2>${verdict(total)}</h2>`;
@@ -1394,9 +1496,9 @@ function closeModal(){$("#modal").hidden=true;}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>setHome(b.dataset.home==="none"?null:b.dataset.home));
 $("#homeBtn").onclick=openModal;
 $("#modalClose").onclick=()=>{if(HOME===undefined)setHome(null);else closeModal();};
-$("#tabDaily").onclick=()=>{mode="daily";render();};
-$("#tabHome").onclick=()=>{mode="home";render();window.scrollTo(0,0);};
-$("#tabUnl").onclick=()=>{mode="unl";render();};
+$("#tabDaily").onclick=()=>{leaveTrial();mode="daily";render();};
+$("#tabHome").onclick=()=>{leaveTrial();mode="home";render();window.scrollTo(0,0);};
+$("#tabUnl").onclick=()=>{leaveTrial();mode="unl";render();};
 render();
 if(HOME===undefined)openModal();
 window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,scopes,MEDIA,suggest,OPEN,PLAYERS,FACTS,TIMELINES,BLITZ,matchIn,fresh,render,makeMC,setMode:m=>{mode=m;},setUnl:c=>{unl.cur=c;}};
