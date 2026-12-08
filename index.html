@@ -727,7 +727,7 @@ a{color:var(--amber)}
       <li><b>Every day:</b> four moments shared worldwide, plus one Home Round from your home country. Around 500 points on offer.</li>
       <li><b>Dig Deep:</b> any right answer scores, but obvious ones score least. Common answers score 40, deeper ones 70, rare ones 100.</li>
       <li><b>Who Am I?:</b> the first clue is the hard one. 100 on clue 1, 70 on clue 2, 40 on clue 3.</li>
-      <li><b>Exact Number:</b> close counts. Exact scores 100, close scores 60, near scores 30. The card shows what counts as close and near. You get 3 guesses with higher/lower hints, and your best guess scores.</li><li><b>Difficulty:</b> every question is rated Rookie, Pro or World Class. Monday and Tuesday are Rookie days, Saturday is World Class.</li>
+      <li><b>Exact Number:</b> one guess, and close counts. Exact scores 100, close scores 60, near scores 30. The card shows what counts as close and near before you guess.</li><li><b>Difficulty:</b> every question is rated Rookie, Pro or World Class. Monday and Tuesday are Rookie days, Saturday is World Class.</li>
       <li><b>Where Is This?:</b> a venue photo that starts zoomed in. 100, then 70, then 40 with hints.</li>
       <li><b>Four Faces:</b> four zoomed-in athletes, 25 each (18, then 10 as it zooms out).</li>
       <li><b>In Order:</b> tap four moments into order. 100, 60 or 30.</li>
@@ -1336,7 +1336,7 @@ function itemLevel(item){const k=item.kind;if(k==="mashup"||k==="replay")return 
 const lvlTag=(l,day)=>l?`<span class="lvl lv-${l}">${LEVEL[l]}${day?" Day":""}</span>`:"";
 const PHOTO_ZOOM=[2.6,1.7,1], MASH_ZOOM=[2.8,1.8,1], BLITZ_SECS=60;
 const KIND_LABEL={replay:"Bonus Replay",blitz:"60-Second Blitz",open:"Dig Deep",player:"Who Am I?",fact:"Exact Number",photo:"Where Is This?",mashup:"Four Faces",timeline:"In Order"};
-const KIND_RULE={replay:"Watch the replay and name the moment.",blitz:"Name as many as you can before time runs out.",open:"Any right answer scores. The rarer your answer, the more points.",player:"Guess the athlete. The fewer clues you need, the more points.",fact:"Close counts. Exact scores 100, close scores 60, near scores 30. Your best of 3 guesses counts.",photo:"Name the venue. The less you zoom out, the more points.",mashup:"Name all four athletes. Guess before it zooms out for more points.",timeline:"Put the four moments in order."};
+const KIND_RULE={replay:"Watch the replay and name the moment.",blitz:"Name as many as you can before time runs out.",open:"Any right answer scores. The rarer your answer, the more points.",player:"Guess the athlete. The fewer clues you need, the more points.",fact:"Close counts. One guess only: exact scores 100, close scores 60, near scores 30.",photo:"Name the venue. The less you zoom out, the more points.",mashup:"Name all four athletes. Guess before it zooms out for more points.",timeline:"Put the four moments in order."};
 const PIP={replay:"Replay",blitz:"Blitz",open:"Dig Deep",player:"Who Am I",fact:"Number",photo:"Where",mashup:"Faces",timeline:"Order"};
 const SLOT_D=["e","m","m","h"];
 const DAY_TITLE={"Where Is This?":"Stadium Tour","Mashup Friday":"Face-Off Friday"};
@@ -2054,8 +2054,8 @@ function promptCard(item,isDaily){
     h+=`<div class="q">${esc(b.q)}</div>${LIVE.on?`<p class="hint">Rarity is based on what other players answer.</p>`:""}`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type an answer"))+controls(st)+fb(st);
   }else if(k==="fact"){const b=FACTS[item.i];
-    h+=`<div class="q">${esc(b.q)}</div>${ccRule(b)}<p class="hint">You get 3 guesses with higher or lower hints. Your best guess scores.</p>`;
-    if(live)h+=guessForm("Your answer",true)+controls(st,"",true)+fb(st);
+    h+=`<div class="q">${esc(b.q)}</div>${ccRule(b)}<p class="hint">You get one guess, so make it count. The closer you are, the more you score.</p>`;
+    if(live)h+=guessForm("Your one guess",true)+`<div class="row"><button class="btn ghost" id="pass">Pass</button><span class="chances">1 guess</span></div>`+fb(st);
   }else if(k==="photo"){const v=MEDIA.venues[item.i],s=st.done?3:st.clues;
     h+=`<div class="q">Where is this? Name the venue.</div><p class="hint">It starts zoomed in. Zooming out costs points.</p>`;
     h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}${credit(v)}</div>`;
@@ -2101,7 +2101,7 @@ function resultBox(item){
     h+=`<div class="legend"><span><em class="lg3"></em>Rare (100)</span><span><em></em>Common 40 / Deeper 70</span></div>`;
   }else if(k==="player"){const b=PLAYERS[item.i];h+=`<h3>${esc(b.name)}</h3>${st.viaMc?"":`<p>${st.ok?"Got it on clue "+st.clues+".":"Better luck next time."}</p>`}`;
   }else if(k==="fact"){const b=FACTS[item.i],c=ccBands(b);h+=`<h3>Answer: ${b.n}</h3>`;
-    if(st.bestGuess!=null)h+=`<p class="ccres">${st.pts===100?`Bullseye with ${esc(st.bestGuess)}.`:st.pts===60?`Your best guess, ${esc(st.bestGuess)}, was within ${esc(c.closeTxt)}: close, 60 points.`:st.pts===30?`Your best guess, ${esc(st.bestGuess)}, was within ${esc(c.nearTxt)}: near, 30 points.`:`No guess within ${esc(c.nearTxt)}.`}</p>`;
+    if(st.bestGuess!=null)h+=`<p class="ccres">${st.pts===100?`Bullseye with ${esc(st.bestGuess)}.`:st.pts===60?`Your guess, ${esc(st.bestGuess)}, was within ${esc(c.closeTxt)}: close, 60 points.`:st.pts===30?`Your guess, ${esc(st.bestGuess)}, was within ${esc(c.nearTxt)}: near, 30 points.`:`Your guess, ${esc(st.bestGuess)}, wasn't within ${esc(c.nearTxt)}.`}</p>`;
     h+=ccRule(b)+(b.info?`<p>${esc(b.info)}</p>`:"");
   }else if(k==="photo"){const v=MEDIA.venues[item.i];h+=`<h3>${esc(v.name)}</h3><p>${esc(v.city)} &middot; ${esc(v.sport)}</p>`;
   }else if(k==="mashup"){h+=`<h3>${st.got.length} of 4 named</h3>`;
@@ -2152,14 +2152,7 @@ function bindPrompt(item){
       else if(item.ids.some(id=>hit(MEDIA.athletes[id].al,n)))st.hint="Already got them.";
       else{miss(item,v,"None of these four.");if(!st.done&&st.clues<3)st.clues++;}}
     else{const num=parseFloat(v.replace(/[^0-9.\-]/g,""));if(isNaN(num)){$("#fb").textContent="Numbers only for this one.";$("#fb").className="fb bad";return;}
-      const b=FACTS[item.i],sc=ccScore(b,num),c=ccBands(b);st.guesses.push(v);
-      if(sc===100){st.bestGuess=v;finish(item,true,100);return;}
-      if(sc>(st.best||0)){st.best=sc;st.bestGuess=v;}
-      const dir=num<b.n?"Higher.":"Lower.";
-      st.hint=sc===60?`${dir} Close: within ${c.closeTxt}, so 60 is banked.`:sc===30?`${dir} Near: within ${c.nearTxt}, so 30 is banked.`:`${dir} Not within ${c.nearTxt} yet.`;
-      if((st.best||0)>sc)st.hint+=` Your best so far still gets ${st.best}.`;
-      st.hintGood=sc>0;if(sc===0)brick();
-      if(st.guesses.length>=CHANCES){finish(item,(st.best||0)>0,st.best||0);return;}}
+      const b=FACTS[item.i],sc=ccScore(b,num);st.guesses=[v];st.best=sc;st.bestGuess=v;if(!sc)brick();finish(item,sc>0,sc);return;}
     if(!st.done){save();render();setTimeout(()=>{const x=$("#g");x&&x.focus();},20);}};
   $("#f").onsubmit=e=>{e.preventDefault();submit(g.value);};
   if(k!=="fact")autocomplete(g,v=>submit(v));
