@@ -512,6 +512,10 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .homegrid .title{font-size:clamp(34px,15vw,72px)}
 @media (min-width:600px){.homegrid .title{font-size:clamp(72px,12vw,108px)}}
 @media (min-width:900px){.homegrid .title{font-size:clamp(96px,9vw,118px)}}
+.fmtrow{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.fmt{font:400 11px/1 Silkscreen,monospace;padding:8px 12px;background:transparent;color:var(--ink);border:2px solid var(--ink);cursor:pointer}
+.fmt.on{background:var(--ink);color:#fff7ea}
+.sharecard img{height:auto}
 </style>
 </head>
 <body>
@@ -1398,37 +1402,62 @@ function badgesOf(items,streak){
   if(cl.length&&cl.every(x=>x.st.ok&&x.st.clues===1&&!x.st.viaMc))out.push({name:"Sharpshooter",desc:"Every clue round on first look"});
   if(streak>=7)out.push({name:streak+"-Day Streak",desc:"Back every day"});
   return out;}
+let SHARE_FMT="story";
+function shareSportOf(x){if(x.kind==="mashup")return "Four athletes";if(x.kind==="photo")return "Venues";try{return bank(x.kind)[x.i].sport;}catch(e){return "";}}
 async function drawShare(total){
   const img=document.getElementById("shareimg");if(!img)return;
-  try{await Promise.all(["900 40px Doto","20px Silkscreen","30px Anton","600 12px Archivo"].map(f=>document.fonts.load(f)));}catch(e){}
-  const S=3,W=360,H=450,c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);g.imageSmoothingEnabled=false;
-  const R=rankOf(total),stats=store.get("mw-stats",{streak:0}),B=badgesOf(daily.items,stats.streak||0),ink="#2b1a0e",cream="#fff7ea";
+  try{await Promise.all(["900 40px Doto","20px Silkscreen","30px Anton","600 12px Archivo","400 12px Archivo"].map(f=>document.fonts.load(f)));}catch(e){}
+  const story=SHARE_FMT==="story",S=3,W=360,H=story?640:450,c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);g.imageSmoothingEnabled=false;
+  const R=rankOf(total),stats=store.get("mw-stats",{streak:0}),B=badgesOf(daily.items,stats.streak||0),ink="#2b1a0e",night="#140d08",cream="#fff7ea",muted="#b89c7a";
   const paint=getComputedStyle(document.documentElement).getPropertyValue("--paint").trim()||"#c4441a";
+  const accent=R.tier==="plain"?"#ffcc33":R.col,rare=R.tier==="legend"||R.tier==="gold";
   const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
-  const spr=(name,x,y,k)=>(SPRITES[name]||SPRITES.trophy).forEach(([col,d])=>{g.fillStyle=col;for(const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))g.fillRect(x+m[1]*k,y+m[2]*k,m[3]*k,m[4]*k);});
-  ["#d6995c","#d19356","#d4975a"].forEach((col,i)=>{g.fillStyle=col;for(let x=i*26;x<W;x+=78)g.fillRect(x,0,26,H);});
-  box(110,330,140,120,paint);{const bw=bonusInfo();if(bw&&bw.won){g.save();spr(prizeOf(bw).sprite,150,392,5);g.restore();}}box(106,326,148,4,cream);box(106,326,4,124,cream);box(250,326,4,124,cream);
-  const fr=R.tier==="plain"?ink:R.col;box(0,0,W,8,fr);box(0,H-8,W,8,fr);box(0,0,8,H,fr);box(W-8,0,8,H,fr);
-  if(R.tier==="legend"||R.tier==="gold"){for(let i=0;i<46;i++){const k=(i*97+DAY*13)%997,x=12+(k*37)%(W-24),y=12+(k*53)%(H-24);box(x,y,i%3?2:3,i%3?2:3,i%2?"#ffffff":R.col);}}
-  box(18,18,W-36,92,ink);box(21,21,W-42,86,"#1b120b");
-  g.fillStyle=cream;g.font="30px Anton, Impact, sans-serif";g.textBaseline="alphabetic";
-  {let x=32;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("PERFECT GAME",x,base);}
-  g.textBaseline="top";g.fillStyle="#c9b08f";g.font="10px Silkscreen, monospace";g.fillText(("DAY "+DAY+" · "+daily.name).toUpperCase().slice(0,32),32,66);
-  g.fillStyle="#ffcc33";g.textAlign="right";g.fillText(daily.home?"HOME · "+daily.home:"WORLDWIDE",W-32,66);g.textAlign="left";
-  g.fillStyle="#c9b08f";g.fillText("SCORE",32,84);g.fillStyle="#ff3b2f";g.font="900 20px Doto, monospace";g.textAlign="right";g.fillText(total+"/500",W-32,80);g.textAlign="left";
-  const rk=R.tier==="plain"?cream:R.col;box(18,122,W-36,74,ink);box(21,125,W-42,68,rk);
-  g.fillStyle=ink;g.font="9px Silkscreen, monospace";g.textAlign="center";g.fillText(R.tier==="legend"?"LEGENDARY · RARE":R.tier==="gold"?"RARE":"TODAY'S RANK",W/2,132);
-  g.font="34px Anton, Impact, sans-serif";g.fillText(R.name,W/2,146);g.textAlign="left";
-  if(R.tier==="legend"||R.tier==="gold"){spr("trophy",34,144,3);spr("trophy",W-34-36,144,3);}
-  g.fillStyle=ink;g.font="900 74px Doto, monospace";g.textAlign="center";g.fillText(String(total),W/2,206);g.font="900 20px Doto, monospace";g.fillStyle="#5b3a28";g.fillText("OUT OF 500",W/2,284);g.textAlign="left";
-  daily.items.forEach((x,n)=>{const bx=24+n*64,by=306;const p=x.st.pts,col=p>=100?"#3cb371":p>0?"#ffcc33":"#3a2a1c";
-    box(bx,by,56,52,ink);box(bx+3,by+3,50,46,col);g.fillStyle=p>0?ink:"#c9b08f";g.font="9px Silkscreen, monospace";g.textAlign="center";g.fillText(QTR[n],bx+28,by+8);
-    g.font="900 18px Doto, monospace";g.fillText(p>0?String(p):"-",bx+28,by+22);g.textAlign="left";});
-  if(B.length){g.font="600 11px Archivo, sans-serif";const chips=B.slice(0,3).map(b=>({t:b.name.toUpperCase(),w:g.measureText(b.name.toUpperCase()).width+18}));
-    let tw=chips.reduce((a,c)=>a+c.w,0)+(chips.length-1)*6,x=(W-tw)/2;chips.forEach(c=>{box(x,370,c.w,22,ink);box(x+2,372,c.w-4,18,"#ffcc33");g.fillStyle=ink;g.textAlign="center";g.fillText(c.t,x+c.w/2,376);g.textAlign="left";x+=c.w+6;});}
+  const sprite=(name,x,y,k)=>(SPRITES[name]||SPRITES.trophy).forEach(([col,d])=>{g.fillStyle=col;for(const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))g.fillRect(x+m[1]*k,y+m[2]*k,m[3]*k,m[4]*k);});
+  const txt=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col;g.textAlign=al||"center";g.textBaseline="top";g.fillText(t,x,y);g.textAlign="left";};
+  // arena: dark top, hardwood floor at the bottom, court lines in the day colour
+  box(0,0,W,H,night);
+  const floorY=story?448:300;
+  ["#c98a4a","#c4844a","#c88848"].forEach((col,i)=>{g.fillStyle=col;for(let x=i*20;x<W;x+=60)g.fillRect(x,floorY,20,H-floorY);});
+  g.fillStyle="rgba(20,13,8,.38)";g.fillRect(0,floorY,W,H-floorY);
+  box(W/2-70,floorY,140,H-floorY,paint);g.fillStyle="rgba(20,13,8,.25)";g.fillRect(W/2-70,floorY,140,H-floorY);
+  box(W/2-74,floorY,4,H-floorY,cream);box(W/2+70,floorY,4,H-floorY,cream);box(0,floorY,W,4,cream);
+  // spotlight dots / crowd
+  for(let i=0;i<(story?140:90);i++){const k=(i*97+DAY*31)%1009,x=(k*37)%W,y=(k*53)%(floorY-6);box(x,y,2,2,i%7===0?accent:"rgba(255,247,234,"+(0.05+(i%5)*0.03)+")");}
+  if(rare)for(let i=0;i<50;i++){const k=(i*61+DAY*7)%997,x=10+(k*41)%(W-20),y=10+(k*29)%(floorY-20);box(x,y,3,3,i%2?"#ffffff":accent);}
+  // frame
+  const fr=accent;box(0,0,W,6,fr);box(0,H-6,W,6,fr);box(0,0,6,H,fr);box(W-6,0,6,H,fr);
+  let y=story?70:24;
+  txt("PERFECT GAME",W/2,y,(story?"44px":"34px")+" Anton, Impact, sans-serif",cream);y+=story?52:42;
+  const dd=new Date(EPOCH+(DAY-1)*864e5),date=dd.toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"UTC"}).toUpperCase();
+  txt(("DAY "+DAY+" · "+date+" · "+daily.name).toUpperCase().slice(0,40),W/2,y,"9px Silkscreen, monospace",muted);y+=story?24:18;
+  g.font="10px Silkscreen, monospace";const fw=g.measureText("FINAL").width+18;box(W/2-fw/2,y,fw,18,"#ff3b2f");txt("FINAL",W/2,y+3,"10px Silkscreen, monospace",cream);y+=story?26:22;
+  txt(String(total),W/2,y,"900 "+(story?96:70)+"px Doto, monospace",cream);y+=story?100:74;
+  if(story){txt("OUT OF 500",W/2,y,"900 14px Doto, monospace",muted);y+=26;}else{g.font="900 70px Doto, monospace";const nw=g.measureText(String(total)).width;txt("/500",W/2+nw/2+4,y-30,"900 14px Doto, monospace",muted,"left");y+=8;}
+  txt(rare?(R.tier==="legend"?"LEGENDARY RANK":"RARE RANK"):"TODAY'S RANK",W/2,y,"9px Silkscreen, monospace",accent);y+=14;
+  {let fs=story?50:38;const maxw=rare?W-120:W-48;g.font=fs+"px Anton, Impact, sans-serif";while(g.measureText(R.name).width>maxw&&fs>24){fs--;g.font=fs+"px Anton, Impact, sans-serif";}
+   txt(R.name,W/2,y+((story?50:38)-fs)*0.6,fs+"px Anton, Impact, sans-serif",accent);}
+  if(rare){const k=3;sprite("trophy",22,y+6,k);sprite("trophy",W-22-36,y+6,k);}
+  y+=story?60:48;
+  const chipsRow=yy=>{g.font="700 10px Archivo, sans-serif";const chips=B.slice(0,3).map(b=>({t:b.name.toUpperCase(),w:g.measureText(b.name.toUpperCase()).width+16}));
+    let tw=chips.reduce((a,c)=>a+c.w,0)+(chips.length-1)*6,x=(W-tw)/2;chips.forEach(c=>{box(x-2,yy-2,c.w+4,24,ink);box(x,yy,c.w,20,"#ffcc33");txt(c.t,x+c.w/2,yy+5,"700 10px Archivo, sans-serif",ink);x+=c.w+6;});};
+  if(story){if(B.length)chipsRow(y);else txt(R.blurb,W/2,y+3,"400 13px Archivo, sans-serif","#e8d6bd");y+=30;}
+  const ladder=yy=>{const lad=RANKS.slice().reverse(),lw=(W-48-5*4)/6;lad.forEach((r,i)=>{const x=24+i*(lw+4),on=r===R,got=total>=r.min;box(x,yy+(on?0:2),lw,on?10:6,on?accent:got?"rgba(255,247,234,.55)":"rgba(255,247,234,.14)");});
+    txt("ROOKIE",24,yy+15,"7px Silkscreen, monospace","rgba(255,247,234,.4)","left");txt("PERFECT GAME",W-24,yy+15,"7px Silkscreen, monospace",R.tier==="legend"?accent:"rgba(255,247,234,.4)","right");};
+  if(story)ladder(y);else if(B.length)chipsRow(y);else ladder(y);
+  y=floorY+(story?22:16);
+  const n=daily.items.length,cw=56,gap=7,bx0=(W-(n*cw+(n-1)*gap))/2,bh=story?74:58;
+  daily.items.forEach((x,k)=>{const bx=bx0+k*(cw+gap),p=x.st.pts,col=p>=100?"#3cb371":p>0?"#ffcc33":"#3a2a1c";
+    box(bx-2,y-2,cw+4,bh+4,ink);box(bx,y,cw,bh,col);const dark=p>0?ink:"#c9b08f";
+    const bs=bonusInfo(),isB=bs&&bs.slot===k;txt((isB?"★":"")+QTR[k],bx+cw/2,y+5,"8px Silkscreen, monospace",dark);
+    if(story)sprite(SPORT_SPRITE[shareSportOf(x)]||"trophy",bx+cw/2-12,y+17,2);
+    txt(p>0?String(p):"-",bx+cw/2,y+(story?44:22),"900 20px Doto, monospace",dark);});
+  // challenge
   const host=location.protocol.startsWith("http")&&!/claude\.ai/.test(location.host)?(location.host+location.pathname.replace(/index\.html$/,"")).replace(/\/$/,""):"museplanner.github.io/moments";
-  box(18,H-44,W-36,24,cream);g.fillStyle=ink;g.font="10px Silkscreen, monospace";g.textAlign="center";g.fillText(("PLAY · "+host).toUpperCase().slice(0,46),W/2,H-37);g.textAlign="left";
-  img.src=c.toDataURL("image/png");img.dataset.ready="1";window.__shareCanvas=c;}
+  const cy=story?H-86:H-62;
+  box(18,cy,W-36,48,ink);box(20,cy+2,W-40,44,cream);
+  txt(total>=500?"CAN YOU MATCH IT?":"CAN YOU BEAT "+total+"?",W/2,cy+6,"20px Anton, Impact, sans-serif",ink);
+  txt(host.toUpperCase().slice(0,44),W/2,cy+31,"8px Silkscreen, monospace","#5b3a28");
+  img.width=W;img.height=H;img.src=c.toDataURL("image/png");img.dataset.ready="1";window.__shareCanvas=c;}
 function shareText(total){const R=rankOf(total),B=badgesOf(daily.items,(store.get("mw-stats",{streak:0}).streak)||0);
   const sq=daily.items.map(x=>x.st.pts>=100?"\u{1F7E9}":x.st.pts>0?"\u{1F7E8}":"⬛").join("");
   const icon=R.tier==="legend"?"\u{1F3C6} ":R.tier==="gold"?"⭐ ":"";
@@ -1438,7 +1467,7 @@ async function copyShareImage(){const c=window.__shareCanvas,fbx=document.getEle
   try{const blob=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);fbx.textContent="Image copied. Paste it in the group chat.";fbx.className="fb good";}
   catch(e){fbx.textContent="Your browser won't copy images here. Long-press or right-click the card to save it.";fbx.className="fb bad";}}
 async function shareNative(total){const c=window.__shareCanvas,fbx=document.getElementById("sfb"),text=shareText(total);
-  try{const blob=await new Promise(r=>c.toBlob(r,"image/png"));const file=new File([blob],`moments-day-${DAY}.png`,{type:"image/png"});
+  try{const blob=await new Promise(r=>c.toBlob(r,"image/png"));const file=new File([blob],`perfect-game-day-${DAY}.png`,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return;}
     if(navigator.share){await navigator.share({text});return;}}
   catch(e){if(e&&e.name==="AbortError")return;}
@@ -1758,9 +1787,9 @@ function endCard(total){const s=store.get("mw-stats",{played:0,best:0,streak:0})
   if(B.length)h+=`<div class="achs">${B.map(b=>`<span class="ach"><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></span>`).join("")}</div>`;
   h+=`<div class="breakdown">${daily.items.map(x=>`<div><span>${x.home?esc(homeLabel(x))+": ":""}${KIND_LABEL[x.kind]}: ${esc(label(x))}</span><b>${x.st.pts}</b></div>`).join("")}</div>`;
   h+=`<div class="stats"><div><b>${s.played}</b><span>Played</span></div><div><b>${s.best}</b><span>Best</span></div><div><b>${s.streak}</b><span>Streak</span></div></div>`;
-  h+=`<div class="sharecard"><img id="shareimg" alt="Your Perfect Game card: ${R.name}, ${total} out of 500" width="360" height="450"><p>Long-press or right-click the card to save it.</p></div>`;
+  h+=`<div class="sharecard"><div class="fmtrow" role="group" aria-label="Card size"><button class="fmt on" data-fmt="story">Story 9:16</button><button class="fmt" data-fmt="post">Post 4:5</button></div><img id="shareimg" alt="Your Perfect Game card: ${R.name}, ${total} out of 500" width="360" height="640"><p>Long-press or right-click the card to save it.</p></div>`;
   h+=`<div class="row sharerow"><button class="btn gold" id="shareBtn">Share</button><button class="btn ghost" id="shareImg">Copy image</button><button class="btn ghost" id="share">Copy text</button><button class="btn ghost" id="goUnl">Keep playing</button></div><div class="fb" id="sfb" aria-live="polite"></div></div>`;return h;}
-function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};if($("#toCab"))$("#toCab").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};drawShare(total);$("#shareImg").onclick=copyShareImage;$("#shareBtn").onclick=()=>shareNative(total);
+function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};if($("#toCab"))$("#toCab").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};drawShare(total);document.querySelectorAll(".fmt").forEach(b=>b.onclick=()=>{SHARE_FMT=b.dataset.fmt;document.querySelectorAll(".fmt").forEach(o=>o.classList.toggle("on",o===b));drawShare(total);});$("#shareImg").onclick=copyShareImage;$("#shareBtn").onclick=()=>shareNative(total);
   $("#share").onclick=()=>{const txt=shareText(total);const done=()=>{$("#sfb").textContent="Copied. Paste it in the group chat.";$("#sfb").className="fb good";};
     try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done));}catch(e){fallback(txt,done);}};}
 function fallback(t,cb){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");cb();}catch(e){}a.remove();}
