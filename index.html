@@ -491,6 +491,9 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .cabpage .tro.won{box-shadow:inset 0 -4px 0 #5b3a28,0 0 0 2px #e3b23c}
 @media (min-width:600px){.cabpage .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .trophyreveal .btn{margin-top:10px;background:#ffcc33;color:var(--ink)}
+.cabpage .tro b{text-transform:none;letter-spacing:0;font:700 12px/1.25 var(--sans);color:#fff1c2}
+.cabpage .tro small{font:600 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#c9b08f}
+.cabpage .tro.locked b{color:#a88a6a;font-size:12px}.cabpage .tro.locked small{color:#7a5a3c}
 </style>
 </head>
 <body>
@@ -1370,7 +1373,7 @@ const RANKS=[
  {min:0,name:"ROOKIE",tier:"plain",col:"#fff7ea",blurb:"Tough one. New set tomorrow."}];
 const rankOf=t=>RANKS.find(r=>t>=r.min);
 function badgesOf(items,streak){
-  const out=[],clueKinds=["player","photo","replay"],bw=bonusInfo();if(bw&&bw.won)out.push({name:"Trophy won",desc:"Bonus round"});
+  const out=[],clueKinds=["player","photo","replay"],bw=bonusInfo();if(bw&&bw.won)out.push({name:prizeOf(bw).name,desc:"Bonus trophy won"});
   if(items.every(x=>x.st.pts>0&&!(x.st.guesses||[]).length&&!x.st.mc))out.push({name:"Clean Sheet",desc:"No misses all day"});
   if(items.some(x=>x.kind==="open"&&x.st.ok&&(x.st.tier||((OPEN[x.i].a.find(a=>a.name===x.st.match)||{}).t))===3))out.push({name:"Deep Cut",desc:"A rare answer"});
   const cl=items.filter(x=>clueKinds.includes(x.kind));
@@ -1442,11 +1445,11 @@ Object.assign(SPRITES,{
  belt:[["#b3261e","M0 4h12v4H0z"],["#e3b23c","M3 2h6v8H3z"],["#1d5fa8","M5 4h2v4H5z"],["#fff1c2","M4 3h1v1H4z"]],
  chequer:[["#2b1a0e","M3 0h1v5H3zM4 0h2v1H4zM6 1h2v1H6zM4 2h2v1H4zM6 3h2v1H6z"],["#ffffff","M6 0h2v1H6zM4 1h2v1H4zM6 2h2v1H6zM4 3h2v1H4z"],["#e3b23c","M3 5h6v3H3zM4 8h4v1H4zM5 9h2v1H5z"],["#2b1a0e","M3 10h6v2H3z"]]});
 const TROPHIES=[
- {id:"medal",sprite:"medal",sport:"Athletics"},{id:"webbellis",sprite:"webbellis",sport:"Rugby"},{id:"torch",sprite:"torch",sport:"Olympics"},
- {id:"stanley",sprite:"stanley",sport:"Ice hockey"},{id:"obrien",sprite:"obrien",sport:"Basketball"},{id:"lombardi",sprite:"lombardi",sport:"NFL"},
- {id:"boot",sprite:"boot",sport:"Football"},{id:"ashes",sprite:"ashes",sport:"Cricket"},{id:"rosewater",sprite:"rosewater",sport:"Tennis"},
- {id:"claret",sprite:"claret",sport:"Golf"},{id:"jacket",sprite:"jacket",sport:"Golf"},{id:"melbcup",sprite:"melbcup",sport:"Racing"},
- {id:"americas",sprite:"americas",sport:"Sailing"},{id:"belt",sprite:"belt",sport:"Boxing"},{id:"chequer",sprite:"chequer",sport:"Motorsport"}];
+ {id:"medal",name:"Olympic Gold Medal",sprite:"medal",sport:"Athletics"},{id:"webbellis",name:"Webb Ellis Cup",sprite:"webbellis",sport:"Rugby"},{id:"torch",name:"Olympic Torch",sprite:"torch",sport:"Olympics"},
+ {id:"stanley",name:"Stanley Cup",sprite:"stanley",sport:"Ice hockey"},{id:"obrien",name:"Larry O'Brien Trophy",sprite:"obrien",sport:"Basketball"},{id:"lombardi",name:"Vince Lombardi Trophy",sprite:"lombardi",sport:"NFL"},
+ {id:"boot",name:"Golden Boot",sprite:"boot",sport:"Football"},{id:"ashes",name:"The Ashes Urn",sprite:"ashes",sport:"Cricket"},{id:"rosewater",name:"Venus Rosewater Dish",sprite:"rosewater",sport:"Tennis"},
+ {id:"claret",name:"Claret Jug",sprite:"claret",sport:"Golf"},{id:"jacket",name:"Green Jacket",sprite:"jacket",sport:"Golf"},{id:"melbcup",name:"Melbourne Cup",sprite:"melbcup",sport:"Racing"},
+ {id:"americas",name:"America's Cup",sprite:"americas",sport:"Sailing"},{id:"belt",name:"World Title Belt",sprite:"belt",sport:"Boxing"},{id:"chequer",name:"Peter Brock Trophy",sprite:"chequer",sport:"Motorsport"}];
 const REPLAY_TROPHY={bolt:"medal",wilko:"webbellis",freeman:"torch"};
 function sprMono(name,size,col){const s=SPRITES[name]||SPRITES.trophy;return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${s.map(([,d])=>`<path fill="${col}" d="${d}"/>`).join("")}</svg>`;}
 function bonusInfo(){if(!daily||daily.trial)return null;const dn=Math.max(0,dayNum(daily.key)-1);
@@ -1455,8 +1458,8 @@ function bonusInfo(){if(!daily||daily.trial)return null;const dn=Math.max(0,dayN
 const prizeOf=b=>TROPHIES.find(t=>t.id===b.prize)||TROPHIES[0];
 const cabinet=()=>store.get("mw-cabinet3",{});
 function bonusCard(){const b=bonusInfo(),r=REPLAYS[b.i],st=b.st,stage=st.clues,t=prizeOf(b);
-  return `<div class="card bonuscard"><div class="bonusband">&#9733; Bonus round &middot; play for a trophy</div>
-  <div class="prizeline">${spr(t.sprite,44)}<span>Name this moment to win this trophy for your cabinet.</span></div>
+  return `<div class="card bonuscard"><div class="bonusband">&#9733; Bonus round &middot; playing for the ${esc(t.name)}</div>
+  <div class="prizeline">${spr(t.sprite,44)}<span>Name this moment to win the <b>${esc(t.name)}</b> for your trophy cabinet.</span></div>
   <p class="hint">One pick. Watch it as often as you like, and add clues if you need them.</p>
   <div class="tv"><canvas id="rpcv" width="${RP.W}" height="${RP.H}" role="img" aria-label="Pixel replay of a famous sporting moment"></canvas>
   <div class="tvbar"><span><b>&#9679; BONUS REPLAY</b> ${["NO CLUES","SCOREBOARD ON","SCOREBOARD + HINT"][stage-1]}</span><span class="stagepips" aria-hidden="true"><i class="on"></i><i class="${stage>=2?"on":""}"></i><i class="${stage>=3?"on":""}"></i></span></div></div>
@@ -1470,12 +1473,12 @@ function bindBonus(){const b=bonusInfo(),r=REPLAYS[b.i],item={kind:"replay",i:b.
     if(b.won){const t=prizeOf(b),c=cabinet(),e=c[t.id]||{count:0,first:daily.key,moment:r.answer};e.count++;e.last=daily.key;c[t.id]=e;store.set("mw-cabinet3",c);}else brick();
     save();render();window.scrollTo(0,0);if(b.won){fxAdd(`<div class="pop">TROPHY WON!</div>`,1500);setTimeout(confetti,300);}});}
 function bonusResultHTML(){const b=bonusInfo();if(!b||!b.earned||!b.done)return "";const r=REPLAYS[b.i],t=prizeOf(b),n=(cabinet()[t.id]||{}).count||0;
-  return b.won?`<div class="trophyreveal"><div class="tsprite">${spr(t.sprite,84)}</div><span class="tlabel">Bonus round won${n>1?" &middot; &times;"+n:""}</span><span class="tname">Trophy won</span><span class="tsub">You named ${esc(r.answer)}. It's in your trophy cabinet.</span><button class="btn ghost" id="toCab">See your cabinet</button></div>`
-   :`<div class="bonusmiss"><b>Bonus round: so close.</b> It was ${esc(r.answer)}. That trophy will be up for grabs again.</div>`;}
+  return b.won?`<div class="trophyreveal"><div class="tsprite">${spr(t.sprite,84)}</div><span class="tlabel">Bonus round won${n>1?" &middot; &times;"+n:""}</span><span class="tname">${esc(t.name)}</span><span class="tsub">You named ${esc(r.answer)}. It's in your trophy cabinet.</span><button class="btn ghost" id="toCab">See your cabinet</button></div>`
+   :`<div class="bonusmiss"><b>Bonus round: so close.</b> It was ${esc(r.answer)}. The ${esc(t.name)} will be up for grabs again.</div>`;}
 function cabinetPage(){const c=cabinet(),won=TROPHIES.filter(t=>c[t.id]).length;
   return `<div class="cabpage"><div class="card"><div class="cabhead"><h2 class="cabtitle">Trophy cabinet</h2><span class="cabcount">${won} / ${TROPHIES.length}</span></div>
   <p class="hint">Score 100 on the day's &#9733; Bonus Shot to unlock a bonus replay. Name the moment to win a trophy from that sport.</p>
-  <div class="shelf">${TROPHIES.map(t=>{const e=c[t.id];return e?`<div class="tro won" title="${esc(e.moment||"")}">${spr(t.sprite,56)}${e.count>1?`<i>&times;${e.count}</i>`:""}<b>${esc(t.sport)}</b></div>`:`<div class="tro locked">${sprMono(t.sprite,56,"#5b3a28")}<b>?</b></div>`;}).join("")}</div>
+  <div class="shelf">${TROPHIES.map(t=>{const e=c[t.id];return e?`<div class="tro won" title="${esc(e.moment||"")}">${spr(t.sprite,56)}${e.count>1?`<i>&times;${e.count}</i>`:""}<b>${esc(t.name)}</b><small>${esc(t.sport)}</small></div>`:`<div class="tro locked">${sprMono(t.sprite,56,"#5b3a28")}<b>${esc(t.name)}</b><small>${esc(t.sport)}</small></div>`;}).join("")}</div>
   <div class="row"><button class="btn" id="cabBack">Back to home</button></div></div></div>`;}
 /* ============================ HOME PAGE ============================ */
 const WEEK_SHORT=["Sunday","Mixed","Where?","Mixed","Theme","Mashup","Final"];
@@ -1561,7 +1564,7 @@ function promptCard(item,isDaily){
   const st=item.st,k=item.kind;
   const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
   const bsi=mode==="daily"&&bonusInfo(),isGate=bsi&&daily.items[bsi.slot]===item;
-  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here to play for a trophy</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div>`;
+  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div>`;
   const live=!st.done;
   if(k==="player"){const b=PLAYERS[item.i];
     h+=`<div class="q">Who am I?</div><ol class="clues">`;
