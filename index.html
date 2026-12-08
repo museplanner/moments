@@ -687,6 +687,22 @@ a{color:var(--amber)}
 .chances i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070f' d='M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z'/%3E%3Cpath fill='%23f3f6ff' d='M4 1h4v1H4zM2 2h8v1H2zM1 3h10v6H1zM2 9h8v1H2zM4 10h4v1H4z'/%3E%3Cpath fill='%2305070f' d='M5 1h2v1H5zM5 4h2v2H5zM2 6h2v2H2zM8 6h2v2H8zM4 9h1v1H4zM7 9h1v1H7z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
 .topicband{margin:-16px -16px 12px;background:#ff4d3d;color:#05070f;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 .topicalcard{box-shadow:0 0 0 4px #05070f,inset 0 0 0 2px #ff4d3d}
+
+/* ---------- difficulty badges ---------- */
+.lvl{display:inline-block;margin-left:8px;padding:4px 7px 3px;font:400 10.5px/1 "Silkscreen",monospace;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.lvl.lv-e{background:#2fbf71;color:#05070f;box-shadow:inset -2px -2px 0 #1f8a51}
+.lvl.lv-m{background:#2f6fe0;color:#fff;box-shadow:inset -2px -2px 0 #1d4aa0}
+.lvl.lv-h{background:#ffd23f;color:#05070f;box-shadow:inset -2px -2px 0 #c99a10,0 0 0 2px #05070f;animation:lvlShine 2.4s steps(1,end) infinite}
+@keyframes lvlShine{0%,92%{filter:none}94%{filter:brightness(1.35)}}
+.card.today .cardtop .lvl{margin-left:6px}
+.cardtop{flex-wrap:wrap;row-gap:6px}
+/* ---------- close counts: the scoring ladder for Exact Number ---------- */
+.ccrule{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 6px}
+.ccrule span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;background:#101736;color:#e6e9f5;font:600 12.5px/1.2 "Archivo",sans-serif;text-align:center;box-shadow:inset 0 0 0 2px #2a3366}
+.ccrule b{font:700 20px/1 "Pixelify Sans",sans-serif}
+.ccrule .cc100 b{color:#ffd23f}.ccrule .cc60 b{color:#7fe0a8}.ccrule .cc30 b{color:#9fc0ff}
+.ccres{font-weight:600}
+@media (prefers-reduced-motion:reduce){.lvl.lv-h{animation:none}}
 </style>
 </head>
 <body>
@@ -711,7 +727,7 @@ a{color:var(--amber)}
       <li><b>Every day:</b> four moments shared worldwide, plus one Home Round from your home country. Around 500 points on offer.</li>
       <li><b>Dig Deep:</b> any right answer scores, but obvious ones score least. Common answers score 40, deeper ones 70, rare ones 100.</li>
       <li><b>Who Am I?:</b> the first clue is the hard one. 100 on clue 1, 70 on clue 2, 40 on clue 3.</li>
-      <li><b>Exact Number:</b> 100 first go, 60 second, 30 third, with a higher/lower hint.</li>
+      <li><b>Exact Number:</b> close counts. Exact scores 100, close scores 60, near scores 30. The card shows what counts as close and near. You get 3 guesses with higher/lower hints, and your best guess scores.</li><li><b>Difficulty:</b> every question is rated Rookie, Pro or World Class. Monday and Tuesday are Rookie days, Saturday is World Class.</li>
       <li><b>Where Is This?:</b> a venue photo that starts zoomed in. 100, then 70, then 40 with hints.</li>
       <li><b>Four Faces:</b> four zoomed-in athletes, 25 each (18, then 10 as it zooms out).</li>
       <li><b>In Order:</b> tap four moments into order. 100, 60 or 30.</li>
@@ -1281,6 +1297,14 @@ const tagAU=(arr,dArr,decArr)=>arr.map((x,i)=>Object.assign(x,{s:"AU",d:(dArr&&d
 const OPEN=[...G_OPEN,...tagAU(AU_OPEN,AU_OPEN_D,AU_OPEN_DEC),...UK_OPEN,...US_OPEN,...IN_OPEN];
 const PLAYERS=[...G_PLAYERS,...tagAU(AU_PLAYERS,AU_PLAYER_D),...UK_PLAYERS,...US_PLAYERS,...IN_PLAYERS];
 const FACTS=[...G_FACTS,...tagAU(AU_FACTS),...UK_FACTS,...US_FACTS,...IN_FACTS];
+/* difficulty fixes for Exact Number (e Rookie, m Pro, h World Class) and custom close-counts bands [exact tolerance, close, near] */
+const FACT_RATE=[["Nadia Com","m"],["Phelps","e"],["Schumacher","e"],["international centuries","e"],["England win the Rugby World Cup","e"],["Miracle of Brighton","m"],["Paris Saint-Germain","m"],
+ ["Andy Murray","e"],["Leicester City","e"],["Babe Ruth","h"],["Chicago Cubs","e"],["Bradman's career","e"],["Shane Warne take","m"],["Lance Franklin","m"],["Western Bulldogs","e"],
+ ["Ash Barty win Wimbledon","e"],["Melbourne host","m"],["Australia II","e"],["men's ODI Cricket World Cups","e"],["Brisbane Broncos","h"],["Richmond","e"],["Cameron Smith","h"],["Steve Waugh","h"],
+ ["Rod Laver","h"],["Kangaroos 'Invincibles'","h"],["Davis Cup","h"]];
+const FACT_CC=[["Usain Bolt's 100m",[0,.05,.2]],["marathon, in kilometres",[.05,1,3]],["Neeraj Chopra",[0,1,3]],["Bradman's career",[0,.1,1]]];
+const fixFacts=list=>list.forEach(f=>{for(const [k,d] of FACT_RATE)if(f.q.includes(k))f.d=d;for(const [k,c] of FACT_CC)if(f.q.includes(k))f.cc=c;});
+fixFacts(FACTS);
 const TIMELINES=[...G_TL,...tagAU(AU_TL),...UK_TL,...US_TL,...IN_TL];
 AU_BLITZ.forEach(b=>{b.s=(b.sport==="Football"||b.sport==="Tennis")?"G":"AU";b.d=b.d||"m";});
 const BLITZ=[...G_BLITZ,...AU_BLITZ,...UK_BLITZ,...US_BLITZ,...IN_BLITZ,...OPEN.filter(o=>o.a.length>=8)];
@@ -1290,9 +1314,29 @@ const scopes=x=>Array.isArray(x.s)?x.s:[x.s];
 /* ============================ ENGINE ============================ */
 const TIER_PTS={1:40,2:70,3:100}, TIER_NAME={1:"Common",2:"Deeper",3:"Rare"};
 const PLAYER_PTS=[100,70,40], FACT_PTS=[100,60,30], PHOTO_PTS=[100,70,40], MASH_PTS=[25,18,10], TL_PTS=[100,60,30], MC_PTS=20, CHANCES=3;
+/* ---------- CLOSE COUNTS (Exact Number) ---------- */
+const NICE=[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,500,1000];
+const niceOf=x=>NICE.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a,1);
+const isYearQ=b=>Number.isInteger(b.n)&&b.n>=1800&&b.n<=2100&&/\byear\b/i.test(b.q);
+function ccBands(b){let bull=0,close,near;
+  if(b.cc)[bull,close,near]=b.cc;
+  else if(isYearQ(b)){close=1;near=3;}
+  else{close=niceOf(Math.max(1,b.n*.05));near=niceOf(Math.max(2,b.n*.15));if(near<=close)near=close*2;}
+  const unit=isYearQ(b)?(x=>x===1?"1 year":x+" years"):(x=>String(x));
+  return {bull,close,near,closeTxt:unit(close),nearTxt:unit(near)};}
+function ccScore(b,num){const c=ccBands(b),d=Math.abs(num-b.n)+1e-9;return d<=c.bull+2e-9?100:d<=c.close+2e-9?60:d<=c.near+2e-9?30:0;}
+function ccRule(b){const c=ccBands(b);return `<div class="ccrule" aria-label="How it scores"><span class="cc100"><b>100</b>Exact${c.bull?" (to 1 decimal)":""}</span><span class="cc60"><b>60</b>Within ${esc(c.closeTxt)}</span><span class="cc30"><b>30</b>Within ${esc(c.nearTxt)}</span></div>`;}
+/* ---------- DIFFICULTY: Rookie, Pro, World Class ---------- */
+const LEVEL={e:"Rookie",m:"Pro",h:"World Class"};
+const DAY_LEVEL=["m","e","e","m","m","m","h"]; // Sun..Sat: Rookie Mon-Tue, Pro Wed-Fri and Sun, World Class Saturday
+const SLOTS_BY={e:["e","e","m","m"],m:["e","m","m","h"],h:["h","h","h","h"]}, HOMED_BY={e:"e",m:"any",h:"h"};
+const RHYTHM_FROM=2; // day index of 10 Dec 2026; earlier days keep the original mix
+function dayLevel(d){return d>=RHYTHM_FROM?DAY_LEVEL[dow(d)]:"m";}
+function itemLevel(item){const k=item.kind;if(k==="mashup"||k==="replay")return null;const b=bank(k);const x=b&&b[item.i];return x?(x.d||"m"):null;}
+const lvlTag=(l,day)=>l?`<span class="lvl lv-${l}">${LEVEL[l]}${day?" Day":""}</span>`:"";
 const PHOTO_ZOOM=[2.6,1.7,1], MASH_ZOOM=[2.8,1.8,1], BLITZ_SECS=60;
 const KIND_LABEL={replay:"Bonus Replay",blitz:"60-Second Blitz",open:"Dig Deep",player:"Who Am I?",fact:"Exact Number",photo:"Where Is This?",mashup:"Four Faces",timeline:"In Order"};
-const KIND_RULE={replay:"Watch the replay and name the moment.",blitz:"Name as many as you can before time runs out.",open:"Any right answer scores. The rarer your answer, the more points.",player:"Guess the athlete. The fewer clues you need, the more points.",fact:"Guess the exact number. You get higher or lower hints.",photo:"Name the venue. The less you zoom out, the more points.",mashup:"Name all four athletes. Guess before it zooms out for more points.",timeline:"Put the four moments in order."};
+const KIND_RULE={replay:"Watch the replay and name the moment.",blitz:"Name as many as you can before time runs out.",open:"Any right answer scores. The rarer your answer, the more points.",player:"Guess the athlete. The fewer clues you need, the more points.",fact:"Close counts. Exact scores 100, close scores 60, near scores 30. Your best of 3 guesses counts.",photo:"Name the venue. The less you zoom out, the more points.",mashup:"Name all four athletes. Guess before it zooms out for more points.",timeline:"Put the four moments in order."};
 const PIP={replay:"Replay",blitz:"Blitz",open:"Dig Deep",player:"Who Am I",fact:"Number",photo:"Where",mashup:"Faces",timeline:"Order"};
 const SLOT_D=["e","m","m","h"];
 const DAY_TITLE={"Where Is This?":"Stadium Tour","Mashup Friday":"Face-Off Friday"};
@@ -1304,7 +1348,7 @@ const DAYS=[
  {name:"Mixed Bag",p:["open","player","timeline","fact"]},
  {name:"Theme Day",theme:true},
  {name:"Mashup Friday",p:["mashup","open","player","mashup"]},
- {name:"Grand Final Day",p:["photo","open","mashup","blitz"]}];
+ {name:"Grand Final Day",p:["photo","open","player","fact"]}];
 const THEMES=[
  {name:"Football",s:["Football"]},
  {name:"Tennis and Golf",s:["Tennis","Golf"]},
@@ -1355,7 +1399,9 @@ function lruPick(kind,scope,diff,d,last,salt){const all=pool(kind,scope,"any");c
   const rank=i=>hash(kind+"|"+i+"|"+salt+"|"+Math.floor(d/Math.max(all.length,1)));
   const best=list=>list.slice().sort((x,y)=>age(y)-age(x)||rank(x)-rank(y))[0];
   const pref=diff==="any"?all:all.filter(i=>(bank(kind)[i].d||"m")===diff);
-  let i=pref.length?best(pref):undefined;if(i===undefined||age(i)<14){const j=best(all);if(j!==undefined&&age(j)>(i===undefined?-1:age(i)))i=j;}
+  let i=pref.length?best(pref):undefined;
+  if((i===undefined||age(i)<14)&&d>=RHYTHM_FROM&&(diff==="h"||diff==="e")){const nb=all.filter(x=>[diff,"m"].includes(bank(kind)[x].d||"m"));const j=nb.length?best(nb):undefined;if(j!==undefined&&age(j)>(i===undefined?-1:age(i)))i=j;}
+  if(i===undefined||age(i)<14){const fb=d>=RHYTHM_FROM&&diff==="h"?all.filter(x=>(bank(kind)[x].d||"m")!=="e"):d>=RHYTHM_FROM&&diff==="e"?all.filter(x=>(bank(kind)[x].d||"m")!=="h"):all;const j=best(fb.length?fb:all);if(j!==undefined&&age(j)>(i===undefined?-1:age(i)))i=j;}
   last[kind+"|"+i]=d;return i;}
 function lruMash(scope,d,last,salt){const ids=[];for(let n=0;n<4;n++){const all=pool("athlete",scope,"any").filter(i=>!ids.includes(i));
   const age=i=>last["athlete|"+i]===undefined?1e9:d-last["athlete|"+i];const i=all.sort((x,y)=>age(y)-age(x)||hash(x+"|"+salt+d)-hash(y+"|"+salt+d))[0];last["athlete|"+i]=d;ids.push(i);}return ids;}
@@ -1368,10 +1414,11 @@ function themeItems(dn,last){const week=Math.floor(dn/7),T=THEMES[week%THEMES.le
     if(round===0||age(i)>=14){last[k+"|"+i]=dn;out.push({kind:k,i});}}
   while(out.length<4)out.push({kind:"open",i:lruPick("open","G","any",dn,last,"t")});
   return {name:"Theme Day: "+T.name,items:out};}
-function dayItems(d,home,last){const D=DAYS[dow(d)];
-  const g=D.theme?themeItems(d,last):{name:D.name,items:D.p.map((k,j)=>k==="mashup"?{kind:k,ids:lruMash("G",d,last,"g"+j)}:{kind:k,i:lruPick(k,"G",SLOT_D[j],d,last,"g"+j)})};
+function dayItems(d,home,last){const D=DAYS[dow(d)],lv=dayLevel(d),SL=d>=RHYTHM_FROM?SLOTS_BY[lv]:SLOT_D;
+  const g=D.theme?themeItems(d,last):{name:D.name,items:D.p.map((k,j)=>k==="mashup"?{kind:k,ids:lruMash("G",d,last,"g"+j)}:{kind:k,i:lruPick(k,"G",SL[j],d,last,"g"+j)})};
   const hk=homeKind(d,home),sc=home||"G";
-  const hi=hk==="mashup"?{kind:hk,ids:lruMash(sc,d,last,"h")}:{kind:hk,i:lruPick(hk,sc,home?"any":"h",d,last,"h")};hi.home=home||"bonus";
+  const hd=d>=RHYTHM_FROM?(home?HOMED_BY[lv]:(lv==="e"?"m":"h")):(home?"any":"h");
+  const hi=hk==="mashup"?{kind:hk,ids:lruMash(sc,d,last,"h")}:{kind:hk,i:lruPick(hk,sc,hd,d,last,"h")};hi.home=home||"bonus";
   return {name:g.name,items:[...g.items,hi]};}
 const simCache={};
 /* ============================ THIS WEEK: dated topical questions ============================ */
@@ -1379,7 +1426,7 @@ const simCache={};
 const TOPICAL=[
  {date:"2026-12-08",kind:"open",label:"Tomorrow: Aus v NZ Tests begin",item:{sport:"Cricket",q:"Name a New Zealand bowler who has taken 300 or more Test wickets.",dec:["Shane Bond","Chris Cairns","Neil Wagner","Kyle Jamieson","Matt Henry"],
    a:[P("Richard Hadlee",1,["sir richard hadlee","hadlee"]),P("Tim Southee",1,["southee"]),P("Trent Boult",2,["boult"]),P("Daniel Vettori",2,["vettori","dan vettori"])]}},
- {date:"2026-12-09",kind:"fact",label:"Today: 1st Test, Aus v NZ in Perth",item:{sport:"Cricket",q:"At the WACA in 2015, New Zealand's Ross Taylor made the highest Test score by a visiting batter in Australia. How many runs did he make?",n:290,info:"Ross Taylor made 290 in Perth in November 2015."}},
+ {date:"2026-12-09",kind:"fact",label:"Today: 1st Test, Aus v NZ in Perth",item:{sport:"Cricket",q:"At the WACA in 2015, New Zealand's Ross Taylor made the highest Test score by a visiting batter in Australia. How many runs did he make?",n:290,d:"h",info:"Ross Taylor made 290 in Perth in November 2015."}},
  {date:"2026-12-10",kind:"open",label:"This week: Arsenal v Real Madrid",item:{sport:"Football",q:"Name a club that has won the European Cup or Champions League at least five times.",dec:["Ajax","Inter Milan","Manchester United","Juventus","Chelsea","Benfica"],
    a:[P("Real Madrid",1,["real","madrid"]),P("AC Milan",1,["milan"]),P("Liverpool",1,["liverpool fc","lfc"]),P("Bayern Munich",2,["bayern","bayern munchen","fc bayern"]),P("Barcelona",2,["barca","fc barcelona"])]}},
  {date:"2026-12-11",kind:"open",label:"This week: NBA Cup final",item:{sport:"Basketball",q:"Name a team that has won the NBA Cup, the in-season tournament first played in 2023.",dec:["Boston Celtics","Indiana Pacers","Oklahoma City Thunder","Golden State Warriors","San Antonio Spurs"],
@@ -1389,7 +1436,7 @@ const TOPICAL=[
    clues:["In September 2014, playing for Manchester City, I scored against my old club and ended their perfect start to the season.","I managed that old club from 2019 to 2021, then returned as caretaker manager in 2023.","I am Chelsea's all-time leading goalscorer with 211 goals."]}}
 ];
 const TOPIC_IDX={};
-TOPICAL.forEach((t,n)=>{const b=({open:OPEN,player:PLAYERS,fact:FACTS})[t.kind];b.push({...t.item,s:"T",d:"m",sport:t.item.sport});TOPIC_IDX[t.date]={kind:t.kind,i:b.length-1,label:t.label};});
+TOPICAL.forEach((t,n)=>{const b=({open:OPEN,player:PLAYERS,fact:FACTS})[t.kind];b.push({...t.item,s:"T",d:t.item.d||"m",sport:t.item.sport});if(t.kind==="fact")fixFacts([b[b.length-1]]);TOPIC_IDX[t.date]={kind:t.kind,i:b.length-1,label:t.label};});
 function withTopical(key,out){const tp=TOPIC_IDX[key];if(!tp||!out||!out.items||out.items.length<2)return out;
   out.items[1]={kind:tp.kind,i:tp.i,topical:tp.label};return out;}
 function dailySet(key,home){const dn=Math.max(0,dayNum(key)-1),ck=String(home);let c=simCache[ck];
@@ -1526,7 +1573,7 @@ function trialSummary(){const t=store.get(trialKey(),null);if(!t)return "Not pla
 let mode=location.hash==="#cabinet"?"cabinet":location.hash==="#replays"?"replays":"home";
 const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
-function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
+function fresh(){return {best:0,bestGuess:null,guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
 const touched=st=>st.done||st.guesses.length||st.started||st.got.length||st.sel.length||st.mc||st.clues>1;
 if(location.hash==="#reset"){try{localStorage.removeItem("mw-day-"+KEY);localStorage.removeItem("mw-trial-"+KEY);}catch(e){}delete mem["mw-trial-"+KEY];delete mem["mw-day-"+KEY];try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
 window.addEventListener("hashchange",()=>{if(location.hash==="#reset")location.reload();});
@@ -1906,7 +1953,7 @@ function homeHTML(){
     </div>
   </section>
   <div class="card today">
-    <div class="cardtop"><span class="daytag">${esc(dayTitle())}</span></div>
+    <div class="cardtop"><span class="daytag">${esc(dayTitle())}</span>${lvlTag(dayLevel(Math.max(0,dayNum(daily.key)-1)),true)}</div>
     <h2 class="dayname">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</h2>
     <div class="qs">${chips}</div>
     <p class="status">${esc(status)}</p>
@@ -1957,7 +2004,7 @@ function startClock(item){clearInterval(clockTimer);const st=item.st,T=TIME_LIMI
 function timeUp(item){const st=item.st;if(st.done)return;
   st.timeout=document.hidden?"away":"up";
   document.dispatchEvent(new CustomEvent("pg:timeup"));
-  if(item.kind==="mashup")finish(item,st.got.length>0,st.pts||0);else finish(item,false,0);}
+  if(item.kind==="mashup")finish(item,st.got.length>0,st.pts||0);else if(item.kind==="fact")finish(item,st.best>0,st.best||0);else finish(item,false,0);}
 
 function render(){
   clearInterval(blitzTimer);clearInterval(clockTimer);cancelAnimationFrame(replayRaf);
@@ -1986,8 +2033,8 @@ function render(){
 
 function dots(st){return `<span class="chances">${[0,1,2].map(n=>`<i class="${n<st.guesses.length?"used":""}"></i>`).join("")} ${CHANCES-st.guesses.length} left</span>`;}
 function guessForm(ph,numeric){return `<form id="f" autocomplete="off"><div class="acwrap"><input type="text" id="g" placeholder="${ph}" ${numeric?'inputmode="decimal"':'autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="acl" aria-expanded="false"'}><ul id="acl" class="acl" role="listbox" hidden></ul></div><button class="btn" type="submit">Guess</button></form>`;}
-function controls(st,extra){const life=st.guesses.length>=2&&!st.mc?`<button class="btn ghost life" id="life">Show 4 options (${MC_PTS} pts)</button>`:"";
-  return `<div class="row">${extra||""}${life}<button class="btn ghost" id="pass">${st.got&&st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`;}
+function controls(st,extra,noLife){const life=!noLife&&st.guesses.length>=2&&!st.mc?`<button class="btn ghost life" id="life">Show 4 options (${MC_PTS} pts)</button>`:"";
+  return `<div class="row">${extra||""}${life}<button class="btn ghost" id="pass">${st.got&&st.got.length?"Finish":st.best?"Take "+st.best+" and finish":"Pass"}</button>${dots(st)}</div>`;}
 function mcBlock(st){return st.mc?`<div class="mc">${st.mc.opts.map((o,n)=>`<button class="btn ghost" data-mc="${n}">${esc(o)}</button>`).join("")}</div>`:"";}
 function fb(st){let h=`<div class="fb ${st.hint?(st.hintGood?"good":"bad"):""}" id="fb" aria-live="polite">${esc(st.hint||"")}</div>`;if(st.guesses.length)h+=`<div class="guesses">${st.guesses.map(g=>`<span>${esc(g)}</span>`).join("")}</div>`;return h;}
 function nextBtn(isDaily){return `<div class="row"><button class="btn" id="next">${isDaily?(daily.cur>=daily.items.length-1?"See today's score":"Next moment"):"Next"}</button></div>`;}
@@ -1996,7 +2043,7 @@ function promptCard(item,isDaily){
   const st=item.st,k=item.kind;
   const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
   const bsi=mode==="daily"&&bonusInfo(),isGate=bsi&&daily.items[bsi.slot]===item;
-  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""} ${item.topical?"topicalcard":""}">${item.topical?`<div class="topicband">${esc(item.topical)}</div>`:""}${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div><p class="rulebar">${KIND_RULE[k]}</p>`;
+  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""} ${item.topical?"topicalcard":""}">${item.topical?`<div class="topicband">${esc(item.topical)}</div>`:""}${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span>${lvlTag(itemLevel(item))}<span class="sport">${sportSprite(sport)}${esc(sport)}</span></div><p class="rulebar">${KIND_RULE[k]}</p>`;
   const live=!st.done;
   if(k==="player"){const b=PLAYERS[item.i];
     h+=`<div class="q">Who am I?</div><ol class="clues">`;
@@ -2007,8 +2054,8 @@ function promptCard(item,isDaily){
     h+=`<div class="q">${esc(b.q)}</div>${LIVE.on?`<p class="hint">Rarity is based on what other players answer.</p>`:""}`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type an answer"))+controls(st)+fb(st);
   }else if(k==="fact"){const b=FACTS[item.i];
-    h+=`<div class="q">${esc(b.q)}</div><p class="hint">First go 100, second 60, third 30.</p>`;
-    if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Your answer",true))+controls(st)+fb(st);
+    h+=`<div class="q">${esc(b.q)}</div>${ccRule(b)}<p class="hint">You get 3 guesses with higher or lower hints. Your best guess scores.</p>`;
+    if(live)h+=guessForm("Your answer",true)+controls(st,"",true)+fb(st);
   }else if(k==="photo"){const v=MEDIA.venues[item.i],s=st.done?3:st.clues;
     h+=`<div class="q">Where is this? Name the venue.</div><p class="hint">It starts zoomed in. Zooming out costs points.</p>`;
     h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}${credit(v)}</div>`;
@@ -2053,7 +2100,9 @@ function resultBox(item){
     h+=`<div class="ans">${[...b.a].sort((x,y)=>(liveTier(b,y.name)||y.t)-(liveTier(b,x.name)||x.t)).map(x=>`<span class="t${liveTier(b,x.name)||x.t} ${x.name===st.match?"you":""}">${esc(x.name)}</span>`).join("")}</div>`;
     h+=`<div class="legend"><span><em class="lg3"></em>Rare (100)</span><span><em></em>Common 40 / Deeper 70</span></div>`;
   }else if(k==="player"){const b=PLAYERS[item.i];h+=`<h3>${esc(b.name)}</h3>${st.viaMc?"":`<p>${st.ok?"Got it on clue "+st.clues+".":"Better luck next time."}</p>`}`;
-  }else if(k==="fact"){const b=FACTS[item.i];h+=`<h3>Answer: ${b.n}</h3>${b.info?`<p>${esc(b.info)}</p>`:""}`;
+  }else if(k==="fact"){const b=FACTS[item.i],c=ccBands(b);h+=`<h3>Answer: ${b.n}</h3>`;
+    if(st.bestGuess!=null)h+=`<p class="ccres">${st.pts===100?`Bullseye with ${esc(st.bestGuess)}.`:st.pts===60?`Your best guess, ${esc(st.bestGuess)}, was within ${esc(c.closeTxt)}: close, 60 points.`:st.pts===30?`Your best guess, ${esc(st.bestGuess)}, was within ${esc(c.nearTxt)}: near, 30 points.`:`No guess within ${esc(c.nearTxt)}.`}</p>`;
+    h+=ccRule(b)+(b.info?`<p>${esc(b.info)}</p>`:"");
   }else if(k==="photo"){const v=MEDIA.venues[item.i];h+=`<h3>${esc(v.name)}</h3><p>${esc(v.city)} &middot; ${esc(v.sport)}</p>`;
   }else if(k==="mashup"){h+=`<h3>${st.got.length} of 4 named</h3>`;
   }else if(k==="replay"){const r=REPLAYS[item.i];h+=`<h3>${esc(r.answer)}</h3><p>${st.ok?(st.clues===1?"Straight from the bare replay.":"Got it with clues."):"It's replaying with every clue."}</p>`;
@@ -2103,12 +2152,19 @@ function bindPrompt(item){
       else if(item.ids.some(id=>hit(MEDIA.athletes[id].al,n)))st.hint="Already got them.";
       else{miss(item,v,"None of these four.");if(!st.done&&st.clues<3)st.clues++;}}
     else{const num=parseFloat(v.replace(/[^0-9.\-]/g,""));if(isNaN(num)){$("#fb").textContent="Numbers only for this one.";$("#fb").className="fb bad";return;}
-      const b=FACTS[item.i];if(Math.abs(num-b.n)<1e-9){finish(item,true,FACT_PTS[st.guesses.length]);return;}miss(item,v,num<b.n?"Higher.":"Lower.");}
+      const b=FACTS[item.i],sc=ccScore(b,num),c=ccBands(b);st.guesses.push(v);
+      if(sc===100){st.bestGuess=v;finish(item,true,100);return;}
+      if(sc>(st.best||0)){st.best=sc;st.bestGuess=v;}
+      const dir=num<b.n?"Higher.":"Lower.";
+      st.hint=sc===60?`${dir} Close: within ${c.closeTxt}, so 60 is banked.`:sc===30?`${dir} Near: within ${c.nearTxt}, so 30 is banked.`:`${dir} Not within ${c.nearTxt} yet.`;
+      if((st.best||0)>sc)st.hint+=` Your best so far still gets ${st.best}.`;
+      st.hintGood=sc>0;if(sc===0)brick();
+      if(st.guesses.length>=CHANCES){finish(item,(st.best||0)>0,st.best||0);return;}}
     if(!st.done){save();render();setTimeout(()=>{const x=$("#g");x&&x.focus();},20);}};
   $("#f").onsubmit=e=>{e.preventDefault();submit(g.value);};
   if(k!=="fact")autocomplete(g,v=>submit(v));
   if($("#more"))$("#more").onclick=()=>{if(st.clues<3){st.clues++;save();render();}};
-  $("#pass").onclick=()=>finish(item,k==="mashup"&&st.got.length>0,k==="mashup"?st.pts:0);
+  $("#pass").onclick=()=>k==="fact"?finish(item,st.best>0,st.best||0):finish(item,k==="mashup"&&st.got.length>0,k==="mashup"?st.pts:0);
   if(matchMedia("(pointer:fine)").matches)setTimeout(()=>g&&g.focus(),30);
 }
 
