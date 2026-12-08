@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Moments is a daily sport memory game with five prompts a day: open calls where rarer answers score more, Who am I clue ladders, exact facts, zoomed-in venue photos, athlete mashups, timelines and a 60-second blitz. Four prompts are shared worldwide and one Home Round comes from the player's chosen country. A trivia quiz in the style of a daily puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Doto:wght@900&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Doto:wght@900&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>/*
 VOICE: game-night arena, playful but readable
 IDEA: the app is a basketball court at night; the header is the arena scoreboard
@@ -331,6 +331,71 @@ form{margin-top:12px}
 .homegrid>.trialcard{grid-area:trial}
 .homegrid{grid-template-areas:"hero" "today" "trial" "stats" "btns" "week"}
 @media (min-width:900px){.homegrid{grid-template-areas:"hero" "today" "trial" "stats" "btns" "week"}.tv{padding:10px}}
+
+/* ===== refined: serious type and finish, court personality kept ===== */
+:root{--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--wood1:#d6995c;--wood2:#d19356;--wood3:#d4975a}
+body{font:16px/1.5 var(--sans);letter-spacing:0}
+.tabs button,.homebtn{font:600 12px/1 var(--sans)}
+.kind{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px}
+.sport{font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.homeband{font:700 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.q{font:700 22px/1.25 var(--sans);letter-spacing:-.01em}
+.hint{font:400 14px/1.45 var(--sans)}
+.clues li{font:500 16px/1.45 var(--sans)}
+.clues li small{font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.clues li.locked{font:500 13px/1.3 var(--sans)}
+input[type=text]{font-family:var(--sans);font-size:17px}
+.btn{font:700 15px/1 var(--sans);letter-spacing:.01em;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 0 0 2px var(--ink)}
+.btn.ghost{font:600 13px/1 var(--sans);box-shadow:0 0 0 1.5px var(--ink)}
+.btn.life{box-shadow:0 0 0 1.5px var(--ink),inset 0 -3px 0 var(--amber)}
+.chances{font:600 12px/1 var(--sans)}
+.fb{font:600 13px/1.4 var(--sans)}
+.guesses span{font:500 13px/1.3 var(--sans);box-shadow:0 0 0 1px var(--bad)}
+.card{box-shadow:0 0 0 2px var(--ink),0 6px 18px rgba(43,26,14,.18)}
+.homecard{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 3px var(--amber),0 6px 18px rgba(43,26,14,.18)}
+.board{box-shadow:0 0 0 2px var(--ink),0 6px 18px rgba(43,26,14,.18)}
+.pip{box-shadow:0 0 0 2px var(--ink)}
+.pip b{font-family:var(--sans);font-weight:700}
+.pip.homepip{box-shadow:0 0 0 2px var(--ink),inset 0 -3px 0 var(--amber)}
+.result{box-shadow:0 0 0 2px var(--ink)}
+.result h3{font:700 19px/1.3 var(--sans)}
+.result p{font:400 14px/1.45 var(--sans)}
+.ans span{font:500 13px/1.3 var(--sans)}
+.legend{font:500 11px/1.4 var(--sans)}
+.credit{font:400 11px/1.4 var(--sans)}
+.mc .btn,.rpopts .btn{font:500 15px/1.3 var(--sans);box-shadow:0 0 0 1.5px var(--ink)}
+.tl button{font:500 15px/1.35 var(--sans);box-shadow:0 0 0 1.5px var(--ink)}
+.tl .num{font:700 13px/1 var(--sans)}
+.tile .n{font:700 11px/24px var(--sans)}
+.tile .tag{font:600 12px/1.3 var(--sans)}
+.count{font:600 13px/1 var(--sans)}
+.ph,.tile,.tv,.blitzbar{box-shadow:0 0 0 2px var(--ink)}
+.end h2{font:700 22px/1.25 var(--sans)}
+.breakdown div{font:500 14px/1.35 var(--sans)}
+.stats span{font:600 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.sharecard p{font:400 12px/1.4 var(--sans)}
+.tag{font:500 17px/1.45 var(--sans);box-shadow:0 0 0 2px var(--ink)}
+.status{font:600 13px/1.4 var(--sans)}
+.qchip{font:700 10px/1 var(--sans);letter-spacing:.06em;box-shadow:0 0 0 1.5px var(--ink)}
+.qchip b{font:600 12px/1 var(--sans)}
+.qchip.home{box-shadow:0 0 0 1.5px var(--ink),inset 0 -3px 0 var(--amber)}
+.weekhead{font:700 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.week div{font:600 9px/1.3 var(--sans);letter-spacing:.06em;box-shadow:0 0 0 1.5px var(--ink)}
+.week div b{font:600 11px/1.2 var(--sans)}
+.how{font:400 14px/1.5 var(--sans);box-shadow:0 0 0 2px var(--ink)}
+.how summary{font:700 13px/1.4 var(--sans)}
+.foot{font:500 11px/1.4 var(--sans)}
+.livenote{font:400 12px/1.4 var(--sans)}
+.trialcard{box-shadow:0 0 0 2px var(--ink),inset 0 -4px 0 #6b3fa0,0 6px 18px rgba(43,26,14,.18)}
+.trialtag{font:700 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.trialsub{font:400 14px/1.45 var(--sans)}
+.modal h2{font:400 26px/1.1 "Anton",Impact,sans-serif;letter-spacing:.02em}
+.homes .btn{font:700 15px/1.3 var(--sans)}
+.homes .btn small{font:400 13px/1.35 var(--sans)}
+.acl li{font:500 15px/1.3 var(--sans)}
+.acl{box-shadow:0 0 0 2px var(--ink),0 8px 20px rgba(43,26,14,.2)}
+.sharecard img{box-shadow:0 0 0 2px var(--ink)}
+@media (min-width:900px){.q{font-size:28px}.clues li{font-size:18px}.btn{font-size:16px}.btn.ghost{font-size:14px}}
 </style>
 </head>
 <body>
