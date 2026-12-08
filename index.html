@@ -474,6 +474,23 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .tro{position:relative}.tro i{position:absolute;top:0;right:8px;font:800 11px/1 var(--sans);font-style:normal;background:#ffcc33;padding:3px 5px;box-shadow:0 0 0 1.5px var(--ink)}
 .tro.today{outline:2px dashed #e3b23c;outline-offset:4px}.tro.today b{color:var(--ink)}
 .prizeline{display:flex;align-items:center;gap:12px;margin:4px 0 8px;font:500 16px/1.4 var(--sans)}.prizeline svg{flex:none}
+/* ---- trophy cabinet page ---- */
+.homegrid{grid-template-areas:"hero" "today" "stats" "btns"}
+@media (min-width:900px){.homegrid{grid-template-areas:"hero" "today" "stats" "btns"}}
+.homebtns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.homebtns .cabbtn{grid-column:1/-1;background:var(--ink);color:#ffcc33;box-shadow:0 0 0 1.5px var(--ink),inset 0 -3px 0 #e3b23c}
+.cabpage{max-width:680px;margin:0 auto}
+.cabpage .cabhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.cabtitle{margin:0;font:400 34px/1 "Anton",Impact,sans-serif;letter-spacing:.02em}
+.cabcount{font:900 26px/1 "Doto",monospace;color:var(--paint)}
+.cabpage .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;margin-top:14px;padding:14px 8px 18px;background:#3a2414;box-shadow:inset 0 -8px 0 #8d5a32,0 0 0 2px var(--ink)}
+.cabpage .tro{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;background:#2b1a0e;box-shadow:inset 0 -4px 0 #5b3a28}
+.cabpage .tro b{font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#e6d3b6}
+.cabpage .tro.locked b{color:#8d7458;font-size:14px}
+.cabpage .tro.locked svg{opacity:1}
+.cabpage .tro.won{box-shadow:inset 0 -4px 0 #5b3a28,0 0 0 2px #e3b23c}
+@media (min-width:600px){.cabpage .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.trophyreveal .btn{margin-top:10px;background:#ffcc33;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -503,7 +520,7 @@ input[type=text]{font-family:var(--sans);font-size:17px}
       <li><b>Mashup:</b> four zoomed-in athletes, 25 each (18, then 10 as it zooms out).</li>
       <li><b>Timeline:</b> tap four moments into order. 100, 60 or 30.</li>
       <li><b>Blitz:</b> 60 seconds to name as many as you can, up to 100.</li>
-      <li><b>Bonus Shot:</b> one moment a day is marked with a star. Score 100 on it to unlock a bonus replay. Name the moment to win a trophy for your cabinet.</li>
+      <li><b>Bonus Shot:</b> one moment a day is marked with a star. Score 100 on it to unlock a bonus replay. Name the moment to win a trophy from that sport for your trophy cabinet.</li>
       <li><b>Stuck?</b> After two misses you can ask for four options, worth 20.</li>
       <li><b>The week:</b> Sun Sunday Session, Mon and Wed Mixed Bag, Tue Where Is This?, Thu Theme Day, Fri Mashup Friday, Sat Grand Final Day. Each day runs easy to hard.</li>
       <li>Photos come from Wikimedia Commons, credited under each one.</li>
@@ -1262,7 +1279,7 @@ function leaveTrial(){if(TRIAL){daily=realDaily;TRIAL=false;}}
 function trialSummary(){const t=store.get(trialKey(),null);if(!t)return "Not played yet";const tot=t.items.reduce((a,x)=>a+x.st.pts,0);return t.items.every(x=>x.st.done)?`Played: ${tot} / 500`:`In progress: ${tot} points so far`;}
 
 /* ============================ STATE ============================ */
-let mode="home";
+let mode=location.hash==="#cabinet"?"cabinet":"home";
 const KEY=todayKey(), DAY=dayNum(KEY);
 let HOME=store.get("mw-home",undefined); // undefined = never chosen, null = worldwide only
 function fresh(){return {guesses:[],clues:1,done:false,pts:0,ok:false,match:null,hint:"",got:[],sel:[],found:[],started:null,mc:null};}
@@ -1353,7 +1370,7 @@ const RANKS=[
  {min:0,name:"ROOKIE",tier:"plain",col:"#fff7ea",blurb:"Tough one. New set tomorrow."}];
 const rankOf=t=>RANKS.find(r=>t>=r.min);
 function badgesOf(items,streak){
-  const out=[],clueKinds=["player","photo","replay"],bw=bonusInfo();if(bw&&bw.won)out.push({name:prizeOf(bw).name,desc:"Bonus trophy won"});
+  const out=[],clueKinds=["player","photo","replay"],bw=bonusInfo();if(bw&&bw.won)out.push({name:"Trophy won",desc:"Bonus round"});
   if(items.every(x=>x.st.pts>0&&!(x.st.guesses||[]).length&&!x.st.mc))out.push({name:"Clean Sheet",desc:"No misses all day"});
   if(items.some(x=>x.kind==="open"&&x.st.ok&&(x.st.tier||((OPEN[x.i].a.find(a=>a.name===x.st.match)||{}).t))===3))out.push({name:"Deep Cut",desc:"A rare answer"});
   const cl=items.filter(x=>clueKinds.includes(x.kind));
@@ -1418,25 +1435,28 @@ Object.assign(SPRITES,{
  melbcup:[["#e3b23c","M5 0h2v1H5zM2 1h8v1H2zM1 2h2v1H1zM9 2h2v1H9zM1 3h1v2H1zM10 3h1v2h-1zM3 2h6v4H3zM4 6h4v1H4zM5 7h2v2H5zM3 9h6v1H3z"],["#fff1c2","M4 2h1v3H4z"],["#2b1a0e","M2 10h8v2H2z"]],
  jacket:[["#1f6b3a","M2 1h3v1H2zM7 1h3v1H7zM1 2h10v1H1zM0 3h12v2H0zM1 5h10v7H1z"],["#fff7ea","M5 2h2v4H5z"],["#e3b23c","M2 6h2v1H2z"],["#15502b","M4 2h1v8H4zM7 2h1v8H7z"]],
  rosewater:[["#c9ced6","M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"],["#8d939b","M4 2h4v1H4zM2 4h1v4H2zM9 4h1v4H9zM4 9h4v1H4z"],["#e3b23c","M5 5h2v2H5z"]]});
+Object.assign(SPRITES,{
+ medal:[["#c4441a","M2 0h3v4H2zM7 0h3v4H7z"],["#1d5fa8","M4 0h4v3H4z"],["#e3b23c","M4 4h4v1H4zM3 5h6v1H3zM2 6h8v4H2zM3 10h6v1H3zM4 11h4v1H4z"],["#a8791c","M5 7h2v2H5z"]],
+ torch:[["#ff3b2f","M5 0h2v1H5zM4 1h4v2H4z"],["#ffcc33","M5 2h2v2H5zM4 3h4v1H4z"],["#c9ced6","M3 4h6v2H3z"],["#8d7458","M5 6h2v6H5z"],["#e6d3b6","M4 6h1v1H4zM7 6h1v1H7z"]],
+ boot:[["#e3b23c","M3 0h3v6H3zM3 6h6v2H3zM2 8h9v2H2zM1 10h10v1H1z"],["#fff1c2","M4 1h1v4H4z"],["#2b1a0e","M2 11h1v1H2zM5 11h1v1H5zM8 11h1v1H8z"]],
+ belt:[["#b3261e","M0 4h12v4H0z"],["#e3b23c","M3 2h6v8H3z"],["#1d5fa8","M5 4h2v4H5z"],["#fff1c2","M4 3h1v1H4z"]],
+ chequer:[["#2b1a0e","M3 0h1v5H3zM4 0h2v1H4zM6 1h2v1H6zM4 2h2v1H4zM6 3h2v1H6z"],["#ffffff","M6 0h2v1H6zM4 1h2v1H4zM6 2h2v1H6zM4 3h2v1H4z"],["#e3b23c","M3 5h6v3H3zM4 8h4v1H4zM5 9h2v1H5z"],["#2b1a0e","M3 10h6v2H3z"]]});
 const TROPHIES=[
- {id:"stanley",name:"Stanley Cup",sport:"Ice hockey",sprite:"stanley"},
- {id:"americas",name:"America's Cup",sport:"Sailing",sprite:"americas"},
- {id:"webbellis",name:"Webb Ellis Cup",sport:"Rugby",sprite:"webbellis"},
- {id:"claret",name:"Claret Jug",sport:"Golf",sprite:"claret"},
- {id:"obrien",name:"Larry O'Brien Trophy",sport:"Basketball",sprite:"obrien"},
- {id:"lombardi",name:"Vince Lombardi Trophy",sport:"NFL",sprite:"lombardi"},
- {id:"ashes",name:"The Ashes Urn",sport:"Cricket",sprite:"ashes"},
- {id:"melbcup",name:"Melbourne Cup",sport:"Racing",sprite:"melbcup"},
- {id:"jacket",name:"Green Jacket",sport:"Golf",sprite:"jacket"},
- {id:"rosewater",name:"Venus Rosewater Dish",sport:"Tennis",sprite:"rosewater"}];
+ {id:"medal",sprite:"medal",sport:"Athletics"},{id:"webbellis",sprite:"webbellis",sport:"Rugby"},{id:"torch",sprite:"torch",sport:"Olympics"},
+ {id:"stanley",sprite:"stanley",sport:"Ice hockey"},{id:"obrien",sprite:"obrien",sport:"Basketball"},{id:"lombardi",sprite:"lombardi",sport:"NFL"},
+ {id:"boot",sprite:"boot",sport:"Football"},{id:"ashes",sprite:"ashes",sport:"Cricket"},{id:"rosewater",sprite:"rosewater",sport:"Tennis"},
+ {id:"claret",sprite:"claret",sport:"Golf"},{id:"jacket",sprite:"jacket",sport:"Golf"},{id:"melbcup",sprite:"melbcup",sport:"Racing"},
+ {id:"americas",sprite:"americas",sport:"Sailing"},{id:"belt",sprite:"belt",sport:"Boxing"},{id:"chequer",sprite:"chequer",sport:"Motorsport"}];
+const REPLAY_TROPHY={bolt:"medal",wilko:"webbellis",freeman:"torch"};
 function sprMono(name,size,col){const s=SPRITES[name]||SPRITES.trophy;return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${s.map(([,d])=>`<path fill="${col}" d="${d}"/>`).join("")}</svg>`;}
-function bonusInfo(){if(!daily||daily.trial)return null;if(!daily.bonus||!daily.bonus.prize){const dn=Math.max(0,dayNum(daily.key)-1),old=daily.bonus||{};
-  daily.bonus={slot:old.slot??hash("bonus:"+daily.key)%daily.items.length,i:old.i??dn%REPLAYS.length,st:old.st||fresh(),earned:!!old.earned,done:!!old.done,won:!!old.won,prize:TROPHIES[dn%TROPHIES.length].id};}return daily.bonus;}
+function bonusInfo(){if(!daily||daily.trial)return null;const dn=Math.max(0,dayNum(daily.key)-1);
+  if(!daily.bonus)daily.bonus={slot:hash("bonus:"+daily.key)%daily.items.length,i:dn%REPLAYS.length,st:fresh(),earned:false,done:false,won:false};
+  daily.bonus.prize=REPLAY_TROPHY[REPLAYS[daily.bonus.i].scene]||"medal";return daily.bonus;}
 const prizeOf=b=>TROPHIES.find(t=>t.id===b.prize)||TROPHIES[0];
-const cabinet=()=>store.get("mw-cabinet2",{});
+const cabinet=()=>store.get("mw-cabinet3",{});
 function bonusCard(){const b=bonusInfo(),r=REPLAYS[b.i],st=b.st,stage=st.clues,t=prizeOf(b);
-  return `<div class="card bonuscard"><div class="bonusband">&#9733; Bonus round &middot; playing for the ${esc(t.name)}</div>
-  <div class="prizeline">${spr(t.sprite,40)}<span>Name this moment to win the <b>${esc(t.name)}</b> for your trophy cabinet.</span></div>
+  return `<div class="card bonuscard"><div class="bonusband">&#9733; Bonus round &middot; play for a trophy</div>
+  <div class="prizeline">${spr(t.sprite,44)}<span>Name this moment to win this trophy for your cabinet.</span></div>
   <p class="hint">One pick. Watch it as often as you like, and add clues if you need them.</p>
   <div class="tv"><canvas id="rpcv" width="${RP.W}" height="${RP.H}" role="img" aria-label="Pixel replay of a famous sporting moment"></canvas>
   <div class="tvbar"><span><b>&#9679; BONUS REPLAY</b> ${["NO CLUES","SCOREBOARD ON","SCOREBOARD + HINT"][stage-1]}</span><span class="stagepips" aria-hidden="true"><i class="on"></i><i class="${stage>=2?"on":""}"></i><i class="${stage>=3?"on":""}"></i></span></div></div>
@@ -1447,16 +1467,16 @@ function bindBonus(){const b=bonusInfo(),r=REPLAYS[b.i],item={kind:"replay",i:b.
   $("#rpAgain").onclick=()=>playReplay(item);
   if($("#more"))$("#more").onclick=()=>{if(b.st.clues<3){b.st.clues++;save();render();}};
   document.querySelectorAll("[data-bp]").forEach(btn=>btn.onclick=()=>{const o=r.opts[+btn.dataset.bp];b.done=true;b.st.done=true;b.st.pick=o;b.won=o===r.answer;
-    if(b.won){const t=prizeOf(b),c=cabinet(),e=c[t.id]||{count:0,first:daily.key};e.count++;e.last=daily.key;c[t.id]=e;store.set("mw-cabinet2",c);}else brick();
+    if(b.won){const t=prizeOf(b),c=cabinet(),e=c[t.id]||{count:0,first:daily.key,moment:r.answer};e.count++;e.last=daily.key;c[t.id]=e;store.set("mw-cabinet3",c);}else brick();
     save();render();window.scrollTo(0,0);if(b.won){fxAdd(`<div class="pop">TROPHY WON!</div>`,1500);setTimeout(confetti,300);}});}
 function bonusResultHTML(){const b=bonusInfo();if(!b||!b.earned||!b.done)return "";const r=REPLAYS[b.i],t=prizeOf(b),n=(cabinet()[t.id]||{}).count||0;
-  return b.won?`<div class="trophyreveal"><div class="tsprite">${spr(t.sprite,84)}</div><span class="tlabel">Bonus round won${n>1?" &middot; &times;"+n:""}</span><span class="tname">${esc(t.name)}</span><span class="tsub">You named ${esc(r.answer)}. It's in your trophy cabinet.</span></div>`
-   :`<div class="bonusmiss"><b>Bonus round: so close.</b> It was ${esc(r.answer)}. The ${esc(t.name)} will be up for grabs again.</div>`;}
-function cabinetHTML(){const c=cabinet(),won=TROPHIES.filter(t=>c[t.id]).length,b=bonusInfo(),today=b?prizeOf(b):null;
-  return `<div class="cabinet"><div class="cabhead"><h3 class="weekhead">Trophy cabinet</h3><span>${won} of ${TROPHIES.length}</span></div><div class="shelf">${TROPHIES.map(t=>{const e=c[t.id];
-    return e?`<div class="tro won">${spr(t.sprite,44)}<b>${esc(t.name)}</b>${e.count>1?`<i>&times;${e.count}</i>`:""}</div>`:`<div class="tro locked ${today&&today.id===t.id?"today":""}">${sprMono(t.sprite,44,"#3a2a1c")}<b>${today&&today.id===t.id?"Up for grabs today":esc(t.name)}</b></div>`;}).join("")}</div>
-  <p class="cabnote">Score 100 on the day's &#9733; Bonus Shot to unlock a bonus replay. Name the moment to win that day's trophy.</p></div>`;}
-
+  return b.won?`<div class="trophyreveal"><div class="tsprite">${spr(t.sprite,84)}</div><span class="tlabel">Bonus round won${n>1?" &middot; &times;"+n:""}</span><span class="tname">Trophy won</span><span class="tsub">You named ${esc(r.answer)}. It's in your trophy cabinet.</span><button class="btn ghost" id="toCab">See your cabinet</button></div>`
+   :`<div class="bonusmiss"><b>Bonus round: so close.</b> It was ${esc(r.answer)}. That trophy will be up for grabs again.</div>`;}
+function cabinetPage(){const c=cabinet(),won=TROPHIES.filter(t=>c[t.id]).length;
+  return `<div class="cabpage"><div class="card"><div class="cabhead"><h2 class="cabtitle">Trophy cabinet</h2><span class="cabcount">${won} / ${TROPHIES.length}</span></div>
+  <p class="hint">Score 100 on the day's &#9733; Bonus Shot to unlock a bonus replay. Name the moment to win a trophy from that sport.</p>
+  <div class="shelf">${TROPHIES.map(t=>{const e=c[t.id];return e?`<div class="tro won" title="${esc(e.moment||"")}">${spr(t.sprite,56)}${e.count>1?`<i>&times;${e.count}</i>`:""}<b>${esc(t.sport)}</b></div>`:`<div class="tro locked">${sprMono(t.sprite,56,"#5b3a28")}<b>?</b></div>`;}).join("")}</div>
+  <div class="row"><button class="btn" id="cabBack">Back to home</button></div></div></div>`;}
 /* ============================ HOME PAGE ============================ */
 const WEEK_SHORT=["Sunday","Mixed","Where?","Mixed","Theme","Mashup","Final"];
 const DOW_NAME=["SUN","MON","TUE","WED","THU","FRI","SAT"];
@@ -1484,14 +1504,15 @@ function homeHTML(){
     <button class="btn big" id="playBtn">${cta}</button>
   </div>
   <div class="stats homestats"><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.best||0}</b><span>Best</span></div><div><b>${s.played||0}</b><span>Played</span></div></div>
-  ${cabinetHTML()}
   <div class="homebtns">
     <button class="btn ghost" id="hUnl">Unlimited</button>
     <button class="btn ghost" id="hHome">${HOME?"Home: "+esc(HOMES[HOME]):"Pick a home"}</button>
     <button class="btn ghost" id="hHow">How to play</button>
+    <button class="btn ghost cabbtn" id="hCab">Trophy cabinet &middot; ${TROPHIES.filter(t=>cabinet()[t.id]).length}/${TROPHIES.length}</button>
   </div></div>`;}
 function bindHome(){
   $("#playBtn").onclick=()=>{mode="daily";render();window.scrollTo(0,0);};
+  $("#hCab").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};
   $("#hUnl").onclick=()=>{mode="unl";render();window.scrollTo(0,0);};
   $("#hHome").onclick=openModal;
   $("#hHow").onclick=()=>{const d=document.querySelector(".how");d.open=true;d.scrollIntoView({behavior:reduceMotion?"auto":"smooth"});};}
@@ -1515,6 +1536,7 @@ function render(){
   document.body.classList.toggle("onhome",mode==="home");
   $("#tabHome").classList.toggle("on",mode==="home");
   if(mode==="home"){app.innerHTML=homeHTML();bindHome();return;}
+  if(mode==="cabinet"){app.innerHTML=cabinetPage();$("#cabBack").onclick=()=>{mode="home";render();window.scrollTo(0,0);};return;}
   if(mode==="daily"){
     const total=daily.items.reduce((s,x)=>s+x.st.pts,0);
     let h='<div class="track">'+daily.items.map((x,n)=>{const c=x.st.done?(x.st.pts>0?"ok":"miss"):(n===daily.cur?"cur":"");const bs=bonusInfo(),isB=bs&&bs.slot===n;return `<div class="pip ${c} ${x.home?"homepip":""} ${isB?"bonuspip":""}" title="${KIND_LABEL[x.kind]}${x.home?" · "+esc(homeLabel(x)):""}${isB?" · Bonus Shot":""}">${isB?"&#9733; ":""}${QTR[n]}${x.st.done?"<b>"+x.st.pts+"</b>":(n===daily.cur?"<b>LIVE</b>":"<b>-</b>")}</div>`;}).join("")+'</div>';
@@ -1539,7 +1561,7 @@ function promptCard(item,isDaily){
   const st=item.st,k=item.kind;
   const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
   const bsi=mode==="daily"&&bonusInfo(),isGate=bsi&&daily.items[bsi.slot]===item;
-  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div>`;
+  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""}">${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here to play for a trophy</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span><span class="sport">${sportSprite(sport)}${esc(sport)}</span></div>`;
   const live=!st.done;
   if(k==="player"){const b=PLAYERS[item.i];
     h+=`<div class="q">Who am I?</div><ol class="clues">`;
@@ -1717,7 +1739,7 @@ function endCard(total){const s=store.get("mw-stats",{played:0,best:0,streak:0})
   h+=`<div class="stats"><div><b>${s.played}</b><span>Played</span></div><div><b>${s.best}</b><span>Best</span></div><div><b>${s.streak}</b><span>Streak</span></div></div>`;
   h+=`<div class="sharecard"><img id="shareimg" alt="Your Moments card: ${R.name}, ${total} out of 500" width="360" height="450"><p>Long-press or right-click the card to save it.</p></div>`;
   h+=`<div class="row sharerow"><button class="btn gold" id="shareBtn">Share</button><button class="btn ghost" id="shareImg">Copy image</button><button class="btn ghost" id="share">Copy text</button><button class="btn ghost" id="goUnl">Keep playing</button></div><div class="fb" id="sfb" aria-live="polite"></div></div>`;return h;}
-function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};drawShare(total);$("#shareImg").onclick=copyShareImage;$("#shareBtn").onclick=()=>shareNative(total);
+function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};if($("#toCab"))$("#toCab").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};drawShare(total);$("#shareImg").onclick=copyShareImage;$("#shareBtn").onclick=()=>shareNative(total);
   $("#share").onclick=()=>{const txt=shareText(total);const done=()=>{$("#sfb").textContent="Copied. Paste it in the group chat.";$("#sfb").className="fb good";};
     try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done));}catch(e){fallback(txt,done);}};}
 function fallback(t,cb){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");cb();}catch(e){}a.remove();}
