@@ -516,6 +516,14 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .fmt{font:400 11px/1 Silkscreen,monospace;padding:8px 12px;background:transparent;color:var(--ink);border:2px solid var(--ink);cursor:pointer}
 .fmt.on{background:var(--ink);color:#fff7ea}
 .sharecard img{height:auto}
+.grid4{position:relative}
+.cred{position:absolute;right:6px;bottom:6px;z-index:3;font:400 11px/1.4 var(--sans,Archivo,sans-serif)}
+.cred summary{list-style:none;cursor:pointer;width:22px;height:22px;border-radius:50%;background:rgba(20,13,8,.72);color:#fff7ea;border:1.5px solid #fff7ea;display:grid;place-items:center;font:italic 700 13px/1 Georgia,serif;margin-left:auto}
+.cred summary::-webkit-details-marker{display:none}
+.cred summary:focus-visible{outline:2px solid #ffcc33;outline-offset:2px}
+.cred[open] summary{background:#fff7ea;color:#140d08}
+.credbox{position:absolute;right:0;bottom:28px;width:min(280px,calc(100vw - 48px));background:rgba(20,13,8,.94);color:#f1e3cf;padding:8px 10px;box-shadow:0 0 0 2px #140d08}
+.credbox a{color:#ffcc33}
 </style>
 </head>
 <body>
@@ -548,7 +556,7 @@ input[type=text]{font-family:var(--sans);font-size:17px}
       <li><b>Bonus Shot:</b> one moment a day is marked with a star. Score 100 on it to unlock a bonus replay. Name the moment to win a trophy from that sport for your trophy cabinet.</li>
       <li><b>Stuck?</b> After two misses you can ask for four options, worth 20.</li>
       <li><b>The week:</b> Sun Sunday Session, Mon and Wed Mixed Bag, Tue Where Is This?, Thu Theme Day, Fri Mashup Friday, Sat Grand Final Day. Each day runs easy to hard.</li>
-      <li>Photos come from Wikimedia Commons, credited under each one.</li>
+      <li>Photos come from Wikimedia Commons. Tap the i on any photo for its credit.</li>
     </ul>
   </details>
   <div class="foot">New set every day at midnight, your local time. <a href="credits.html">Photo credits</a></div>
@@ -1571,7 +1579,8 @@ function bindHome(){
 const $=s=>document.querySelector(s), app=$("#app");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function licLink(m){return /^https:\/\//.test(m.licurl||"")?`<a href="${esc(m.licurl)}" target="_blank" rel="noopener license">${esc(m.lic)}</a>`:esc(m.lic);}
-function credit(m){return `<div class="credit">Photo: ${esc(m.by)}, ${licLink(m)}, via <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Cropped and resized.</div>`;}
+function credInfo(inner){return `<details class="cred"><summary aria-label="Photo credit">i</summary><div class="credbox">${inner} <a href="credits.html">All credits</a></div></details>`;}
+function credit(m){return credInfo(`Photo: ${esc(m.by)}, ${licLink(m)}, via <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Cropped and resized.`);}
 function img(m,z){return `<img src="${esc(m.src)}" alt="Mystery photo" style="transform:scale(${z})" referrerpolicy="no-referrer" onerror="imgFail()">`;}
 let blitzTimer=null;
 function homeLabel(it){return it.home==="bonus"?"Bonus round":it.home?"Home Round · "+HOMES[it.home]:"";}
@@ -1626,14 +1635,14 @@ function promptCard(item,isDaily){
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Your answer",true))+controls(st)+fb(st);
   }else if(k==="photo"){const v=MEDIA.venues[item.i],s=st.done?3:st.clues;
     h+=`<div class="q">Where is this? Name the venue.</div><p class="hint">It starts zoomed in. Zooming out costs points.</p>`;
-    h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}</div>${credit(v)}`;
+    h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}${credit(v)}</div>`;
     if(s>=2)h+=`<ol class="clues"><li><small>Hint</small>${esc(v.sport)}</li>${s>=3?`<li><small>Hint</small>${esc(v.city)}</li>`:""}</ol>`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Name the venue"))+controls(st,st.mc?"":`<button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out (${PHOTO_PTS[Math.min(st.clues,2)]} pts)</button>`)+fb(st);
   }else if(k==="mashup"){const s=st.done?3:st.clues;
     h+=`<div class="q">Name all four athletes.</div><p class="hint">25 each while zoomed in, then 18, then 10. A wrong guess zooms everyone out.</p><div class="grid4" id="ph">`;
     item.ids.forEach((id,n)=>{const a=MEDIA.athletes[id],g=st.got.find(x=>x.id===id),show=g||st.done;
       h+=`<div class="tile ${g?"got":""}">${img(a,show?1:MASH_ZOOM[s-1])}<span class="n">${n+1}</span>${show?`<span class="tag">${esc(a.name)}${g?" +"+g.pts:""}</span>`:""}</div>`;});
-    h+=`</div><div class="credit">Photos: ${item.ids.map(id=>{const a=MEDIA.athletes[id];return `${esc(a.by)} (${licLink(a)})`;}).join(", ")}, via Wikimedia Commons. Cropped and resized. <a href="credits.html">All credits</a></div>`;
+    h+=credInfo(`Photos: ${item.ids.map(id=>{const a=MEDIA.athletes[id];return `${esc(a.by)} (${licLink(a)})`;}).join(", ")}, via Wikimedia Commons. Cropped and resized.`)+`</div>`;
     if(live)h+=guessForm("Name any of them")+`<div class="row"><button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out</button><button class="btn ghost" id="pass">${st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`+fb(st);
   }else if(k==="replay"){h+=replayCard(item);
   }else if(k==="timeline"){const t=TIMELINES[item.i],order=st.done?[0,1,2,3].sort((a,b)=>t.e[a][1]-t.e[b][1]):perm(4,500+item.i);
