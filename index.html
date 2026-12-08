@@ -2283,6 +2283,18 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
       noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;
       for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=(b+0.02*w)/1.02;d[i]=b*3.5;} // brown-ish noise
       return ctx;}
+    let unlocked=false,silentEl=null;
+    function unlock(){ // phones: let sound play with the iPhone silent switch on, and prime the audio engine inside a tap
+      try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}
+      if(!navigator.audioSession&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document){
+        if(!silentEl){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+          w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+          v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
+          silentEl=document.createElement("audio");silentEl.setAttribute("playsinline","");silentEl.setAttribute("x-webkit-airplay","deny");silentEl.loop=true;silentEl.preload="auto";
+          silentEl.src="data:audio/wav;base64,"+btoa(String.fromCharCode(...b));}
+        silentEl.play().catch(()=>{});}
+      if(!unlocked&&ctx){try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0);unlocked=true;}catch(e){}}}
+    document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden){if(silentEl)silentEl.pause();}else if(on&&ctx.state!=="running")ctx.resume().catch(()=>{});});
     const now=()=>ctx.currentTime;
     function noise(){const n=ctx.createBufferSource();n.buffer=noiseBuf;n.loop=true;return n;}
     function env(g,t,a,peak,hold,rel){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(0.0001,t+a+hold+rel);}
@@ -2307,8 +2319,8 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
         o.connect(g).connect(master);o.start(t);lfo.start(t);o.stop(t+len+0.05);lfo.stop(t+len+0.05);t+=len+0.12;});}
     const api={
       get on(){return on;},
-      toggle(){on=!on;try{localStorage.setItem("pg-sound",on?"on":"off");}catch(e){}init();if(master)master.gain.setTargetAtTime(on?0.9:0,now(),0.05);if(on){ctx.resume();startAmb();api.blip();}return on;},
-      wake(){if(!on)return;if(!init())return;ctx.resume();startAmb();},
+      toggle(){on=!on;try{localStorage.setItem("pg-sound",on?"on":"off");}catch(e){}init();if(master)master.gain.setTargetAtTime(on?0.9:0,now(),0.05);if(on){unlock();ctx.resume();startAmb();api.blip();}else if(silentEl)silentEl.pause();return on;},
+      wake(){if(!on)return;if(!init())return;unlock();if(ctx.state!=="running")ctx.resume().catch(()=>{});startAmb();},
       blip(){if(!on||!ctx)return;tone(880,now(),0.05,"square",0.05);},
       thud(){if(!on||!ctx)return;tone(160,now(),0.16,"sine",0.3,45);tone(90,now(),0.1,"square",0.04);},
       clang(){if(!on||!ctx)return;const t=now();tone(1760,t,0.35,"triangle",0.07);tone(2350,t,0.25,"triangle",0.035);},
@@ -2327,7 +2339,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   window.__pgSound=SND;
   document.addEventListener("pg:tick",e=>{const s=e.detail;if(s>0&&s<=5)SND.tick(s);});
   document.addEventListener("pg:timeup",()=>{SND.buzzer();fxAdd(`<div class="pop" style="color:#ff8a7a">TIME!</div>`,1500);});
-  ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>SND.wake(),{passive:true}));
+  ["pointerdown","touchend","click","keydown"].forEach(ev=>addEventListener(ev,()=>SND.wake(),{passive:true,capture:true}));
   document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.id.startsWith("pgSnd"))SND.blip();},true);
   const sb=document.createElement("button");sb.id="pgSnd";sb.type="button";
   const paintSnd=()=>{sb.setAttribute("aria-label",SND.on?"Sound on. Tap to mute":"Sound off. Tap to turn on");sb.setAttribute("aria-pressed",String(SND.on));
