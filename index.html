@@ -718,6 +718,16 @@ a{color:var(--amber)}
 .tldrag .mv button:focus-visible{outline:3px solid #ffd23f;outline-offset:1px}
 .tldrag .tlrow.dragging{z-index:5;cursor:grabbing;background:#24306a;box-shadow:0 0 0 3px #ffd23f,8px 10px 0 rgba(5,7,15,.6);transition:none}
 .tldrag.sorting .tlrow:not(.dragging){transition:transform .12s}
+
+/* ---------- calmer question card: question first, rules small ---------- */
+.card .q{margin-top:10px}
+.rulebar{margin:8px 0 0!important;padding:6px 10px!important;font:600 13px/1.35 "Archivo",sans-serif!important;background:transparent!important;color:#c9d2f2!important;box-shadow:inset 3px 0 0 #ffd23f!important}
+.rulemini{margin:6px 0 0;font:600 12.5px/1.35 "Archivo",sans-serif;color:#9aa6d6}
+.rulemini summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+.rulemini summary::-webkit-details-marker{display:none}
+.rulemini summary::before{content:"i";display:inline-grid;place-items:center;width:16px;height:16px;background:#2a3366;color:#ffd23f;font:700 11px/1 "Pixelify Sans",sans-serif}
+.rulemini p{margin:4px 0 0;color:#c9d2f2}
+.cardtop .sport{opacity:.75}
 </style>
 </head>
 <body>
@@ -2142,11 +2152,17 @@ function mcBlock(st){return st.mc?`<div class="mc">${st.mc.opts.map((o,n)=>`<but
 function fb(st){let h=`<div class="fb ${st.hint?(st.hintGood?"good":"bad"):""}" id="fb" aria-live="polite">${esc(st.hint||"")}</div>`;if(st.guesses.length)h+=`<div class="guesses">${st.guesses.map(g=>`<span>${esc(g)}</span>`).join("")}</div>`;return h;}
 function nextBtn(isDaily){return `<div class="row"><button class="btn" id="next">${isDaily?(daily.cur>=daily.items.length-1?"See today's score":"Next moment"):"Next"}</button></div>`;}
 
+/* rules: shown in full the first two times you meet a round type, then tucked behind a small "How it scores" */
+const RULE_SHORT={open:"Any right answer scores. Rarer answers score more.",player:"Fewer clues, more points.",photo:"Starts zoomed in. Zooming out costs points.",
+  mashup:"25 each while zoomed in, then 18, then 10. A wrong guess zooms everyone out.",timeline:"Drag into order. 100 on your first try, then 60, then 30."};
+function ruleBlock(k){const n=(store.get("pg-seen",{})||{})[k]||0;
+  return n<2?`<p class="rulebar">${RULE_SHORT[k]}</p>`:`<details class="rulemini"><summary>How it scores</summary><p>${RULE_SHORT[k]}</p></details>`;}
+function markSeen(k){const s=store.get("pg-seen",{})||{};s[k]=(s[k]||0)+1;store.set("pg-seen",s);}
 function promptCard(item,isDaily){
   const st=item.st,k=item.kind;
   const sport=k==="mashup"?"Four athletes":k==="photo"?"Venues":bank(k)[item.i].sport;
   const bsi=mode==="daily"&&bonusInfo(),isGate=bsi&&daily.items[bsi.slot]===item;
-  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""} ${item.topical?"topicalcard":""}">${item.topical?`<div class="topicband">${esc(item.topical)}</div>`:""}${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span>${lvlTag(itemLevel(item))}<span class="sport">${sportSprite(sport)}${esc(sport)}</span></div><p class="rulebar">${KIND_RULE[k]}</p>`;
+  let h=`<div class="card ${item.home?"homecard":""} ${isGate?"gatecard":""} ${item.topical?"topicalcard":""}">${item.topical?`<div class="topicband">${esc(item.topical)}</div>`:""}${item.home?`<div class="homeband">${esc(homeLabel(item))}</div>`:""}${isGate&&!st.done?`<div class="bonusband">&#9733; Bonus Shot: score 100 here for a shot at the ${esc(prizeOf(bsi).name)}</div>`:""}<div class="cardtop"><span class="kind">${KIND_LABEL[k]}</span>${lvlTag(itemLevel(item))}<span class="sport">${sportSprite(sport)}${esc(sport)}</span></div>`;
   const live=!st.done;
   if(k==="player"){const b=PLAYERS[item.i];
     h+=`<div class="q">Who am I?</div><ol class="clues">`;
@@ -2154,31 +2170,31 @@ function promptCard(item,isDaily){
     h+=`</ol>`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type a name"))+controls(st,st.mc?"":`<button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Next clue (${PLAYER_PTS[Math.min(st.clues,2)]} pts)</button>`)+fb(st);
   }else if(k==="open"){const b=OPEN[item.i];
-    h+=`<div class="q">${esc(b.q)}</div>${LIVE.on?`<p class="hint">Rarity is based on what other players answer.</p>`:""}`;
+    h+=`<div class="q">${esc(b.q)}</div>`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Type an answer"))+controls(st)+fb(st);
   }else if(k==="fact"){const b=FACTS[item.i];
-    h+=`<div class="q">${esc(b.q)}</div>${ccRule(b)}<p class="hint">You get one guess, so make it count. The closer you are, the more you score.</p>`;
+    h+=`<div class="q">${esc(b.q)}</div>${ccRule(b)}`;
     if(live)h+=guessForm("Your one guess",true)+`<div class="row"><button class="btn ghost" id="pass">Pass</button><span class="chances">1 guess</span></div>`+fb(st);
   }else if(k==="photo"){const v=MEDIA.venues[item.i],s=st.done?3:st.clues;
-    h+=`<div class="q">Where is this? Name the venue.</div><p class="hint">It starts zoomed in. Zooming out costs points.</p>`;
+    h+=`<div class="q">Where is this? Name the venue.</div>`;
     h+=`<div class="ph" id="ph">${img(v,PHOTO_ZOOM[s-1])}${credit(v)}</div>`;
     if(s>=2)h+=`<ol class="clues"><li><small>Hint</small>${esc(v.sport)}</li>${s>=3?`<li><small>Hint</small>${esc(v.city)}</li>`:""}</ol>`;
     if(live)h+=mcBlock(st)+(st.mc?"":guessForm("Name the venue"))+controls(st,st.mc?"":`<button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out (${PHOTO_PTS[Math.min(st.clues,2)]} pts)</button>`)+fb(st);
   }else if(k==="mashup"){const s=st.done?3:st.clues;
-    h+=`<div class="q">Name all four athletes.</div><p class="hint">25 each while zoomed in, then 18, then 10. A wrong guess zooms everyone out.</p><div class="grid4" id="ph">`;
+    h+=`<div class="q">Name all four athletes.</div><div class="grid4" id="ph">`;
     item.ids.forEach((id,n)=>{const a=MEDIA.athletes[id],g=st.got.find(x=>x.id===id),show=g||st.done;
       h+=`<div class="tile ${g?"got":""}">${img(a,show?1:MASH_ZOOM[s-1])}<span class="n">${n+1}</span>${show?`<span class="tag">${esc(a.name)}${g?" +"+g.pts:""}</span>`:""}</div>`;});
     h+=credInfo(`Photos: ${item.ids.map(id=>{const a=MEDIA.athletes[id];return `${esc(a.by)} (${licLink(a)})`;}).join(", ")}, via Wikimedia Commons. Cropped and resized.`)+`</div>`;
     if(live)h+=guessForm("Name any of them")+`<div class="row"><button class="btn ghost" id="more" ${st.clues>=3?"disabled":""}>Zoom out</button><button class="btn ghost" id="pass">${st.got.length?"Finish":"Pass"}</button>${dots(st)}</div>`+fb(st);
   }else if(k==="replay"){h+=replayCard(item);
   }else if(k==="timeline"){const t=TIMELINES[item.i],order=st.done?[0,1,2,3].sort((a,b)=>t.e[a][1]-t.e[b][1]):tlOrder(item);
-    h+=`<div class="q">Put these in order, earliest at the top.</div><p class="hint">Drag the cards into order, or use the arrows. Then lock it in.</p><ol class="tl tldrag" id="tl">`;
+    h+=`<div class="q">Put these in order, earliest at the top.</div><ol class="tl tldrag" id="tl">`;
     order.forEach((ei,pos)=>{const ev=t.e[ei];
       h+=`<li data-e="${ei}" class="tlrow ${st.done?"fixed":""}"><span class="num">${pos+1}</span><span class="ev">${esc(ev[0])}</span>${st.done?`<span class="yr">${ev[1]}</span>`:`<span class="mv"><button type="button" data-up="${pos}" aria-label="Move up" ${pos===0?"disabled":""}>&#9650;</button><button type="button" data-dn="${pos}" aria-label="Move down" ${pos===3?"disabled":""}>&#9660;</button></span><span class="grip" aria-hidden="true"></span>`}</li>`;});
     h+=`</ol>`;
     if(live)h+=`<div class="row"><button class="btn" id="lock">Lock it in</button><button class="btn ghost" id="pass">Pass</button>${dots(st)}</div><div class="fb ${st.hint?"bad":""}" id="fb">${esc(st.hint||"")}</div>`;
   }else if(k==="blitz"){const b=BLITZ[item.i],per=100/Math.min(b.a.length,10);
-    h+=`<div class="q">${esc(b.q)}</div><p class="hint">${BLITZ_SECS} seconds. Name as many as you can, ${+per.toFixed(1)} pts each, up to 100. There are ${b.a.length} in total.</p>`;
+    h+=`<div class="q">${esc(b.q)}</div><p class="hint">${BLITZ_SECS} seconds. ${+per.toFixed(1)} pts each, up to 100. There are ${b.a.length}.</p>`;
     if(live){
       if(!st.started)h+=`<div class="row"><button class="btn gold" id="go">Start the clock</button><button class="btn ghost" id="pass">Pass</button></div>`;
       else h+=`<div class="blitzbar"><div class="timer" id="timer">${BLITZ_SECS}</div><div class="count" id="bcount">${st.found.length} / ${b.a.length}</div></div><div class="bar"><i id="barfill"></i></div>`
@@ -2186,6 +2202,7 @@ function promptCard(item,isDaily){
         +`<div class="fb" id="fb"></div><div class="ans" id="bfound">${st.found.map(n=>`<span class="you">${esc(n)}</span>`).join("")}</div><div class="row"><button class="btn ghost" id="stop">I'm done</button></div>`;
     }
   }
+  if(!st.done&&RULE_SHORT[k]){const rb=ruleBlock(k);let at=h.indexOf('<div class="q">');if(at>=0){at=h.indexOf('</div>',at)+6;h=h.slice(0,at)+rb+h.slice(at);}}
   if(st.done)h+=resultBox(item)+nextBtn(isDaily);
   return h+`</div>`;
 }
@@ -2320,7 +2337,7 @@ function bindBlitz(item){
   blitzTimer=setInterval(tick,200);tick();setTimeout(()=>g.focus(),20);
 }
 function miss(item,v,msg){const st=item.st;st.guesses.push(v);st.hint=msg;brick();if(st.guesses.length>=CHANCES)finish(item,item.kind==="mashup"&&st.got.length>0,item.kind==="mashup"?st.pts:0,null,true);}
-function finish(item,ok,pts,match,noRender){const st=item.st;st.done=true;st.ok=ok;st.pts=pts;st.match=match||null;st.hint="";
+function finish(item,ok,pts,match,noRender){const st=item.st;if(!st.done)markSeen(item.kind);st.done=true;st.ok=ok;st.pts=pts;st.match=match||null;st.hint="";
   const bsx=mode==="daily"&&bonusInfo();let unlocked=false;if(bsx&&daily.items[bsx.slot]===item&&pts>=100&&!bsx.earned){bsx.earned=true;unlocked=true;}
   if(mode==="unl"){unl.total+=pts;unl.played++;}
   const dayDone=mode==="daily"&&daily.items.every(x=>x.st.done);
