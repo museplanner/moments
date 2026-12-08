@@ -2499,6 +2499,64 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
     if(!b0&&b1)setTimeout(()=>SND.bonus(),700);
     if(!was&&now){const tot=daily.items.reduce((a,x)=>a+x.st.pts,0);setTimeout(()=>{SND.fulltime(tot>=450);cheer(tot>=450?3200:1800);},900);}
   };
+
+  /* ---------- OPENING: lights snap on, the crowd card-stunts the title in a wave, camera sweeps into the stadium ---------- */
+  (function intro(){
+    if(reduceMotion||mode!=="home"||location.hash)return;
+    const ist=document.createElement("style");ist.textContent=`
+    body.pg-intro #arena .cam{transform:translateY(30vh) scale(1.55);transition:none}
+    body.pg-pull #arena .cam{transition:transform .9s cubic-bezier(.45,0,.15,1)}
+    body.pg-intro #arena .stage{animation:pgNight .5s steps(4,end) both}
+    @keyframes pgNight{0%{filter:brightness(.08) saturate(.3)}100%{filter:brightness(.8) saturate(.95)}}
+    body.pg-intro #arena .lamp{animation:pgLampOn .5s steps(1,end) both}
+    @keyframes pgLampOn{0%,20%{opacity:0}25%{opacity:.95}35%{opacity:.15}50%{opacity:1}100%{opacity:.6}}
+    body.pg-intro .wrap,body.pg-pull .wrap,body.pg-intro #pgSnd,body.pg-pull #pgSnd{opacity:0;pointer-events:none}
+    #pgIntro{position:fixed;inset:0;z-index:75;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    #pgIntro canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+    `;document.head.appendChild(ist);
+
+    // 5x7 pixel letters for the card stunt
+    const F={P:"11110100011000111110100001000010000",E:"11111100001000011110100001000011111",R:"11110100011000111110101001001010001",
+      F:"11111100001000011110100001000010000",C:"01111100001000010000100001000001111",T:"11111001000010000100001000010000100",
+      G:"01111100001000010011100011000101111",A:"01110100011000111111100011000110001",M:"10001110111010110101100011000110001"};
+    const COLS=45,ROWS=19,lit=new Set();
+    const word=(w,row)=>{const wd=w.length*6-1,x0=Math.floor((COLS-wd)/2);[...w].forEach((chr,i)=>{const g=F[chr];
+      for(let r=0;r<7;r++)for(let c=0;c<5;c++)if(g[r*5+c]==="1")lit.add((row+r)*COLS+x0+i*6+c);});};
+    word("PERFECT",2);word("GAME",10);
+    const ov=document.createElement("div");ov.id="pgIntro";ov.setAttribute("aria-hidden","true");
+    const cv=document.createElement("canvas");ov.appendChild(cv);document.body.appendChild(ov);
+    const cx=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);
+    let W,H,cw,ch,gx,gy;
+    function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+      cw=Math.max(5,Math.floor(Math.min(W*.96,560)/COLS));ch=Math.round(cw*1.2);gx=Math.round((W-cw*COLS)/2);gy=Math.round(H*.5-ch*ROWS/2);}
+    size();
+    // each fan's card goes up in a wave from left to right, then comes down the same way
+    const T_UP=380,T_DOWN=1420,UP=150,COLD=9,ROWD=4;
+    const seed=[...Array(COLS*ROWS)].map((_,i)=>((i*2654435761)>>>0)%1000/1000);
+    const cardCol=(i,r,c)=>{if(lit.has(i))return"#ffd23f";if(r===0||r===ROWS-1)return(c%2?"#f3f6ff":"#e23b3b");return(r+c)%2?"#16205a":"#101736";};
+    const ease=p=>p<=0?0:p>=1?1:1-Math.pow(1-p,3);
+    let t0=performance.now(),raf=0,done=false;
+    function frame(now){
+      const t=now-t0;cx.clearRect(0,0,W,H);
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+        const i=r*COLS+c,d=c*COLD+r*ROWD+seed[i]*40;
+        const up=ease((t-T_UP-d)/UP),down=ease((t-T_DOWN-d)/UP),k=up*(1-down);if(k<=0)continue;
+        const bob=(t>T_UP+d+UP&&down===0)?(Math.sin(t/90+seed[i]*12)>.6?-1:0):0;
+        const h=Math.max(1,Math.round((ch-1)*k)),x=gx+c*cw,y=gy+r*ch+(ch-1-h)+Math.round((1-k)*ch*.6)+bob;
+        cx.fillStyle=cardCol(i,r,c);cx.fillRect(x,y,cw-1,h);
+        if(k>.9&&lit.has(i)){cx.fillStyle="#c99a10";cx.fillRect(x,y+h-1,cw-1,1);}}
+      if(t<T_DOWN+COLS*COLD+ROWS*ROWD+UP+60)raf=requestAnimationFrame(frame);}
+    raf=requestAnimationFrame(frame);
+    B.classList.add("pg-intro");window.scrollTo(0,0);
+    const timers=[];
+    const end=()=>{if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener("resize",size);ov.remove();
+      B.classList.remove("pg-intro","pg-pull");B.classList.add("pg-arrive");setTimeout(()=>B.classList.remove("pg-arrive"),500);};
+    timers.push(setTimeout(()=>cheer(1300),T_UP+500));
+    timers.push(setTimeout(()=>{void root.offsetWidth;B.classList.add("pg-pull");B.classList.remove("pg-intro");},T_DOWN+250));
+    timers.push(setTimeout(end,T_DOWN+250+950));
+    addEventListener("resize",size);ov.addEventListener("click",end);
+    window.__pgIntroAt=ms=>{t0=performance.now()-ms;cancelAnimationFrame(raf);timers.forEach(clearTimeout);frame(performance.now());};
+  })();
 })();
 
 }
