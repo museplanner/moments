@@ -677,6 +677,8 @@ a{color:var(--amber)}
 .archtitle{font-family:"Pixelify Sans",sans-serif;color:#fff}
 .archempty{color:#ffd23f}
 .result .timeout{color:#ff8a7a!important;font:700 14px/1.3 Silkscreen,monospace!important;letter-spacing:.04em}
+.chances{color:#aab2d8}
+.chances i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070f' d='M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z'/%3E%3Cpath fill='%23f3f6ff' d='M4 1h4v1H4zM2 2h8v1H2zM1 3h10v6H1zM2 9h8v1H2zM4 10h4v1H4z'/%3E%3Cpath fill='%2305070f' d='M5 1h2v1H5zM5 4h2v2H5zM2 6h2v2H2zM8 6h2v2H8zM4 9h1v1H4zM7 9h1v1H7z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
 </style>
 </head>
 <body>
@@ -1586,36 +1588,40 @@ let SHARE_FMT="story";
 function shareSportOf(x){if(x.kind==="mashup")return "Four athletes";if(x.kind==="photo")return "Venues";try{return bank(x.kind)[x.i].sport;}catch(e){return "";}}
 async function drawShare(total){
   const img=document.getElementById("shareimg");if(!img)return;
-  try{await Promise.all(["900 40px Doto","20px Silkscreen","30px Anton","600 12px Archivo","400 12px Archivo"].map(f=>document.fonts.load(f)));}catch(e){}
+  try{await Promise.all(["900 40px Doto","20px Silkscreen","30px Anton","700 30px Pixelify Sans","600 12px Archivo","400 12px Archivo"].map(f=>document.fonts.load(f)));}catch(e){}
   const story=SHARE_FMT==="story",S=3,W=360,H=story?640:450,c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);g.imageSmoothingEnabled=false;
-  const R=rankOf(total),stats=store.get("mw-stats",{streak:0}),B=badgesOf(daily.items,stats.streak||0),ink="#2b1a0e",night="#140d08",cream="#fff7ea",muted="#b89c7a";
+  const R=rankOf(total),stats=store.get("mw-stats",{streak:0}),B=badgesOf(daily.items,stats.streak||0),ink=window.PG_INK||"#2b1a0e",night=window.PG_NIGHT||"#140d08",TF=window.PG_TITLE_FONT||"Anton, Impact, sans-serif",cream="#fff7ea",muted="#b89c7a";
   const paint=getComputedStyle(document.documentElement).getPropertyValue("--paint").trim()||"#c4441a";
   const accent=R.tier==="plain"?"#ffcc33":R.col,rare=R.tier==="legend"||R.tier==="gold";
   const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
   const sprite=(name,x,y,k)=>(SPRITES[name]||SPRITES.trophy).forEach(([col,d])=>{g.fillStyle=col;for(const m of d.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g))g.fillRect(x+m[1]*k,y+m[2]*k,m[3]*k,m[4]*k);});
   const txt=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col;g.textAlign=al||"center";g.textBaseline="top";g.fillText(t,x,y);g.textAlign="left";};
-  // arena: dark top, hardwood floor at the bottom, court lines in the day colour
+  // arena backdrop: the pixel stadium when the theme provides one, else the basketball court
   box(0,0,W,H,night);
-  const floorY=story?448:300;
+  const floorY=story?448:300,AR=window.PG_ARENA;
+  if(AR&&AR.complete&&AR.naturalWidth){const k=W/AR.naturalWidth,dy=Math.round(floorY-164*k);g.drawImage(AR,0,dy,W,AR.naturalHeight*k);
+    g.fillStyle="rgba(5,7,15,.68)";g.fillRect(0,0,W,floorY);g.fillStyle="rgba(5,7,15,.18)";g.fillRect(0,floorY,W,H-floorY);g.shadowColor="rgba(5,7,15,.95)";g.shadowOffsetX=2;g.shadowOffsetY=2;g.shadowBlur=0;}
+  else{
   ["#c98a4a","#c4844a","#c88848"].forEach((col,i)=>{g.fillStyle=col;for(let x=i*20;x<W;x+=60)g.fillRect(x,floorY,20,H-floorY);});
   g.fillStyle="rgba(20,13,8,.38)";g.fillRect(0,floorY,W,H-floorY);
   box(W/2-70,floorY,140,H-floorY,paint);g.fillStyle="rgba(20,13,8,.25)";g.fillRect(W/2-70,floorY,140,H-floorY);
   box(W/2-74,floorY,4,H-floorY,cream);box(W/2+70,floorY,4,H-floorY,cream);box(0,floorY,W,4,cream);
+  }
   // spotlight dots / crowd
   for(let i=0;i<(story?140:90);i++){const k=(i*97+DAY*31)%1009,x=(k*37)%W,y=(k*53)%(floorY-6);box(x,y,2,2,i%7===0?accent:"rgba(255,247,234,"+(0.05+(i%5)*0.03)+")");}
   if(rare)for(let i=0;i<50;i++){const k=(i*61+DAY*7)%997,x=10+(k*41)%(W-20),y=10+(k*29)%(floorY-20);box(x,y,3,3,i%2?"#ffffff":accent);}
   // frame
   const fr=accent;box(0,0,W,6,fr);box(0,H-6,W,6,fr);box(0,0,6,H,fr);box(W-6,0,6,H,fr);
   let y=story?70:24;
-  txt("PERFECT GAME",W/2,y,(story?"44px":"34px")+" Anton, Impact, sans-serif",cream);y+=story?52:42;
+  txt("PERFECT GAME",W/2,y,(story?"44px":"34px")+" "+TF,cream);y+=story?52:42;
   const dd=new Date(EPOCH+(DAY-1)*864e5),date=dd.toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"UTC"}).toUpperCase();
   txt(("DAY "+DAY+" · "+date+" · "+dayTitle()).toUpperCase().slice(0,40),W/2,y,"9px Silkscreen, monospace",muted);y+=story?24:18;
   g.font="10px Silkscreen, monospace";const fw=g.measureText("FINAL").width+18;box(W/2-fw/2,y,fw,18,"#ff3b2f");txt("FINAL",W/2,y+3,"10px Silkscreen, monospace",cream);y+=story?26:22;
   txt(String(total),W/2,y,"900 "+(story?96:70)+"px Doto, monospace",cream);y+=story?100:74;
   if(story){txt("OUT OF 500",W/2,y,"900 14px Doto, monospace",muted);y+=26;}else{g.font="900 70px Doto, monospace";const nw=g.measureText(String(total)).width;txt("/500",W/2+nw/2+4,y-30,"900 14px Doto, monospace",muted,"left");y+=8;}
   txt(rare?(R.tier==="legend"?"LEGENDARY RANK":"RARE RANK"):"TODAY'S RANK",W/2,y,"9px Silkscreen, monospace",accent);y+=14;
-  {let fs=story?50:38;const maxw=rare?W-120:W-48;g.font=fs+"px Anton, Impact, sans-serif";while(g.measureText(R.name).width>maxw&&fs>24){fs--;g.font=fs+"px Anton, Impact, sans-serif";}
-   txt(R.name,W/2,y+((story?50:38)-fs)*0.6,fs+"px Anton, Impact, sans-serif",accent);}
+  {let fs=story?50:38;const maxw=rare?W-120:W-48;g.font=fs+"px "+TF;while(g.measureText(R.name).width>maxw&&fs>24){fs--;g.font=fs+"px "+TF;}
+   txt(R.name,W/2,y+((story?50:38)-fs)*0.6,fs+"px "+TF,accent);}
   if(rare){const k=3;sprite("trophy",22,y+6,k);sprite("trophy",W-22-36,y+6,k);}
   y+=story?60:48;
   const chipsRow=yy=>{g.font="700 10px Archivo, sans-serif";const chips=B.slice(0,3).map(b=>({t:b.name.toUpperCase(),w:g.measureText(b.name.toUpperCase()).width+16}));
@@ -1635,7 +1641,7 @@ async function drawShare(total){
   const host=location.protocol.startsWith("http")&&!/claude\.ai/.test(location.host)?(location.host+location.pathname.replace(/index\.html$/,"")).replace(/\/$/,""):"museplanner.github.io/moments";
   const cy=story?H-86:H-62;
   box(18,cy,W-36,48,ink);box(20,cy+2,W-40,44,cream);
-  txt(total>=500?"CAN YOU MATCH IT?":"CAN YOU BEAT "+total+"?",W/2,cy+6,"20px Anton, Impact, sans-serif",ink);
+  txt(total>=500?"CAN YOU MATCH IT?":"CAN YOU BEAT "+total+"?",W/2,cy+6,"20px "+TF,ink);
   txt(host.toUpperCase().slice(0,44),W/2,cy+31,"8px Silkscreen, monospace","#5b3a28");
   img.width=W;img.height=H;img.src=c.toDataURL("image/png");img.dataset.ready="1";window.__shareCanvas=c;}
 function shareText(total){const R=rankOf(total),B=badgesOf(daily.items,(store.get("mw-stats",{streak:0}).streak)||0);
@@ -2068,6 +2074,9 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   @media (prefers-reduced-motion:reduce){#arena *,#arena .cam{animation:none!important;transition:none!important}body.pg-kick .wrap{opacity:1;transform:none}}
   `;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+  // share card uses the stadium too
+  const arenaImg=new Image();arenaImg.src=IMG.base;window.PG_ARENA=arenaImg;
+  window.PG_INK="#05070f";window.PG_NIGHT="#0a0f24";window.PG_TITLE_FONT='"Pixelify Sans", sans-serif';
   const root=document.createElement("div");root.id="arena";root.setAttribute("aria-hidden","true");
   root.innerHTML='<div class="cam"><div class="track"></div></div>';
   document.body.prepend(root);
