@@ -1,4 +1,4 @@
-# Moments
+# Perfect Game
 
 A daily sport memory game. Five moments a day: four shared worldwide plus a Home Round from your chosen country (Australia, UK & Ireland, USA or India).
 

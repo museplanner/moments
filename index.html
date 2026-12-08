@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moments</title>
+<title>Perfect Game</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23e0571f' d='M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z'/%3E%3Cpath fill='%232b1a0e' d='M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAnUlEQVR42u3bsQ2AIBAFUCZwABsHcCDXdxPtlYKEQ1HeT64TlFdAgpCSSJPs23Jca52nW+WeyxUAAAAAdJGaQdS0Le0PAAAAALqdyZ8ACF1BAAAAACDyQ97CAwAAAICwwX4RoAgFAAAAYwPkXvDnAgAAAACrAAAAAAAAAAAAAACbogAAAADg9zgAAAAAOCgJAAAAAK7MAAAAAICMkRMogHXp7WD9qgAAAABJRU5ErkJggg==">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,19 +11,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="The daily sport game that tests your knowledge of the greatest moments in sport.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Moments">
-<meta property="og:title" content="Moments: the daily sport game">
+<meta property="og:site_name" content="Perfect Game">
+<meta property="og:title" content="Perfect Game: the daily sport game">
 <meta property="og:description" content="The daily sport game that tests your knowledge of the greatest moments in sport. Five moments a day.">
 <meta property="og:url" content="https://museplanner.github.io/moments/">
 <meta property="og:image" content="https://museplanner.github.io/moments/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Moments: a pixel basketball as the O, on a hardwood court">
+<meta property="og:image:alt" content="Perfect Game: a pixel basketball between the words, on a hardwood court">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Moments: the daily sport game">
+<meta name="twitter:title" content="Perfect Game: the daily sport game">
 <meta name="twitter:description" content="The daily sport game that tests your knowledge of the greatest moments in sport.">
 <meta name="twitter:image" content="https://museplanner.github.io/moments/og.png">
-<meta name="claude:search" content="Moments is a daily sport memory game with five prompts a day: open calls where rarer answers score more, Who am I clue ladders, exact facts, zoomed-in venue photos, athlete mashups, timelines and a 60-second blitz. Four prompts are shared worldwide and one Home Round comes from the player's chosen country. A trivia quiz in the style of a daily puzzle.">
+<meta name="claude:search" content="Perfect Game is a daily sport memory game with five prompts a day: open calls where rarer answers score more, Who am I clue ladders, exact facts, zoomed-in venue photos, athlete mashups, timelines and a 60-second blitz. Four prompts are shared worldwide and one Home Round comes from the player's chosen country. A trivia quiz in the style of a daily puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Doto:wght@900&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -494,6 +494,14 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .cabpage .tro b{text-transform:none;letter-spacing:0;font:700 12px/1.25 var(--sans);color:#fff1c2}
 .cabpage .tro small{font:600 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#c9b08f}
 .cabpage .tro.locked b{color:#a88a6a;font-size:12px}.cabpage .tro.locked small{color:#7a5a3c}
+
+.tball{margin:0 .14em}
+/* ---- Perfect Game title on one line ---- */
+.title,h1{white-space:nowrap}
+.homegrid .title{font-size:clamp(32px,12.8vw,64px)}
+@media (min-width:600px){.homegrid .title{font-size:clamp(64px,10vw,92px)}}
+@media (min-width:900px){.homegrid .title{font-size:clamp(84px,7.4vw,104px)}}
+@media (max-width:420px){header h1{font-size:21px}}
 </style>
 </head>
 <body>
@@ -501,7 +509,7 @@ input[type=text]{font-family:var(--sans);font-size:17px}
   <header>
     <div class="brand">
       <div>
-        <h1><span aria-hidden="true">M<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>MENTS</span><span class="sr">Moments</span></h1>
+        <h1><span aria-hidden="true">PERFECT<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>GAME</span><span class="sr">Perfect Game</span></h1>
         <div class="sub" id="dateline"></div>
       </div>
     </div>
@@ -1394,7 +1402,7 @@ async function drawShare(total){
   if(R.tier==="legend"||R.tier==="gold"){for(let i=0;i<46;i++){const k=(i*97+DAY*13)%997,x=12+(k*37)%(W-24),y=12+(k*53)%(H-24);box(x,y,i%3?2:3,i%3?2:3,i%2?"#ffffff":R.col);}}
   box(18,18,W-36,92,ink);box(21,21,W-42,86,"#1b120b");
   g.fillStyle=cream;g.font="30px Anton, Impact, sans-serif";g.textBaseline="alphabetic";
-  {let x=32;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("M",x,base);x+=g.measureText("M").width+1;spr("basketball",x,base-cap,cap/12);x+=cap+1;g.fillStyle=cream;g.fillText("MENTS",x,base);}
+  {let x=32;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("PERFECT",x,base);x+=g.measureText("PERFECT").width+6;spr("basketball",x,base-cap,cap/12);x+=cap+6;g.fillStyle=cream;g.fillText("GAME",x,base);}
   g.textBaseline="top";g.fillStyle="#c9b08f";g.font="10px Silkscreen, monospace";g.fillText(("DAY "+DAY+" · "+daily.name).toUpperCase().slice(0,32),32,66);
   g.fillStyle="#ffcc33";g.textAlign="right";g.fillText(daily.home?"HOME · "+daily.home:"WORLDWIDE",W-32,66);g.textAlign="left";
   g.fillStyle="#c9b08f";g.fillText("SCORE",32,84);g.fillStyle="#ff3b2f";g.font="900 20px Doto, monospace";g.textAlign="right";g.fillText(total+"/500",W-32,80);g.textAlign="left";
@@ -1415,7 +1423,7 @@ function shareText(total){const R=rankOf(total),B=badgesOf(daily.items,(store.ge
   const sq=daily.items.map(x=>x.st.pts>=100?"\u{1F7E9}":x.st.pts>0?"\u{1F7E8}":"⬛").join("");
   const icon=R.tier==="legend"?"\u{1F3C6} ":R.tier==="gold"?"⭐ ":"";
   const url=location.protocol.startsWith("http")&&!/claude\.ai/.test(location.host)?(location.host+location.pathname.replace(/index\.html$/,"")).replace(/\/$/,""):"museplanner.github.io/moments";
-  return `Moments · Day ${DAY} · ${daily.name}\n${icon}${R.name}\n${sq}  ${total}/500${B.length?"\n"+B.map(b=>b.name).join(" · "):""}\n${url}`;}
+  return `Perfect Game · Day ${DAY} · ${daily.name}\n${icon}${R.name}\n${sq}  ${total}/500${B.length?"\n"+B.map(b=>b.name).join(" · "):""}\n${url}`;}
 async function copyShareImage(){const c=window.__shareCanvas,fbx=document.getElementById("sfb");if(!c)return;
   try{const blob=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);fbx.textContent="Image copied. Paste it in the group chat.";fbx.className="fb good";}
   catch(e){fbx.textContent="Your browser won't copy images here. Long-press or right-click the card to save it.";fbx.className="fb bad";}}
@@ -1495,7 +1503,7 @@ function homeHTML(){
     return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
   return `<div class="homegrid"><section class="hero">
     <div class="herobox">
-    <h1 class="title"><span aria-hidden="true">M<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>MENTS</span><span class="sr">Moments</span></h1>
+    <h1 class="title"><span aria-hidden="true">PERFECT<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>GAME</span><span class="sr">Perfect Game</span></h1>
     <p class="tag">The daily sport game that tests your knowledge of the greatest moments in sport.</p>
     </div>
   </section>
@@ -1740,7 +1748,7 @@ function endCard(total){const s=store.get("mw-stats",{played:0,best:0,streak:0})
   if(B.length)h+=`<div class="achs">${B.map(b=>`<span class="ach"><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></span>`).join("")}</div>`;
   h+=`<div class="breakdown">${daily.items.map(x=>`<div><span>${x.home?esc(homeLabel(x))+": ":""}${KIND_LABEL[x.kind]}: ${esc(label(x))}</span><b>${x.st.pts}</b></div>`).join("")}</div>`;
   h+=`<div class="stats"><div><b>${s.played}</b><span>Played</span></div><div><b>${s.best}</b><span>Best</span></div><div><b>${s.streak}</b><span>Streak</span></div></div>`;
-  h+=`<div class="sharecard"><img id="shareimg" alt="Your Moments card: ${R.name}, ${total} out of 500" width="360" height="450"><p>Long-press or right-click the card to save it.</p></div>`;
+  h+=`<div class="sharecard"><img id="shareimg" alt="Your Perfect Game card: ${R.name}, ${total} out of 500" width="360" height="450"><p>Long-press or right-click the card to save it.</p></div>`;
   h+=`<div class="row sharerow"><button class="btn gold" id="shareBtn">Share</button><button class="btn ghost" id="shareImg">Copy image</button><button class="btn ghost" id="share">Copy text</button><button class="btn ghost" id="goUnl">Keep playing</button></div><div class="fb" id="sfb" aria-live="polite"></div></div>`;return h;}
 function bindEnd(total){$("#goUnl").onclick=()=>{mode="unl";render();};if($("#toCab"))$("#toCab").onclick=()=>{mode="cabinet";render();window.scrollTo(0,0);};drawShare(total);$("#shareImg").onclick=copyShareImage;$("#shareBtn").onclick=()=>shareNative(total);
   $("#share").onclick=()=>{const txt=shareText(total);const done=()=>{$("#sfb").textContent="Copied. Paste it in the group chat.";$("#sfb").className="fb good";};
