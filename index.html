@@ -406,6 +406,9 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 .herobox{display:inline-flex;flex-direction:column;align-items:stretch;max-width:100%}
 .herobox .tag{max-width:none;margin:0;text-align:center;width:0;min-width:100%;box-sizing:border-box}
 @media (min-width:900px){.homegrid .herobox .tag{max-width:none;margin:0;font-size:18px;padding:12px 20px}}
+/* ---- home: hero, today, stats, buttons ---- */
+.homegrid{grid-template-areas:"hero" "today" "stats" "btns"}
+@media (min-width:900px){.homegrid{grid-template-areas:"hero" "today" "stats" "btns"}}
 </style>
 </head>
 <body>
@@ -1323,24 +1326,20 @@ function homeHTML(){
     </div>
   </section>
   <div class="card today">
-    <div class="cardtop"><span class="kind">Day ${DAY}</span><span class="sport">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</span></div>
+    <div class="cardtop"><span class="sport">${esc(new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}))}</span></div>
     <h2 class="dayname">${esc(daily.name)}</h2>
     <div class="qs">${chips}</div>
     <p class="status">${esc(status)}</p>
     <button class="btn big" id="playBtn">${cta}</button>
   </div>
-  <button class="trialcard" id="trialBtn"><span class="trialtag">New · Trial</span><span class="trialtitle">Try the Replay round</span><span class="trialsub">Watch a pixel replay of a famous moment and name it. ${esc(trialSummary())}</span></button>
   <div class="stats homestats"><div><b>${s.streak||0}</b><span>Streak</span></div><div><b>${s.best||0}</b><span>Best</span></div><div><b>${s.played||0}</b><span>Played</span></div></div>
   <div class="homebtns">
     <button class="btn ghost" id="hUnl">Unlimited</button>
     <button class="btn ghost" id="hHome">${HOME?"Home: "+esc(HOMES[HOME]):"Pick a home"}</button>
     <button class="btn ghost" id="hHow">How to play</button>
-  </div>
-  <div class="weekwrap"><h3 class="weekhead">The week ahead</h3>
-  <div class="week">${week}</div></div></div>`;}
+  </div></div>`;}
 function bindHome(){
   $("#playBtn").onclick=()=>{mode="daily";render();window.scrollTo(0,0);};
-  $("#trialBtn").onclick=enterTrial;
   $("#hUnl").onclick=()=>{mode="unl";render();window.scrollTo(0,0);};
   $("#hHome").onclick=openModal;
   $("#hHow").onclick=()=>{const d=document.querySelector(".how");d.open=true;d.scrollIntoView({behavior:reduceMotion?"auto":"smooth"});};}
