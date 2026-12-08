@@ -502,6 +502,16 @@ input[type=text]{font-family:var(--sans);font-size:17px}
 @media (min-width:600px){.homegrid .title{font-size:clamp(64px,10vw,92px)}}
 @media (min-width:900px){.homegrid .title{font-size:clamp(84px,7.4vw,104px)}}
 @media (max-width:420px){header h1{font-size:21px}}
+
+/* ---- plain PERFECT GAME title ---- */
+.homegrid .title{font-size:clamp(36px,15.6vw,72px)}
+@media (min-width:600px){.homegrid .title{font-size:clamp(72px,12vw,108px)}}
+@media (min-width:900px){.homegrid .title{font-size:clamp(96px,8.6vw,120px)}}
+.title,h1{text-transform:uppercase}
+.homegrid .title{font-size:clamp(34px,13.4vw,72px)}
+.homegrid .title{font-size:clamp(34px,15vw,72px)}
+@media (min-width:600px){.homegrid .title{font-size:clamp(72px,12vw,108px)}}
+@media (min-width:900px){.homegrid .title{font-size:clamp(96px,9vw,118px)}}
 </style>
 </head>
 <body>
@@ -509,7 +519,7 @@ input[type=text]{font-family:var(--sans);font-size:17px}
   <header>
     <div class="brand">
       <div>
-        <h1><span aria-hidden="true">PERFECT<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>GAME</span><span class="sr">Perfect Game</span></h1>
+        <h1>Perfect Game</h1>
         <div class="sub" id="dateline"></div>
       </div>
     </div>
@@ -1402,7 +1412,7 @@ async function drawShare(total){
   if(R.tier==="legend"||R.tier==="gold"){for(let i=0;i<46;i++){const k=(i*97+DAY*13)%997,x=12+(k*37)%(W-24),y=12+(k*53)%(H-24);box(x,y,i%3?2:3,i%3?2:3,i%2?"#ffffff":R.col);}}
   box(18,18,W-36,92,ink);box(21,21,W-42,86,"#1b120b");
   g.fillStyle=cream;g.font="30px Anton, Impact, sans-serif";g.textBaseline="alphabetic";
-  {let x=32;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("PERFECT",x,base);x+=g.measureText("PERFECT").width+6;spr("basketball",x,base-cap,cap/12);x+=cap+6;g.fillStyle=cream;g.fillText("GAME",x,base);}
+  {let x=32;const base=56,cap=g.measureText("M").actualBoundingBoxAscent||25.8;g.fillText("PERFECT GAME",x,base);}
   g.textBaseline="top";g.fillStyle="#c9b08f";g.font="10px Silkscreen, monospace";g.fillText(("DAY "+DAY+" · "+daily.name).toUpperCase().slice(0,32),32,66);
   g.fillStyle="#ffcc33";g.textAlign="right";g.fillText(daily.home?"HOME · "+daily.home:"WORLDWIDE",W-32,66);g.textAlign="left";
   g.fillStyle="#c9b08f";g.fillText("SCORE",32,84);g.fillStyle="#ff3b2f";g.font="900 20px Doto, monospace";g.textAlign="right";g.fillText(total+"/500",W-32,80);g.textAlign="left";
@@ -1503,7 +1513,7 @@ function homeHTML(){
     return `<div class="${k===0?"now":""}"><span>${k===0?"TODAY":DOW_NAME[w]}</span><b>${nm}</b></div>`;}).join("");
   return `<div class="homegrid"><section class="hero">
     <div class="herobox">
-    <h1 class="title"><span aria-hidden="true">PERFECT<svg class="tball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#e0571f" d="M4 0h4v1H4zM2 1h8v1H2zM1 2h10v2H1zM0 4h12v4H0zM1 8h10v2H1zM2 10h8v1H2zM4 11h4v1H4z"/><path fill="#2b1a0e" d="M5 0h1v12H5zM0 5h12v1H0zM2 1h1v2H2zM3 3h1v6H3zM2 9h1v2H2zM9 1h1v2H9zM8 3h1v6H8zM9 9h1v2H9z"/></svg>GAME</span><span class="sr">Perfect Game</span></h1>
+    <h1 class="title">Perfect Game</h1>
     <p class="tag">The daily sport game that tests your knowledge of the greatest moments in sport.</p>
     </div>
   </section>
