@@ -1628,8 +1628,11 @@ const REPLAYS=[
 const REPLAY_PTS=[100,70,40];
 let replayRaf=0;
 function playReplay(item){cancelAnimationFrame(replayRaf);const cv=document.getElementById("rpcv");if(!cv)return;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;
-  const r=REPLAYS[item.i],stage=item.st.done?3:item.st.clues,start=performance.now(),draw=REPLAY_SCENES[r.scene];
-  const step=now=>{const t=reduceMotion?r.len:(now-start)/1000;g.clearRect(0,0,RP.W,RP.H);draw(g,Math.min(t,r.len),stage);if(t<r.len)replayRaf=requestAnimationFrame(step);};
+  const r=REPLAYS[item.i],stage=item.st.done?3:item.st.clues,draw=REPLAY_SCENES[r.scene],HOLD=1.6;let start=performance.now();
+  // loops: plays, holds on the final frame, then runs again, so nobody misses it
+  const step=now=>{if(!cv.isConnected)return;let t=reduceMotion?r.len:(now-start)/1000;
+    if(!reduceMotion&&t>=r.len+HOLD){start=now;t=0;}
+    g.clearRect(0,0,RP.W,RP.H);draw(g,Math.min(t,r.len),stage);if(!reduceMotion||t<r.len)replayRaf=requestAnimationFrame(step);};
   replayRaf=requestAnimationFrame(step);}
 function replayCard(item){const r=REPLAYS[item.i],st=item.st,stage=st.done?3:st.clues;
   let h=`<div class="q">Which moment is this?</div><p class="hint">Name it from the bare replay for 100, or replay with more clues.</p>
@@ -1637,7 +1640,7 @@ function replayCard(item){const r=REPLAYS[item.i],st=item.st,stage=st.done?3:st.
   <div class="tvbar"><span><b>&#9679; REPLAY</b> ${["NO CLUES","SCOREBOARD ON","SCOREBOARD + HINT"][stage-1]}</span><span class="stagepips" aria-hidden="true"><i class="on"></i><i class="${stage>=2?"on":""}"></i><i class="${stage>=3?"on":""}"></i></span></div></div>`;
   if(stage>=3)h+=`<ol class="clues"><li><small>Hint</small>${esc(r.hint)}</li></ol>`;
   h+=`<div class="mc rpopts">${r.opts.map((o,n)=>{const cls=st.done?(o===r.answer?"right":(st.pick===o?"wrong":"")):"";return `<button class="btn ghost ${cls}" data-rp="${n}" ${st.done?"disabled":""}>${esc(o)}</button>`;}).join("")}</div>`;
-  if(!st.done)h+=`<div class="row"><button class="btn ghost" id="rpAgain">Watch again</button>${stage<3?`<button class="btn ghost" id="more">${stage===1?"Add scoreboard (70)":"Add a hint (40)"}</button>`:""}</div>`;
+  if(!st.done)h+=`<div class="row"><button class="btn ghost" id="rpAgain">Restart replay</button>${stage<3?`<button class="btn ghost" id="more">${stage===1?"Add scoreboard (70)":"Add a hint (40)"}</button>`:""}</div>`;
   return h;}
 function bindReplay(item){const st=item.st,r=REPLAYS[item.i];playReplay(item);
   if(st.done){const n=$("#next");if(n)n.onclick=()=>{cancelAnimationFrame(replayRaf);if(mode==="daily")daily.cur++;else newUnl();save();render();window.scrollTo(0,0);};return;}
@@ -2031,7 +2034,7 @@ function bonusCard(){const b=bonusInfo(),r=REPLAYS[b.i],st=b.st,stage=st.clues,t
   <div class="tvbar"><span><b>&#9679; BONUS REPLAY</b> ${["NO CLUES","SCOREBOARD ON","SCOREBOARD + HINT"][stage-1]}</span><span class="stagepips" aria-hidden="true"><i class="on"></i><i class="${stage>=2?"on":""}"></i><i class="${stage>=3?"on":""}"></i></span></div></div>
   ${stage>=3?`<ol class="clues"><li><small>Hint</small>${esc(r.hint)}</li></ol>`:""}
   <div class="mc rpopts">${r.opts.map((o,n)=>`<button class="btn ghost" data-bp="${n}">${esc(o)}</button>`).join("")}</div>
-  <div class="row"><button class="btn ghost" id="rpAgain">Watch again</button>${stage<3?`<button class="btn ghost" id="more">${stage===1?"Add the scoreboard":"Add a hint"}</button>`:""}</div></div>`;}
+  <div class="row"><button class="btn ghost" id="rpAgain">Restart replay</button>${stage<3?`<button class="btn ghost" id="more">${stage===1?"Add the scoreboard":"Add a hint"}</button>`:""}</div></div>`;}
 function bindBonus(){const b=bonusInfo(),r=REPLAYS[b.i],item={kind:"replay",i:b.i,st:b.st};playReplay(item);
   $("#rpAgain").onclick=()=>playReplay(item);
   if($("#more"))$("#more").onclick=()=>{if(b.st.clues<3){b.st.clues++;save();render();}};
@@ -2394,7 +2397,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   const css=`
   #arena{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
   #arena .cam{position:absolute;inset:0;transform-origin:50% var(--gy,60%);transition:transform .9s cubic-bezier(.55,0,.2,1);will-change:transform}
-  #arena .track{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex}
+  #arena .track{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:0;margin:0;padding:0}
   #arena .stage{position:relative;flex:none}
   #arena .l{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
   #arena .base{background-image:url(${IMG.base})}
@@ -2551,6 +2554,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
   #fx .gl .cap{margin:14px auto 0;width:max-content;max-width:100%;text-align:center;font:700 clamp(26px,8.5vw,40px)/1 "Pixelify Sans",sans-serif;color:#ffd23f;background:#05070f;padding:8px 14px 10px;box-shadow:0 0 0 3px #f3f6ff;opacity:0;animation:glCap .4s steps(4) forwards var(--hit)}
   #fx .gl .cap b{display:block;margin-top:4px;font-size:.55em;color:#f3f6ff;letter-spacing:.04em}
   #fx .gl.t1 .cap{font-size:clamp(22px,7vw,32px)}
+  @media (min-width:900px){#fx .gl{width:min(42vw,560px);top:max(80px,14vh)}#fx .gl .cap,#fx .gl.t1 .cap{font-size:48px}}
   #fx .gl .live{animation:glBlink .5s steps(1) infinite}
   #fx .gl g{transform-box:fill-box;transform-origin:50% 50%}
   #fx .gl .ball{transform-box:view-box;transform-origin:0 0}
@@ -2726,7 +2730,7 @@ window.__M={get daily(){return daily},get unl(){return unl},LIVE,dailySet,bank,s
     const cx=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);
     let W,H,cw,ch,gx,gy;
     function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
-      cw=Math.max(5,Math.floor(Math.min(W*.96,560)/COLS));ch=Math.round(cw*1.2);gx=Math.round((W-cw*COLS)/2);gy=Math.round(H*.5-ch*ROWS/2);}
+      cw=Math.max(5,Math.floor(Math.min(Math.min(W*.96,Math.max(560,W*.62))/COLS,H*.6/(ROWS*1.2))));ch=Math.round(cw*1.2);gx=Math.round((W-cw*COLS)/2);gy=Math.round(H*.5-ch*ROWS/2);}
     size();
     // each fan's card goes up in a wave from left to right, then comes down the same way
     const T_UP=380,T_DOWN=1420,UP=150,COLD=9,ROWD=4;
